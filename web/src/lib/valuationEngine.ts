@@ -66,24 +66,25 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
   },
   utilities_infra: {
     id: 'utilities_infra',
-    title: 'Điện, Nước, Cảng biển & Hạ tầng ổn định',
-    examples: 'BWE, REE, ACV, DVP, NT2, TDM',
+    title: 'Điện, Nước, Cảng biển, Sân bay & Hạ tầng ổn định',
+    examples: 'BWE, REE, ACV, NCT, SCS, DVP, NT2, TDM',
     primaryMethods: ['ddm', 'dcf'],
-    crossCheckMethods: ['ev_ebitda', 'fcf_yield'],
+    crossCheckMethods: ['ev_ebit', 'fcf_yield'],
     primaryLabel: 'DDM (Cổ tức), DCF',
-    crossCheckLabel: 'EV/EBITDA, FCF Yield',
+    crossCheckLabel: 'EV/EBIT (Lõi), FCF Yield',
     whyPrimary:
-      'Doanh thu mang tính độc quyền tự nhiên hoặc hợp đồng dài hạn, nhu cầu ít suy giảm kể cả khi kinh tế khó khăn. Phần lớn lợi nhuận được chia bằng cổ tức tiền mặt đều đặn nên DDM (Gordon) và DCF cho kết quả rất đáng tin cậy.',
+      'Doanh thu mang tính độc quyền tự nhiên (nhà ga hàng hóa sân bay, cảng biển, cấp nước, lưới điện) hoặc hợp đồng dài hạn, nhu cầu ít suy giảm kể cả khi kinh tế khó khăn. Phần lớn lợi nhuận được chia bằng cổ tức tiền mặt đều đặn nên DDM (Gordon) và DCF cho kết quả rất đáng tin cậy.',
     whyCrossCheck:
-      'EV/EBITDA hữu ích để so sánh các nhà máy điện/cảng biển có quy mô vốn vay và khấu hao ban đầu lớn. FCF Yield cho biết lợi suất tiền thật ngay lập tức so với gửi tiết kiệm hay trái phiếu chính phủ.',
+      'EV/EBIT lõi (đã tách riêng tiền mặt & ĐTTC dài hạn) đo chính xác giá trị cỗ máy khai thác hạ tầng mà không đếm trùng lãi tiền gửi. FCF Yield (đã cộng tiền mặt ròng dư thừa) cho biết lợi suất tiền thật ngay lập tức so với gửi tiết kiệm.',
     whyNotOthers:
-      'P/B ít phản ánh quyền khai thác hạ tầng độc quyền. Với các nhà máy thủy điện/điện khí sắp hết khấu hao, lợi nhuận sổ sách sẽ nhảy vọt ảo dù dòng tiền không đổi - cần soi CFO/FCF thay vì chỉ nhìn P/E.',
+      'P/B hoặc NCAV/NNWC hoàn toàn không phản ánh quyền khai thác hạ tầng độc quyền (nhiều nhà ga/nhà máy đã khấu hao gần hết nên sổ sách rất nhỏ nhưng dòng tiền cực lớn).',
     checklist: [
-      'Kiểm tra lịch trả nợ vay ngoại tệ (rủi ro tỷ giá USD/JPY/EUR)',
-      'Xem thời điểm nhà máy/tài sản hết khấu hao và nhu cầu CapEx đại tu kế tiếp',
-      'Dùng cổ tức TB 3 năm thay vì 1 năm để tránh lệch kỳ chi trả',
+      'Kiểm tra thời hạn nhượng quyền khai thác cảng/sân bay hoặc rủi ro mở nhà ga cạnh tranh mới',
+      'Kiểm tra lịch trả nợ vay ngoại tệ (nếu có) và thời điểm tài sản hết khấu hao',
+      'So sánh cả cổ tức TB 3 năm và mức chia năm gần nhất để tránh lệch kỳ chi trả',
     ],
-    trapNote: 'Kiểm tra lịch trả nợ vay ngoại tệ và thời điểm hết khấu hao nhà máy/tài sản.',
+    trapNote:
+      'Kiểm tra rủi ro nhượng quyền/hợp đồng độc quyền, nợ vay ngoại tệ và thời điểm hết khấu hao tài sản.',
     defaultMosPct: 25,
     badgeClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
@@ -142,13 +143,30 @@ export function detectValuationArchetype(raw: ValuationTickerRaw): SectorArchety
 
   const icb = (raw.icb || '').trim();
   const ind = `${raw.ind} ${raw.indd}`.toLowerCase();
+  const fullText = `${raw.ind} ${raw.indd} ${raw.fn} ${raw.n}`.toLowerCase();
 
   if (icb.startsWith('86') || ind.includes('bất động sản')) {
     return SECTOR_ARCHETYPES.real_estate_holding;
   }
+
+  const isTransportInfra =
+    icb.startsWith('277') &&
+    (fullText.includes('cảng') ||
+      fullText.includes('sân bay') ||
+      fullText.includes('hàng không') ||
+      fullText.includes('hàng hóa nội bài') ||
+      fullText.includes('hàng hóa sài gòn') ||
+      fullText.includes('phục vụ mặt đất') ||
+      fullText.includes('cao tốc') ||
+      fullText.includes('cầu đường') ||
+      fullText.includes('cầu phà') ||
+      fullText.includes('trạm thu phí') ||
+      fullText.includes('bến xe') ||
+      fullText.includes('đảm bảo giao thông'));
+
   if (
     icb.startsWith('75') ||
-    icb === '2777' ||
+    isTransportInfra ||
     ind.includes('tiện ích') ||
     ind.includes('điện') ||
     ind.includes('nước') ||
@@ -194,8 +212,9 @@ export function computeBaseMetrics(
   raw: ValuationTickerRaw,
   priceOverride?: number,
   sharesOverride?: number,
-  evExcludeFinIncome = false,
-  useNormalizedMidCycle = false
+  evExcludeFinIncome?: boolean,
+  useNormalizedMidCycle = false,
+  bonusFundPctOverride?: number
 ): ValuationBaseMetrics {
   const priceVnd = priceOverride ?? raw.p ?? 0;
   const shares = sharesOverride ?? raw.sh ?? 0;
@@ -205,16 +224,28 @@ export function computeBaseMetrics(
   const ttm = raw.ttm;
   const norm = raw.norm;
   const isFinancial = raw.ct !== 'corp';
+  const useCoreEv = evExcludeFinIncome ?? !isFinancial;
   const isNormalizedActive = Boolean(useNormalizedMidCycle && norm && norm.yrs >= 2);
+  const ktplPct = clamp(bonusFundPctOverride ?? raw.h.ktpl ?? 0, 0, 30);
 
   const totalDebtB = ((bs.sd ?? 0) + (bs.ld ?? 0)) / 1000;
   const cashAndHtmB = ((bs.c ?? 0) + (bs.htm ?? 0)) / 1000;
+  const ltFinInvB = !isFinancial ? Math.max(0, (bs.ltf ?? 0) / 1000) : 0;
   const netDebtB = totalDebtB - cashAndHtmB;
   const nciB = (bs.nci ?? 0) / 1000;
   const eqB = (bs.eq ?? 0) / 1000;
   const parentEquityB = eqB - nciB;
-  const evB = marketCapB + totalDebtB + nciB - cashAndHtmB;
+  // Khi dùng Core EBIT (loại DTTC Mã 21), trừ cả Tiền & HTM (110+123) và ĐTTC dài hạn phi liên kết (250-252) khỏi EV
+  const nonOpFinAssetsForEvB = cashAndHtmB + (useCoreEv ? ltFinInvB : 0);
+  const evB = marketCapB + totalDebtB + nciB - nonOpFinAssetsForEvB;
   const bvps = shares > 0 && bs.eq !== null ? (parentEquityB * 1e9) / shares : null;
+
+  // Tiền mặt ròng dư thừa sau trừ đệm vận hành 3% doanh thu, nợ vay & NCI (cộng vào FCF Yield tránh bỏ sót tiền mặt)
+  const revTtmB = Math.max(0, (ttm.rev ?? 0) / 1000);
+  const opCashBufferB = Math.min(Math.max(0, (bs.c ?? 0) / 1000), 0.03 * revTtmB);
+  const excessNetCashB = !isFinancial
+    ? Math.max(0, Math.max(0, cashAndHtmB - opCashBufferB) + ltFinInvB - totalDebtB - nciB)
+    : 0;
 
   let effectiveTaxRate = 0.2;
   if (ttm.ebt !== null && ttm.ebt > 0 && ttm.tax !== null) {
@@ -222,33 +253,50 @@ export function computeBaseMetrics(
   }
 
   const finIncomeB = Math.max(0, (ttm.fin ?? 0) / 1000);
+  const othIncomeB = (ttm.oth ?? 0) / 1000;
   const rawEbitTtmB =
     ttm.ebt !== null ? (ttm.ebt + Math.max(0, ttm.int ?? 0)) / 1000 : null;
-  const rawEbitB =
-    isNormalizedActive && norm?.ebit !== null && norm?.ebit !== undefined
-      ? norm.ebit / 1000
+  const coreEbitTtmB =
+    ttm.coreEbit !== undefined && ttm.coreEbit !== null
+      ? ttm.coreEbit / 1000
+      : rawEbitTtmB !== null
+        ? rawEbitTtmB - finIncomeB - othIncomeB
+        : null;
+
+  const ebitB = isNormalizedActive
+    ? useCoreEv
+      ? norm?.coreEbit !== undefined && norm?.coreEbit !== null
+        ? norm.coreEbit / 1000
+        : norm?.ebit !== null && norm?.ebit !== undefined
+          ? norm.ebit / 1000 - finIncomeB
+          : coreEbitTtmB
+      : norm?.ebit !== null && norm?.ebit !== undefined
+        ? norm.ebit / 1000
+        : rawEbitTtmB
+    : useCoreEv
+      ? coreEbitTtmB
       : rawEbitTtmB;
-  // Tùy chọn loại DTTC (Mã 21) khỏi EBIT để tránh đếm trùng với Tiền & HTM đã trừ ra khỏi EV
-  const ebitB =
-    rawEbitB !== null
-      ? evExcludeFinIncome
-        ? rawEbitB - finIncomeB
-        : rawEbitB
-      : null;
+
   const depB = ttm.dep !== null ? Math.max(0, ttm.dep) / 1000 : 0;
-  const ebitdaTtmB = rawEbitTtmB !== null ? (evExcludeFinIncome ? rawEbitTtmB - finIncomeB : rawEbitTtmB) + depB : null;
-  const ebitdaB =
-    isNormalizedActive && norm?.ebitda !== null && norm?.ebitda !== undefined
-      ? norm.ebitda / 1000 - (evExcludeFinIncome ? finIncomeB : 0)
-      : ebitdaTtmB;
+  const ebitdaTtmB = ebitB !== null ? ebitB + depB : null;
+  const ebitdaB = isNormalizedActive
+    ? useCoreEv
+      ? norm?.coreEbitda !== undefined && norm?.coreEbitda !== null
+        ? norm.coreEbitda / 1000
+        : ebitdaTtmB
+      : norm?.ebitda !== null && norm?.ebitda !== undefined
+        ? norm.ebitda / 1000
+        : ebitdaTtmB
+    : ebitdaTtmB;
 
   const cfoB = ttm.cfo !== null ? ttm.cfo / 1000 : null;
   const capB = ttm.cap !== null ? Math.max(0, ttm.cap) / 1000 : 0;
   const fcfTtmB = cfoB !== null ? cfoB - capB : null;
   const fcfB =
     isNormalizedActive && norm?.fcf !== null && norm?.fcf !== undefined ? norm.fcf / 1000 : fcfTtmB;
-  // Owner Earnings (thay CapEx mở rộng bằng Maintenance CapEx ≈ Khấu hao Mã 02)
-  const oeTtmB = cfoB !== null ? cfoB - depB : null;
+  // Owner Earnings: dùng Khấu hao làm Maintenance CapEx; nếu thiếu khấu hao (LCTT trực tiếp) thì dự phòng bảo thủ bằng CapEx
+  const maintCapexB = depB > 0 ? depB : capB;
+  const oeTtmB = cfoB !== null ? cfoB - maintCapexB : null;
   const ownerEarningsB =
     isNormalizedActive && norm?.oe !== null && norm?.oe !== undefined ? norm.oe / 1000 : oeTtmB;
   // FCFF chuẩn CFA/Damodaran từ LCTT: FCFF = CFO + Chi phí đi vay × (1 − t) − |CapEx|
@@ -258,12 +306,14 @@ export function computeBaseMetrics(
   const fcffB =
     isNormalizedActive && norm?.fcff !== null && norm?.fcff !== undefined ? norm.fcff / 1000 : fcffTtmB;
 
-  const npmB =
+  const npmGrossB =
     isNormalizedActive && norm?.npm !== null && norm?.npm !== undefined
       ? norm.npm / 1000
       : ttm.npm !== null
         ? ttm.npm / 1000
         : null;
+  // Trừ phần trích Quỹ khen thưởng phúc lợi (chảy ra khỏi VCSH sang Nợ phải trả Mã 353) để phản ánh đúng lợi nhuận thuộc về cổ đông
+  const npmB = npmGrossB !== null ? npmGrossB * (1 - ktplPct / 100) : null;
   const epsTtm = shares > 0 && npmB !== null ? (npmB * 1e9) / shares : null;
   const currentPE =
     priceVnd > 0 && epsTtm !== null && epsTtm > 0 ? priceVnd / epsTtm : null;
@@ -320,6 +370,8 @@ export function computeBaseMetrics(
     marketCapB,
     totalDebtB,
     cashAndHtmB,
+    ltFinInvB,
+    excessNetCashB,
     netDebtB,
     nciB,
     parentEquityB,
@@ -362,11 +414,13 @@ export function createDefaultAssumptions(
   const base = computeBaseMetrics(raw);
 
   // Tự chọn chế độ DCF hợp lý:
-  // - Nếu DN ôm Tiền ròng lớn (>10% vốn hóa) hoặc Nợ/VCSH > 0.8 -> ưu tiên FCFF (chuẩn VAS: CFO tách lãi tiền gửi sang CFI Mã 27, FCFF cộng lại +Tiền -Nợ -NCI nên chính xác tuyệt đối!)
+  // - Nếu DN ôm Tiền ròng lớn (>10% vốn hóa) hoặc Nợ/VCSH > 0.8 -> ưu tiên FCFF (chuẩn VAS: CFO tách lãi tiền gửi sang CFI Mã 27, FCFF cộng lại +Tiền +ĐTTC DH -Nợ -NCI nên chính xác tuyệt đối!)
   // - Nếu đang chi lớn mở rộng CapEx (FCF âm hoặc < 45% LNST trong khi Owner Earnings khỏe hơn rõ) -> gợi ý Owner Earnings
   const debtToEq = base.parentEquityB > 0 ? base.totalDebtB / base.parentEquityB : 0;
   const netCashRatio =
-    base.marketCapB > 0 ? (base.cashAndHtmB - base.totalDebtB - base.nciB) / base.marketCapB : 0;
+    base.marketCapB > 0
+      ? (base.cashAndHtmB + base.ltFinInvB - base.totalDebtB - base.nciB) / base.marketCapB
+      : 0;
   const npmB = (raw.ttm.npm ?? 0) / 1000;
   const heavyExpansionCapex =
     (base.ownerEarningsB ?? 0) > 0 &&
@@ -382,11 +436,34 @@ export function createDefaultAssumptions(
     }
   }
 
-  // Tăng trưởng 5 năm bảo thủ: tham chiếu CAGR lịch sử nhưng kẹp trong [6%, 15%]
-  const histG = raw.h.npmG5 ?? raw.h.revG5 ?? 10;
-  const conservativeG = r1(clamp(histG * 0.8, 6, 15));
+  // Tăng trưởng 5 năm bảo thủ: kết hợp CAGR DT & LNST lịch sử; với nhóm hạ tầng/tiện ích chia cổ tức cao thì kẹp trần 10% tránh ngoại suy hậu COVID
+  const histG =
+    raw.h.npmG5 !== null && raw.h.revG5 !== null && raw.h.npmG5 > 0 && raw.h.revG5 > 0
+      ? Math.min(raw.h.npmG5, (raw.h.npmG5 + raw.h.revG5) / 2)
+      : raw.h.npmG5 ?? raw.h.revG5 ?? 10;
+  const isMatureInfraCashCow =
+    archetype.id === 'utilities_infra' && (base.dividendYieldPct ?? 0) >= 6.0;
+  const conservativeG = isMatureInfraCashCow
+    ? r1(clamp(histG * 0.72, 5, 9.5))
+    : r1(clamp(histG * 0.8, 6, 15));
 
-  const dcfDiscountR = dcfMode === 'fcff' ? 11.5 : 13.0;
+  // Phần bù quy mô nhỏ & thanh khoản thấp (Size / Illiquidity Premium chuẩn thị trường VN)
+  let illiqPremPct = 0;
+  if (raw.ct === 'corp') {
+    if (
+      (base.adtv20B !== null && base.adtv20B < 0.5) ||
+      (base.marketCapB > 0 && base.marketCapB < 1000)
+    ) {
+      illiqPremPct = 1.5;
+    } else if (
+      (base.adtv20B !== null && base.adtv20B < 3.0) ||
+      (base.marketCapB > 0 && base.marketCapB < 5000)
+    ) {
+      illiqPremPct = 1.0;
+    }
+  }
+
+  const dcfDiscountR = r1((dcfMode === 'fcff' ? 11.5 : 13.0) + illiqPremPct);
   const dcfTerminalG = 3.5;
 
   // DDM: ưu tiên TB 3 năm để tránh lệch quý chi trả cổ tức ở VN
@@ -402,25 +479,35 @@ export function createDefaultAssumptions(
   // Target P/E: trung vị lịch sử DN hoặc trung vị ngành (kẹp [6, 22])
   const refPe = raw.h.peMed ?? benchmark?.pe ?? (raw.ct === 'bank' ? 9 : 13);
   const targetPE = r1(clamp(refPe, 6, 22));
+  const autoKtplPct = r1(clamp(raw.h.ktpl ?? 0, 0, 25));
 
-  // P/B + ROE: pha trộn bảo thủ giữa ROE TTM và ROE TB 5 năm (tránh ngoại suy đỉnh chu kỳ quá khứ)
+  // P/B + ROE (đã trừ tỷ lệ trích Quỹ KTPL để nhất quán lợi nhuận thuộc về cổ đông)
+  const roe5yNet =
+    raw.h.roe5y !== null ? raw.h.roe5y * (1 - autoKtplPct / 100) : null;
   const refRoe =
-    raw.h.roe5y !== null && base.roeTtmPct !== null
-      ? (raw.h.roe5y + base.roeTtmPct) / 2
-      : raw.h.roe5y ?? base.roeTtmPct ?? benchmark?.roe ?? 15;
+    roe5yNet !== null && base.roeTtmPct !== null
+      ? (roe5yNet + base.roeTtmPct) / 2
+      : roe5yNet ?? base.roeTtmPct ?? benchmark?.roe ?? 15;
   const sustainableRoe = r1(clamp(refRoe, 5, 32));
   const pbGrowth = r1(clamp(sustainableRoe * 0.25, 3, 6.5));
+  const pbCostOfEquity = 13.0;
+  // RIM Terminal ROE: với NH/TC cạnh tranh hội tụ nhanh hơn (25% thặng dư còn lại); với DN có con hào giữ 50% thặng dư ROE sau giai đoạn fade để không tự mâu thuẫn với P/B-ROE
+  const rimTerminalRoe =
+    raw.ct !== 'corp'
+      ? r1(clamp(pbCostOfEquity + Math.max(0, sustainableRoe - pbCostOfEquity) * 0.25, pbCostOfEquity, 20))
+      : r1(clamp(pbCostOfEquity + Math.max(0, sustainableRoe - pbCostOfEquity) * 0.5, pbCostOfEquity, 25));
 
-  // EV/EBITDA & EV/EBIT
+  // EV/EBITDA & EV/EBIT (đã tính đồng bộ trên Core Operating EBIT)
   const targetEvEbitda = r1(clamp(raw.h.evEbitdaMed ?? benchmark?.evEbitda ?? 8.5, 4, 18));
   const targetEvEbit = r1(clamp(raw.h.evEbitMed ?? benchmark?.evEbit ?? 11.0, 5, 22));
 
   // RNAV default items từ BCTC (chỉ hiển thị các khoản có giá trị sổ sách > 0)
-  const rnavCandidates: Array<{ id: string; label: string; code: string; valM: number | null }> = [
+  const rnavCandidates: Array<{ id: string; label: string; code: string; valM: number | null | undefined }> = [
     { id: 'inv', label: 'Hàng tồn kho / Quỹ đất', code: 'Mã 140', valM: raw.bs.inv },
     { id: 'cip', label: 'Chi phí XDCB dở dang', code: 'Mã 242', valM: raw.bs.cip },
     { id: 'ip', label: 'Bất động sản đầu tư', code: 'Mã 230', valM: raw.bs.ip },
     { id: 'assoc', label: 'Đầu tư công ty liên kết', code: 'Mã 252', valM: raw.bs.assoc },
+    { id: 'ltf', label: 'Đầu tư tài chính dài hạn khác', code: 'Mã 253+255', valM: raw.bs.ltf },
   ];
   const rnavItems: RnavAdjustmentItem[] = rnavCandidates
     .filter((c) => (c.valM ?? 0) > 0)
@@ -442,7 +529,11 @@ export function createDefaultAssumptions(
   const selectedMethods: ValuationMethodId[] =
     archetype.id === 'consumer_tech_retail'
       ? ['dcf', 'pe', 'ev_ebit']
-      : [...archetype.primaryMethods, ...archetype.crossCheckMethods.slice(0, 1)];
+      : archetype.id === 'utilities_infra'
+        ? (raw.h.div3y ?? raw.ttm.div ?? 0) > 0
+          ? ['ddm', 'dcf', 'ev_ebit', 'fcf_yield']
+          : ['dcf', 'ev_ebit', 'pe']
+        : [...archetype.primaryMethods, ...archetype.crossCheckMethods.slice(0, 1)];
 
   return {
     priceVnd: base.priceVnd,
@@ -456,7 +547,7 @@ export function createDefaultAssumptions(
     dcfDiscountR,
     dcfCustomCf0B: null,
     waccRiskFreePct: 3.0,
-    waccErpPct: 8.5,
+    waccErpPct: r1(8.5 + illiqPremPct),
     waccBeta: r2(clamp(raw.beta ?? 1.0, 0.3, 2.2)),
     waccCostOfDebtPct: 8.5,
     ddmMode,
@@ -465,19 +556,19 @@ export function createDefaultAssumptions(
     ddmDiscountR: 12.0,
     peStripExtraordinary: true,
     peExtraFinGainB: 0,
-    peBonusFundPct: 0,
+    peBonusFundPct: autoKtplPct,
     peExpectedGrowth: conservativeG,
     peTargetMultiple: targetPE,
     pbSustainableRoe: sustainableRoe,
     pbGrowth,
-    pbCostOfEquity: 13.0,
+    pbCostOfEquity,
     rimFadeYears: 7,
-    rimTerminalRoe: 13.0,
+    rimTerminalRoe,
     targetEvEbitda,
     targetEvEbit,
-    evExcludeFinIncome: false,
+    evExcludeFinIncome: raw.ct === 'corp',
     depositRatePct: 5.5,
-    targetFcfYieldPct: 8.5,
+    targetFcfYieldPct: r1(8.5 + illiqPremPct),
     fcfYieldUseOwnerEarnings: heavyExpansionCapex,
     rnavItems,
     rnavTaxPct: 20,
@@ -683,7 +774,8 @@ export function runFullValuation(
     assumptions.priceVnd,
     assumptions.shares,
     assumptions.evExcludeFinIncome,
-    assumptions.useNormalizedMidCycle
+    assumptions.useNormalizedMidCycle,
+    assumptions.peBonusFundPct
   );
   const isFinancial = raw.ct !== 'corp';
   const N = base.shares;
@@ -719,7 +811,9 @@ export function runFullValuation(
   const g5 = assumptions.dcfGrowth5Y / 100;
   const gTerm = assumptions.dcfTerminalG / 100;
   const rDcf = assumptions.dcfDiscountR / 100;
-  const reverseTargetB = assumptions.dcfMode === 'fcff' ? base.evB : base.marketCapB;
+  const fcffNonOpBridgeB = base.cashAndHtmB + base.ltFinInvB - base.totalDebtB - base.nciB;
+  const reverseTargetB =
+    assumptions.dcfMode === 'fcff' ? base.marketCapB - fcffNonOpBridgeB : base.marketCapB;
 
   let dcf: FullValuationResult['dcf'];
   if (isFinancial) {
@@ -784,9 +878,7 @@ export function runFullValuation(
       assumptions.dcfExitMultiple
     );
     const toEquity = (totalB: number) =>
-      assumptions.dcfMode === 'fcff'
-        ? totalB + base.cashAndHtmB - base.totalDebtB - base.nciB
-        : totalB;
+      assumptions.dcfMode === 'fcff' ? totalB + fcffNonOpBridgeB : totalB;
     const eqValB = toEquity(core.totalB);
     const fairPrice = N > 0 && eqValB > 0 ? Math.round((eqValB * 1e9) / N) : null;
     const impliedIrrPct = solveDcfImpliedIrr(
@@ -980,13 +1072,12 @@ export function runFullValuation(
     let bv = base.parentEquityB;
     let pvRi = 0;
     for (let t = 1; t <= fadeN; t++) {
-      // ROE hội tụ tuyến tính từ ROE bền vững về ROE dài hạn trong fadeN năm
+      // ROE hội tụ tuyến tính từ ROE bền vững (t=1) về ROE dài hạn (đạt tại t = fadeN + 1)
       const roeT = roeDec + ((termRoeDec - roeDec) * (t - 1)) / Math.max(1, fadeN);
       const riT = (roeT - pbR) * bv;
       pvRi += riT / Math.pow(1 + pbR, t);
-      // Tích lũy vốn chủ sở hữu theo tốc độ giữ lại ước tính (kẹp hợp lý)
-      const retainG = clamp(roeT * 0.65, pbG, 0.22);
-      bv = bv * (1 + retainG);
+      // Clean Surplus nhất quán 100% với P/B-ROE: khi termRoe === roeDec, RIM cho kết quả khớp tuyệt đối P/B-ROE
+      bv = bv * (1 + pbG);
     }
     const termRi = (termRoeDec - pbR) * bv;
     const pvTermRi = termRi / ((pbR - pbG) * Math.pow(1 + pbR, fadeN));
@@ -1004,28 +1095,33 @@ export function runFullValuation(
   const rimExpectedReturn = annualizedReturn(P0, rim.fairPrice, holdYrs, divYieldPctSafe);
 
   // =========================================================================
-  // 5. EV/EBITDA & EV/EBIT
+  // 5. EV/EBITDA & EV/EBIT (Chuẩn không đếm trùng tiền gửi & cộng trả ĐTTC phi liên kết)
   // =========================================================================
   let targetEvFromEbitdaB: number | null = null;
   let targetEvFromEbitB: number | null = null;
   let fairPriceEbitda: number | null = null;
   let fairPriceEbit: number | null = null;
+  const evToEqBridgeB =
+    base.cashAndHtmB +
+    (assumptions.evExcludeFinIncome ? base.ltFinInvB : 0) -
+    base.totalDebtB -
+    base.nciB;
 
   if (!isFinancial && N > 0) {
     if (base.ebitdaB !== null && base.ebitdaB > 0 && assumptions.targetEvEbitda > 0) {
       targetEvFromEbitdaB = base.ebitdaB * assumptions.targetEvEbitda;
-      const eq = targetEvFromEbitdaB + base.cashAndHtmB - base.totalDebtB - base.nciB;
+      const eq = targetEvFromEbitdaB + evToEqBridgeB;
       if (eq > 0) fairPriceEbitda = Math.round((eq * 1e9) / N);
     }
     if (base.ebitB !== null && base.ebitB > 0 && assumptions.targetEvEbit > 0) {
       targetEvFromEbitB = base.ebitB * assumptions.targetEvEbit;
-      const eq = targetEvFromEbitB + base.cashAndHtmB - base.totalDebtB - base.nciB;
+      const eq = targetEvFromEbitB + evToEqBridgeB;
       if (eq > 0) fairPriceEbit = Math.round((eq * 1e9) / N);
     }
   }
 
   // =========================================================================
-  // 6. FCF Yield / Owner Earnings Yield
+  // 6. FCF Yield / Owner Earnings Yield (cộng Tiền ròng dư thừa vì CFO chuẩn VAS tách lãi gửi NH sang CFI)
   // =========================================================================
   const activeCfYieldB = assumptions.fcfYieldUseOwnerEarnings ? base.ownerEarningsB : base.fcfB;
   const yieldMcPct =
@@ -1042,17 +1138,24 @@ export function runFullValuation(
       : null;
   const spreadVsDepositPp =
     yieldMcPct !== null ? yieldMcPct - assumptions.depositRatePct : null;
+  const fcfYieldFairEquityB =
+    !isFinancial && activeCfYieldB !== null && activeCfYieldB > 0 && assumptions.targetFcfYieldPct > 0
+      ? activeCfYieldB / (assumptions.targetFcfYieldPct / 100) + base.excessNetCashB
+      : null;
   const fcfYieldFairPrice =
-    !isFinancial &&
-    N > 0 &&
-    activeCfYieldB !== null &&
-    activeCfYieldB > 0 &&
-    assumptions.targetFcfYieldPct > 0
-      ? Math.round(((activeCfYieldB / (assumptions.targetFcfYieldPct / 100)) * 1e9) / N)
+    fcfYieldFairEquityB !== null && fcfYieldFairEquityB > 0 && N > 0
+      ? Math.round((fcfYieldFairEquityB * 1e9) / N)
+      : null;
+  const cashAdjOwnerYieldPct =
+    !isFinancial && base.marketCapB > 0 && activeCfYieldB !== null && activeCfYieldB > 0
+      ? ((activeCfYieldB +
+          base.excessNetCashB * (assumptions.depositRatePct / 100) * (1 - base.effectiveTaxRate)) /
+          base.marketCapB) *
+        100
       : null;
   const fcfYieldExpectedReturn =
-    yieldMcPct !== null && yieldMcPct > 0
-      ? r1(yieldMcPct + assumptions.dcfTerminalG)
+    cashAdjOwnerYieldPct !== null && cashAdjOwnerYieldPct > 0
+      ? r1(cashAdjOwnerYieldPct + assumptions.dcfTerminalG)
       : null;
   const fcfYieldZone: FullValuationResult['fcfYield']['zone'] =
     yieldMcPct === null
@@ -1182,7 +1285,7 @@ export function runFullValuation(
       applicable: true,
       isPrimary: isPrim('pe'),
       isCrossCheck: isCross('pe'),
-      detail: `P/E mục tiêu ${assumptions.peTargetMultiple}× • PEG ${peg !== null ? r2(peg) : '-'}`,
+      detail: `P/E mục tiêu ${assumptions.peTargetMultiple}× • PEG ${peg !== null ? r2(peg) : '-'}${assumptions.peBonusFundPct > 0 ? ` • KTPL ${assumptions.peBonusFundPct}%` : ''}`,
     },
     {
       id: 'pb_roe',
@@ -1252,7 +1355,7 @@ export function runFullValuation(
       applicable: !isFinancial,
       isPrimary: isPrim('fcf_yield'),
       isCrossCheck: isCross('fcf_yield'),
-      detail: `Yield hiện ${yieldMcPct !== null ? `${r1(yieldMcPct)}%` : '-'} • Mục tiêu ${assumptions.targetFcfYieldPct}%`,
+      detail: `Yield MC ${yieldMcPct !== null ? `${r1(yieldMcPct)}%` : '-'}${yieldEvPct !== null && base.excessNetCashB > 0 ? ` (EV ${r1(yieldEvPct)}%)` : ''} • MT ${assumptions.targetFcfYieldPct}%`,
     },
     {
       id: 'rnav',
@@ -1423,6 +1526,7 @@ export function runFullValuation(
     evMultiples: {
       evB: base.evB,
       finIncomeB,
+      ltFinInvB: base.ltFinInvB,
       ebitdaB: base.ebitdaB,
       ebitB: base.ebitB,
       currentEvEbitda: base.currentEvEbitda,

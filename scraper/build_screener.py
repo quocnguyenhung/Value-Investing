@@ -85,10 +85,20 @@ def _sum_periods(
     periods: list[str],
     codes: tuple[str, ...],
     require_all: bool = False,
+    y_rmap: dict[str, dict[str, Any]] | None = None,
+    ytd_fix_year: str | None = None,
 ) -> float | None:
     vals: list[float] = []
     for p in periods:
-        v = _pick(rmap, p, codes)
+        if ytd_fix_year and y_rmap is not None and p == f"{ytd_fix_year}-Q4":
+            fy_v = _pick(y_rmap, ytd_fix_year, codes)
+            q123 = [_pick(rmap, f"{ytd_fix_year}-Q{q}", codes) for q in (1, 2, 3)]
+            if fy_v is not None and all(x is not None for x in q123):
+                v: float | None = fy_v - sum(x for x in q123 if x is not None)
+            else:
+                v = _pick(rmap, p, codes)
+        else:
+            v = _pick(rmap, p, codes)
         if v is None:
             if require_all:
                 return None
@@ -97,6 +107,51 @@ def _sum_periods(
     if not vals:
         return None
     return sum(vals)
+
+
+def _detect_ytd_q4_year(
+    q_map: dict[str, dict[str, Any]],
+    y_map: dict[str, dict[str, Any]],
+    q_periods: list[str],
+    y_periods: list[str],
+    anchor_codes: tuple[str, ...],
+) -> str | None:
+    if len(q_periods) < 4 or not y_periods:
+        return None
+    q4 = q_periods[:4]
+    for y0 in y_periods[:2]:
+        q4_p = f"{y0}-Q4"
+        if q4_p not in q4:
+            continue
+        qs_y0 = [f"{y0}-Q1", f"{y0}-Q2", f"{y0}-Q3", q4_p]
+        if not all(q in q_periods for q in qs_y0):
+            continue
+        fy_v = _pick(y_map, y0, anchor_codes)
+        q_vs = [_pick(q_map, q, anchor_codes) for q in qs_y0]
+        if fy_v is not None and abs(fy_v) > 5e9 and all(x is not None for x in q_vs):
+            q4_v = q_vs[3] or 0.0
+            sum4 = sum(x for x in q_vs if x is not None)
+            if abs(q4_v - fy_v) < 0.05 * abs(fy_v) and abs(sum4 - fy_v) > 0.25 * abs(fy_v):
+                return y0
+    return None
+
+
+_ACCUM_DEP_CODES = ("12230", "12260", "12290", "12420")
+
+
+def _recover_dep_from_bs(
+    bs_map: dict[str, dict[str, Any]],
+    cur_period: str,
+    prev_period: str,
+) -> float | None:
+    cur_parts = [_pick(bs_map, cur_period, (c,)) for c in _ACCUM_DEP_CODES]
+    prev_parts = [_pick(bs_map, prev_period, (c,)) for c in _ACCUM_DEP_CODES]
+    if not any(x is not None for x in cur_parts) or not any(x is not None for x in prev_parts):
+        return None
+    acc_cur = sum(abs(x) for x in cur_parts if x is not None)
+    acc_prev = sum(abs(x) for x in prev_parts if x is not None)
+    delta = acc_cur - acc_prev
+    return delta if delta > 0 else None
 
 
 def _extract_bank_metrics(
@@ -216,6 +271,7 @@ def _extract_ticker_entry(
         "ap": [],    # Mã 311 (13120): Phải trả người bán ngắn hạn (CCC = DSO + DIO - DPO)
         "intg": [],  # Mã 227 (12270): Tài sản cố định vô hình
         "gw": [],    # Mã 269 (12690 / 412541): Lợi thế thương mại
+        "ltf": [],   # Mã 250 - 252 (12500 - 12520): ĐTTC dài hạn phi liên kết ròng (loại khỏi IC cho ROIC lõi)
         "tl": [],    # Mã 300 (13000): Tổng nợ phải trả (NCAV & NNWC)
         "sd": [],    # Mã 321 TT99 / 320 TT200 (13110): Vay và nợ ngắn hạn
         "ld": [],    # Mã 339 TT99 / 338 TT200 (13340): Vay và nợ dài hạn
@@ -232,6 +288,7 @@ def _extract_ticker_entry(
         "fin": [],   # Mã 21 (21500): Doanh thu hoạt động tài chính
         "int": [],   # Mã 24 TT99 / 23 TT200 (22510): Chi phí lãi vay / đi vay
         "sga": [],   # Mã 25+26 (22110 + 22200): Chi phí bán hàng + QLDN
+        "assInc": [], # Mã 24/24b (23300): Lãi/lỗ trong công ty liên doanh, liên kết
         "oth": [],   # Mã 40 (23900) + Lãi/lỗ bán BĐSĐT TT99 (24000): Lợi nhuận khác/bất thường
         "ebt": [],   # Mã 50 (23800): Tổng lợi nhuận kế toán trước thuế
         "tax": [],   # Mã 51+52 (22070 hoặc 22051+22052): Chi phí thuế TNDN
@@ -275,6 +332,11 @@ def _extract_ticker_entry(
             if prev_gw > 0 and prev_oth_lta == 0 and cur_oth_lta > 0:
                 gw_val = cur_oth_lta
         fields["gw"].append(_to_million(gw_val))
+        ltf_tot_y = _pick(bs, y, ("12500",))
+        assoc_y = _pick(bs, y, ("12520",)) or 0.0
+        fields["ltf"].append(
+            _to_million(max(0.0, ltf_tot_y - max(0.0, assoc_y))) if ltf_tot_y is not None else None
+        )
         fields["tl"].append(_to_million(_pick(bs, y, ("13000",))))
         fields["sd"].append(_to_million(_pick(bs, y, ("13110",))))
         fields["ld"].append(_to_million(_pick(bs, y, ("13340",))))
@@ -294,6 +356,7 @@ def _extract_ticker_entry(
         sell = _pick(ins, y, ("22110",))
         adm = _pick(ins, y, ("22200",))
         fields["sga"].append(_to_million(_sum_optional([sell, adm])))
+        fields["assInc"].append(_to_million(_pick(ins, y, ("23300",))))
         # Bao gồm Lãi/lỗ bán thanh lý BĐS đầu tư (24000 - dòng mới TT99/2025) vào lợi nhuận bất thường
         oth_val = _sum_optional([_pick(ins, y, ("23900",)), _pick(ins, y, ("24000",))])
         fields["oth"].append(_to_million(oth_val))
@@ -305,8 +368,11 @@ def _extract_ticker_entry(
         fields["np"].append(_to_million(_pick(ins, y, ("23003",))))
         fields["npm"].append(_to_million(_pick(ins, y, ("23000", "23003"))))
 
-        # LCTT
-        fields["dep"].append(_to_million(_pick(cf, y, ("22230",))))
+        # LCTT (khôi phục khấu hao từ Hao mòn lũy kế CĐKT cho DN lập LCTT trực tiếp)
+        dep_val = _pick(cf, y, ("22230",))
+        if ctype == "corp" and (dep_val is None or dep_val <= 0) and idx_y + 1 < len(yearly_periods):
+            dep_val = _recover_dep_from_bs(bs, y, yearly_periods[idx_y + 1])
+        fields["dep"].append(_to_million(dep_val))
         wc_delta = _sum_optional(
             [
                 _pick(cf, y, ("31130",)),
@@ -337,15 +403,20 @@ def _extract_ticker_entry(
         else:
             fields["div"].append(_to_million(max(0.0, -raw_div)))
 
-    mc = market_caps_map.get(ticker) or {}
+    mc = dict(market_caps_map.get(ticker) or {})
     price_vnd = prices_map.get(ticker)
     shares_n = shares_map.get(ticker)
     adtv_m = adtv_map.get(ticker)
     mc_latest_m = mc.get("latest")
-    if not mc_latest_m and price_vnd and shares_n:
+    if price_vnd and price_vnd > 0 and shares_n and shares_n > 0:
         mc_latest_m = int(round((price_vnd * shares_n) / 1e6))
+        mc["latest"] = mc_latest_m
+    elif not shares_n and mc_latest_m and price_vnd and price_vnd > 0:
+        shares_n = int(round((mc_latest_m * 1e6) / price_vnd))
+    elif not price_vnd and mc_latest_m and shares_n and shares_n > 0:
+        price_vnd = int(round((mc_latest_m * 1e6) / shares_n))
 
-    # Tính nhanh bộ chỉ số Định giá TTM (P/E, P/B, EV/EBIT, FCF Yield, Cổ tức %, Giá/NCAV, Giá/NNWC, EV<=0)
+    # Tính nhanh bộ chỉ số Định giá TTM (P/E, P/B, EV/EBIT lõi, FCF Yield, Cổ tức %, Giá/NCAV, Giá/NNWC, EV<=0)
     # để nối trực tiếp trang /screener với /valuation (Con hào x Giá rẻ)
     qv: dict[str, Any] = {}
     if mc_latest_m and mc_latest_m > 0:
@@ -357,14 +428,16 @@ def _extract_ticker_entry(
 
         q4 = q_periods[:4]
         use_is_ttm = _is_consecutive_4q(q4) and _sum_periods(q_is, q4, ("23000", "23003"), require_all=True) is not None
+        ytd_fix_is = _detect_ytd_q4_year(q_is, ins, q_periods, yearly_periods, ("23000", "23003")) if use_is_ttm else None
         is_src = q_is if use_is_ttm else ins
         is_ps = q4 if use_is_ttm else (years[:1] if years else [])
 
         use_cf_ttm = _is_consecutive_4q(q4) and _sum_periods(q_cf, q4, ("32000",), require_all=True) is not None
+        ytd_fix_cf = _detect_ytd_q4_year(q_cf, cf, q_periods, yearly_periods, ("32000",)) if use_cf_ttm else None
         cf_src = q_cf if use_cf_ttm else cf
         cf_ps = q4 if use_cf_ttm else (years[:1] if years else [])
 
-        npm_t = _sum_periods(is_src, is_ps, ("23000", "23003"))
+        npm_t = _sum_periods(is_src, is_ps, ("23000", "23003"), y_rmap=ins, ytd_fix_year=ytd_fix_is)
         eq_t = _pick(bs_src, bs_p, ("14000",)) if bs_p else None
         nci_t = (_pick(bs_src, bs_p, ("14240", "15000")) or 0.0) if bs_p else 0.0
         eq_p_t = (eq_t - nci_t) if eq_t is not None else None
@@ -388,20 +461,32 @@ def _extract_ticker_entry(
             htm_g = _pick(bs_src, bs_p, ("412320",)) or 0.0
             htm_p = _pick(bs_src, bs_p, ("11457",)) or 0.0
             htm_t = max(0.0, htm_g + min(0.0, htm_p))
+            ltf_tot_t = _pick(bs_src, bs_p, ("12500",))
+            assoc_t = _pick(bs_src, bs_p, ("12520",)) or 0.0
+            non_assoc_ltf_t = max(0.0, ltf_tot_t - max(0.0, assoc_t)) if ltf_tot_t is not None else 0.0
             sd_t = _pick(bs_src, bs_p, ("13110",)) or 0.0
             ld_t = _pick(bs_src, bs_p, ("13340",)) or 0.0
-            ev_t = mc_vnd + sd_t + ld_t + nci_t - c_t - htm_t
+            ev_t = mc_vnd + sd_t + ld_t + nci_t - c_t - htm_t - non_assoc_ltf_t
             ev_neg = ev_t <= 0
 
-            ebt_t = _sum_periods(is_src, is_ps, ("23800",))
-            int_t = _sum_periods(is_src, is_ps, ("22510",)) or 0.0
-            if ebt_t is not None and ev_t > 0:
-                ebit_t = ebt_t + max(0.0, int_t)
-                if ebit_t > 0:
-                    ev_ebit_v = round(ev_t / ebit_t, 2)
+            gp_t = _sum_periods(is_src, is_ps, ("23100",), y_rmap=ins, ytd_fix_year=ytd_fix_is)
+            sell_t = _sum_periods(is_src, is_ps, ("22110",), y_rmap=ins, ytd_fix_year=ytd_fix_is)
+            adm_t = _sum_periods(is_src, is_ps, ("22200",), y_rmap=ins, ytd_fix_year=ytd_fix_is)
+            ass_inc_t = _sum_periods(is_src, is_ps, ("23300",), y_rmap=ins, ytd_fix_year=ytd_fix_is) or 0.0
+            core_ebit_t: float | None = None
+            if gp_t is not None and (sell_t is not None or adm_t is not None):
+                core_ebit_t = gp_t - (sell_t or 0.0) - (adm_t or 0.0) + ass_inc_t
+            else:
+                ebt_t = _sum_periods(is_src, is_ps, ("23800",), y_rmap=ins, ytd_fix_year=ytd_fix_is)
+                int_t = _sum_periods(is_src, is_ps, ("22510",), y_rmap=ins, ytd_fix_year=ytd_fix_is) or 0.0
+                fin_t = _sum_periods(is_src, is_ps, ("21500",), y_rmap=ins, ytd_fix_year=ytd_fix_is) or 0.0
+                if ebt_t is not None:
+                    core_ebit_t = ebt_t + max(0.0, int_t) - max(0.0, fin_t)
+            if core_ebit_t is not None and core_ebit_t > 0 and ev_t > 0:
+                ev_ebit_v = round(ev_t / core_ebit_t, 2)
 
-            cfo_t = _sum_periods(cf_src, cf_ps, ("32000",))
-            cap_raw = _sum_periods(cf_src, cf_ps, ("32100",))
+            cfo_t = _sum_periods(cf_src, cf_ps, ("32000",), y_rmap=cf, ytd_fix_year=ytd_fix_cf)
+            cap_raw = _sum_periods(cf_src, cf_ps, ("32100",), y_rmap=cf, ytd_fix_year=ytd_fix_cf)
             cap_t = max(0.0, -cap_raw) if cap_raw is not None else 0.0
             if cfo_t is not None:
                 fcf_y_v = round(((cfo_t - cap_t) / mc_vnd) * 100.0, 2)

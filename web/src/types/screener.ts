@@ -32,6 +32,7 @@ export interface ScreenerFieldArrays {
   ap?: Array<number | null>;   // Mã 311: Phải trả người bán (CCC = DSO + DIO - DPO)
   intg: Array<number | null>;  // Mã 227: TSCĐ vô hình
   gw: Array<number | null>;    // Mã 269: Lợi thế thương mại
+  ltf?: Array<number | null>;  // Mã 250 - 252: ĐTTC dài hạn phi liên kết ròng
   tl?: Array<number | null>;   // Mã 300: Tổng nợ phải trả (NCAV & NNWC)
   sd: Array<number | null>;    // Mã 321 (TT99) / 320 (TT200): Vay ngắn hạn
   ld: Array<number | null>;    // Mã 339 (TT99) / 338 (TT200): Vay dài hạn
@@ -47,6 +48,7 @@ export interface ScreenerFieldArrays {
   fin: Array<number | null>;   // Mã 21: Doanh thu tài chính
   int: Array<number | null>;   // Mã 24 (TT99) / 23 (TT200): Chi phí lãi vay
   sga: Array<number | null>;   // Mã 25+26: CP bán hàng + QLDN
+  assInc?: Array<number | null>; // Mã 24/24b: Lãi/lỗ trong công ty liên doanh, liên kết
   oth: Array<number | null>;   // Mã 40: Lợi nhuận khác
   ebt: Array<number | null>;   // Mã 50: LNTT
   tax: Array<number | null>;   // Mã 51+52: Chi phí thuế TNDN

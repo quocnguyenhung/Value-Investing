@@ -32,6 +32,7 @@ export interface ValuationBSRaw {
   ip: number | null;      // Mã 230: Bất động sản đầu tư
   cip: number | null;     // Mã 242: Chi phí XDCB dở dang
   assoc: number | null;   // Mã 252: Đầu tư công ty liên kết, liên doanh
+  ltf?: number | null;    // Mã 250 - 252: ĐTTC dài hạn phi liên kết ròng (cổ phần khác + tiền gửi DH)
   ta: number | null;      // Mã 270: Tổng tài sản
   tl: number | null;      // Mã 300: Tổng nợ phải trả
   sd: number | null;      // Mã 321 (TT99) / 320 (TT200): Vay ngắn hạn
@@ -51,6 +52,7 @@ export interface ValuationTTMRaw {
   cfQ: boolean;         // True nếu LCTT cộng dồn 4 quý
   rev: number | null;   // Mã 10: Doanh thu thuần (triệu VNĐ)
   gp: number | null;    // Mã 20: Lợi nhuận gộp
+  coreEbit?: number | null; // LN hoạt động lõi: Mã 20 - Mã 25 - Mã 26 + Liên kết (không gồm DTTC Mã 21)
   fin?: number | null;  // Mã 21: Doanh thu hoạt động tài chính (lãi tiền gửi / cổ tức...)
   int: number | null;   // Mã 24 (TT99) / 23 (TT200): Chi phí đi vay / lãi vay
   oth: number | null;   // Mã 40 (+ 24000 TT99): Lợi nhuận khác / bất thường
@@ -69,6 +71,7 @@ export interface ValuationHistoryRaw {
   div3y: number | null;       // TB cổ tức tiền mặt 3 năm gần nhất (triệu VNĐ)
   divLY: number | null;       // Cổ tức tiền mặt năm tài chính gần nhất
   roe5y: number | null;       // ROE công ty mẹ TB 5 năm (%)
+  ktpl?: number | null;       // % trích Quỹ khen thưởng phúc lợi chuẩn VAS 30
   gYrs?: number;              // Số năm thực tế tính CAGR (VD: 5 hoặc 3 nếu DN mới lên sàn)
   revG5: number | null;       // CAGR Doanh thu (theo gYrs năm) (%)
   npmG5: number | null;       // CAGR LNST mẹ 5 năm (%)
@@ -84,6 +87,8 @@ export interface ValuationNormalizedRaw {
   yrs: number;
   ebit: number | null;
   ebitda: number | null;
+  coreEbit?: number | null;
+  coreEbitda?: number | null;
   npm: number | null;
   fcf: number | null;
   oe: number | null;
@@ -260,6 +265,8 @@ export interface ValuationBaseMetrics {
   marketCapB: number;
   totalDebtB: number;
   cashAndHtmB: number;
+  ltFinInvB: number;
+  excessNetCashB: number;
   netDebtB: number;
   nciB: number;
   parentEquityB: number;
@@ -416,6 +423,7 @@ export interface FullValuationResult {
   evMultiples: {
     evB: number;
     finIncomeB: number;
+    ltFinInvB: number;
     ebitdaB: number | null;
     ebitB: number | null;
     currentEvEbitda: number | null;

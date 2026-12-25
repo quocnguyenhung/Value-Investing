@@ -469,17 +469,28 @@ export function evaluateStock(
     const intr = nz(numAt(f.int, i));
     return ebt + intr;
   };
+  const coreEbitAt = (i: number): number | null => {
+    const gp = numAt(f.gp, i);
+    const sga = numAt(f.sga, i);
+    if (gp !== null && sga !== null) {
+      return gp - sga + nz(numAt(f.assInc, i));
+    }
+    const ebt = numAt(f.ebt, i);
+    if (ebt === null) return null;
+    return ebt + Math.max(0, nz(numAt(f.int, i))) - Math.max(0, nz(numAt(f.fin, i))) - nz(numAt(f.oth, i));
+  };
   const icAt = (i: number): number | null => {
     const eq = numAt(f.eq, i);
     if (eq === null) return null;
     const td = nz(totalDebtAt(i));
     const c110 = nz(numAt(f.c, i));
     const htm123 = nz(numAt(f.htm, i));
+    const nonAssocLtf = Math.max(0, nz(numAt(f.ltf, i)));
     const rev = Math.max(0, nz(numAt(f.rev, i)));
-    // Tiền mặt vận hành thận trọng: 3% doanh thu (giữa khoảng 2%-5% theo chuẩn bài)
+    // Tiền mặt vận hành thận trọng: 3% doanh thu; loại cả Tiền gửi HTM & ĐTTC dài hạn phi liên kết để khớp tử số Core NOPAT
     const opCash = Math.min(c110, 0.03 * rev);
-    const excessCash = htm123 + Math.max(0, c110 - opCash);
-    return eq + td - excessCash;
+    const excessCashAndLtf = htm123 + Math.max(0, c110 - opCash) + nonAssocLtf;
+    return eq + td - excessCashAndLtf;
   };
   const ntaAt = (i: number): number | null => {
     const eq = numAt(f.eq, i);
@@ -489,15 +500,15 @@ export function evaluateStock(
     return eq - intg - gw;
   };
   const nopatAt = (i: number): number | null => {
-    const ebit = ebitAt(i);
+    const coreEbit = coreEbitAt(i);
     const ebt = numAt(f.ebt, i);
     const tax = numAt(f.tax, i);
-    if (ebit === null || ebt === null) return null;
+    if (coreEbit === null) return null;
     let t = 0.2;
-    if (ebt > 0 && tax !== null) {
+    if (ebt !== null && ebt > 0 && tax !== null) {
       t = Math.min(0.5, Math.max(0, tax / ebt));
     }
-    return ebit * (1 - t);
+    return coreEbit * (1 - t);
   };
 
   // Latest snapshot metrics (tỷ VNĐ; dữ liệu lưu theo triệu VNĐ -> chia 1000)
@@ -867,13 +878,18 @@ export function evaluateStock(
   const sgaLatestVal = series5.length > 0 ? series5[series5.length - 1].value : null;
   let val5: number | null = null;
   let disp5 = '-';
+  let sub5: string | undefined;
   let rating5: MetricRating = 'na';
   let red5: string | undefined;
   if (cnt5 > 0) {
     if (sumGp5 > 0) {
       val5 = (sumSga5 / sumGp5) * 100;
       disp5 = fmtPct(val5, 1);
-      if (val5 > 80 || (sgaIncreaseStreak >= 3 && (sgaLatestVal ?? val5) > 45)) {
+      if (val5 < 0) {
+        // Hoàn nhập dự phòng lớn hơn chi phí BH+QLDN - không được xếp hạng Xuất sắc ảo
+        rating5 = 'watch';
+        sub5 = 'Hoàn nhập DP';
+      } else if (val5 > 80 || (sgaIncreaseStreak >= 3 && (sgaLatestVal ?? val5) > 45)) {
         rating5 = 'red_flag';
         red5 =
           val5 > 80
@@ -900,6 +916,7 @@ export function evaluateStock(
     yearRangeLabel: yearRangeLabel(years, k5),
     value: val5,
     displayValue: disp5,
+    subLabel: sub5,
     rating: rating5,
     redFlagReason: red5,
     series: series5,
@@ -1183,10 +1200,10 @@ export function evaluateStock(
       cnt10++;
       fcfNegFlags.push(fcf < 0);
     }
-    if (cfo !== null && dep !== null) {
-      // Owner Earnings chuẩn Buffett nhất quán với trang Định giá: CFO (Mã 20) - Khấu hao (Mã 02)
-      const oe = cfo - Math.max(0, dep);
-      sumOe10 += oe;
+    if (cfo !== null) {
+      // Owner Earnings chuẩn Buffett: dùng Khấu hao làm Maintenance CapEx; nếu LCTT trực tiếp thiếu khấu hao thì dự phòng bảo thủ bằng CapEx
+      const maintCap = dep !== null && dep > 0 ? dep : Math.max(0, nz(cap));
+      sumOe10 += cfo - maintCap;
       oeCnt10++;
     } else if (np !== null && wc !== null) {
       sumOe10 += np + wc;
@@ -2184,6 +2201,8 @@ export function matchesScreenerFilters(
       if (rule.excludeNA) return false;
       continue;
     }
+
+    if (meta.id === 'sga_to_gp' && evalItem.value < 0) return false;
 
     if (meta.direction === 'higher_better') {
       if (evalItem.value < rule.threshold) return false;

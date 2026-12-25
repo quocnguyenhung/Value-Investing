@@ -132,7 +132,7 @@ def validate_ticker_payload(payload: dict[str, Any]) -> tuple[bool, list[str], l
             # 2. Cảnh báo nghi vấn sai đơn vị (x1.000 hoặc /1.000)
             if assets is not None and 0 < abs(assets) < 1_000_000_000:
                 warnings.append(
-                    f"{ticker} [{p}]: Tổng tài sản rất nhỏ ({assets:,.0f} VNĐ) — cần kiểm tra đơn vị nguồn."
+                    f"{ticker} [{p}]: Tổng tài sản rất nhỏ ({assets:,.0f} VNĐ) - cần kiểm tra đơn vị nguồn."
                 )
 
     # 3. Kiểm tra độ mới của quý gần nhất

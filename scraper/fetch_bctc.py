@@ -339,7 +339,7 @@ def main() -> None:
     if companies_path.exists():
         companies = json.loads(companies_path.read_text(encoding="utf-8"))
     else:
-        print("[fetch_bctc] Chưa có companies.json — đang tự tải danh sách mã...")
+        print("[fetch_bctc] Chưa có companies.json - đang tự tải danh sách mã...")
         companies = fetch_all_companies(source=args.source)
         companies_path.parent.mkdir(parents=True, exist_ok=True)
         companies_path.write_text(

@@ -199,6 +199,7 @@ export function buildHistoricalAnalysis(
   const f = scrRaw.f;
   const coreSeries: YearlyCorePoint[] = [];
   const valPointsRaw: Array<Omit<YearlyValuationPoint, 'fwdReturn1YPct' | 'fwdReturn2YPct'>> = [];
+  const ktplFactor = 1 - clamp(valRaw?.h.ktpl ?? 0, 0, 30) / 100;
 
   const medianOf = (arr: number[]): number | null => {
     if (arr.length === 0) return null;
@@ -232,9 +233,15 @@ export function buildHistoricalAnalysis(
     const divM = numAt(f.div, i);
 
     const fcfM = cfoM !== null ? cfoM - Math.max(0, capM ?? 0) : null;
-    const oeM = cfoM !== null ? cfoM - Math.max(0, depM ?? 0) : null;
+    const maintCapM = depM !== null && depM > 0 ? depM : Math.max(0, capM ?? 0);
+    const oeM = cfoM !== null ? cfoM - maintCapM : null;
     const netDebtM = sdM + ldM - (cM + htmM);
     const mcM = scrRaw.mc?.[String(yr)] ?? null;
+    const ltfM = !isFinancial ? Math.max(0, numAt(f.ltf, i) ?? 0) : 0;
+    const sgaM = numAt(f.sga, i);
+    const assIncM = numAt(f.assInc, i) ?? 0;
+    const finM = Math.max(0, numAt(f.fin, i) ?? 0);
+    const othM = numAt(f.oth, i) ?? 0;
 
     coreSeries.push({
       year: yr,
@@ -255,6 +262,7 @@ export function buildHistoricalAnalysis(
     // Tính giá trị nội tại theo từng phương pháp cho năm yr (đơn vị: Tỷ VNĐ vốn chủ sở hữu)
     const eqParentB = eqM !== null ? (eqM - nciM) / 1000 : null;
     const cashB = (cM + htmM) / 1000;
+    const ltfB = ltfM / 1000;
     const debtB = (sdM + ldM) / 1000;
     const nciB = nciM / 1000;
     const tRate =
@@ -278,24 +286,25 @@ export function buildHistoricalAnalysis(
       if (cf0B !== null && cf0B > 0) {
         const total = twoStageDcfB(cf0B, config.dcfGrowth5Y, config.dcfTerminalG, config.dcfDiscountR);
         if (total !== null) {
-          const eqVal = config.dcfMode === 'fcff' ? total + cashB - debtB - nciB : total;
+          const eqVal = config.dcfMode === 'fcff' ? total + cashB + ltfB - debtB - nciB : total;
           if (eqVal > 0) dcfB = eqVal;
         }
       }
     }
 
-    // 2. P/E
-    const peB = npmM !== null && npmM > 0 ? (npmM / 1000) * config.targetPE : null;
+    // 2. P/E (đã trừ tỷ lệ trích Quỹ KTPL)
+    const npmNetB = npmM !== null ? (npmM / 1000) * ktplFactor : null;
+    const peB = npmNetB !== null && npmNetB > 0 ? npmNetB * config.targetPE : null;
 
-    // 3. P/B-ROE (dùng ROE bình quân năm đó, kẹp bảo thủ trong [5%, 35%])
+    // 3. P/B-ROE (dùng ROE sau KTPL bình quân năm đó, kẹp bảo thủ trong [4%, 35%])
     let pbRoeB: number | null = null;
-    if (eqParentB !== null && eqParentB > 0 && npmM !== null && npmM > 0) {
+    if (eqParentB !== null && eqParentB > 0 && npmNetB !== null && npmNetB > 0) {
       const prevEqM = i + 1 < yearsDesc.length ? numAt(f.eq, i + 1) : eqM;
       const prevNciM = i + 1 < yearsDesc.length ? numAt(f.nci, i + 1) ?? 0 : nciM;
       const prevEqParentB = prevEqM !== null ? (prevEqM - prevNciM) / 1000 : eqParentB;
       const avgEqB = (eqParentB + prevEqParentB) / 2;
       if (avgEqB > 0) {
-        const roePct = clamp(((npmM / 1000) / avgEqB) * 100, 4, 38);
+        const roePct = clamp((npmNetB / avgEqB) * 100, 4, 35);
         const rDec = config.pbCostOfEquity / 100;
         const gDec = config.pbGrowth / 100;
         if (rDec > gDec + 0.005 && roePct / 100 > gDec) {
@@ -305,19 +314,27 @@ export function buildHistoricalAnalysis(
       }
     }
 
-    // 4. EV/EBIT & 5. EV/EBITDA
+    // 4. EV/EBIT & 5. EV/EBITDA (dùng Core Operating EBIT không đếm trùng tiền gửi)
     let evEbitB: number | null = null;
     let evEbitdaB: number | null = null;
-    if (!isFinancial && ebtM !== null) {
-      const ebitB = (ebtM + intM) / 1000;
-      const ebitdaB = ebitB + Math.max(0, depM ?? 0) / 1000;
-      if (ebitB > 0) {
-        const eq = ebitB * config.targetEvEbit + cashB - debtB - nciB;
-        if (eq > 0) evEbitB = eq;
-      }
-      if (ebitdaB > 0) {
-        const eq = ebitdaB * config.targetEvEbitda + cashB - debtB - nciB;
-        if (eq > 0) evEbitdaB = eq;
+    if (!isFinancial) {
+      const coreEbitM =
+        gpM !== null && sgaM !== null
+          ? gpM - sgaM + assIncM
+          : ebtM !== null
+            ? ebtM + intM - finM - othM
+            : null;
+      if (coreEbitM !== null) {
+        const ebitB = coreEbitM / 1000;
+        const ebitdaB = ebitB + Math.max(0, depM ?? 0) / 1000;
+        if (ebitB > 0) {
+          const eq = ebitB * config.targetEvEbit + cashB + ltfB - debtB - nciB;
+          if (eq > 0) evEbitB = eq;
+        }
+        if (ebitdaB > 0) {
+          const eq = ebitdaB * config.targetEvEbitda + cashB + ltfB - debtB - nciB;
+          if (eq > 0) evEbitdaB = eq;
+        }
       }
     }
 
@@ -376,6 +393,7 @@ export function buildHistoricalAnalysis(
     const ttm = valRaw.ttm;
     const mcNowB = valRaw.mc / 1000;
     const cashB = ((bs.c ?? 0) + (bs.htm ?? 0)) / 1000;
+    const ltfB = !isFinancial ? Math.max(0, (bs.ltf ?? 0) / 1000) : 0;
     const debtB = ((bs.sd ?? 0) + (bs.ld ?? 0)) / 1000;
     const nciB = (bs.nci ?? 0) / 1000;
     const eqParentB = bs.eq !== null ? (bs.eq - (bs.nci ?? 0)) / 1000 : null;
@@ -385,6 +403,7 @@ export function buildHistoricalAnalysis(
     const cfoB = ttm.cfo !== null ? ttm.cfo / 1000 : null;
     const capB = Math.max(0, (ttm.cap ?? 0) / 1000);
     const depB = Math.max(0, (ttm.dep ?? 0) / 1000);
+    const maintCapNowB = depB > 0 ? depB : capB;
 
     let dcfB: number | null = null;
     if (!isFinancial && cfoB !== null) {
@@ -392,21 +411,22 @@ export function buildHistoricalAnalysis(
         config.dcfMode === 'fcf'
           ? cfoB - capB
           : config.dcfMode === 'owner_earnings'
-            ? cfoB - depB
+            ? cfoB - maintCapNowB
             : cfoB + intB * (1 - tRate) - capB;
       if (cf0B > 0) {
         const total = twoStageDcfB(cf0B, config.dcfGrowth5Y, config.dcfTerminalG, config.dcfDiscountR);
         if (total !== null) {
-          const eqVal = config.dcfMode === 'fcff' ? total + cashB - debtB - nciB : total;
+          const eqVal = config.dcfMode === 'fcff' ? total + cashB + ltfB - debtB - nciB : total;
           if (eqVal > 0) dcfB = eqVal;
         }
       }
     }
 
-    const peB = ttm.npm !== null && ttm.npm > 0 ? (ttm.npm / 1000) * config.targetPE : null;
+    const npmNowNetB = ttm.npm !== null ? (ttm.npm / 1000) * ktplFactor : null;
+    const peB = npmNowNetB !== null && npmNowNetB > 0 ? npmNowNetB * config.targetPE : null;
     let pbRoeB: number | null = null;
-    if (eqParentB !== null && eqParentB > 0 && ttm.npm !== null && ttm.npm > 0) {
-      const roePct = clamp(((ttm.npm / 1000) / eqParentB) * 100, 4, 38);
+    if (eqParentB !== null && eqParentB > 0 && npmNowNetB !== null && npmNowNetB > 0) {
+      const roePct = clamp((npmNowNetB / eqParentB) * 100, 4, 35);
       const rDec = config.pbCostOfEquity / 100;
       const gDec = config.pbGrowth / 100;
       if (rDec > gDec + 0.005 && roePct / 100 > gDec) {
@@ -416,16 +436,23 @@ export function buildHistoricalAnalysis(
 
     let evEbitB: number | null = null;
     let evEbitdaB: number | null = null;
-    if (!isFinancial && ttm.ebt !== null) {
-      const ebitB = ttm.ebt / 1000 + intB;
-      const ebitdaB = ebitB + depB;
-      if (ebitB > 0) {
-        const eq = ebitB * config.targetEvEbit + cashB - debtB - nciB;
-        if (eq > 0) evEbitB = eq;
-      }
-      if (ebitdaB > 0) {
-        const eq = ebitdaB * config.targetEvEbitda + cashB - debtB - nciB;
-        if (eq > 0) evEbitdaB = eq;
+    if (!isFinancial) {
+      const coreEbitB =
+        ttm.coreEbit !== undefined && ttm.coreEbit !== null
+          ? ttm.coreEbit / 1000
+          : ttm.ebt !== null
+            ? ttm.ebt / 1000 + intB - Math.max(0, (ttm.fin ?? 0) / 1000) - (ttm.oth ?? 0) / 1000
+            : null;
+      if (coreEbitB !== null) {
+        const ebitdaB = coreEbitB + depB;
+        if (coreEbitB > 0) {
+          const eq = coreEbitB * config.targetEvEbit + cashB + ltfB - debtB - nciB;
+          if (eq > 0) evEbitB = eq;
+        }
+        if (ebitdaB > 0) {
+          const eq = ebitdaB * config.targetEvEbitda + cashB + ltfB - debtB - nciB;
+          if (eq > 0) evEbitdaB = eq;
+        }
       }
     }
 

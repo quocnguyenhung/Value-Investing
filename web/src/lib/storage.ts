@@ -3,7 +3,7 @@ import type { ValuationAssumptions } from '@/types/valuation';
 
 const WATCHLIST_KEY = 'vn-bctc-watchlist-v1';
 const SAVED_PRESETS_KEY = 'vn-bctc-screener-presets-v1';
-const VAL_ASSUMPTIONS_PREFIX = 'vn-bctc-val-assump-v1:';
+const VAL_ASSUMPTIONS_PREFIX = 'vn-bctc-val-assump-v2:';
 const SCREENER_SESSION_KEY = 'vn-bctc-screener-session-v1';
 const ACTIVE_QUEUE_KEY = 'vn-bctc-filtered-queue-v1';
 const LAST_SYMBOL_KEY = 'vn-bctc-last-symbol-v1';

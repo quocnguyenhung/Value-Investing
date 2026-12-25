@@ -91,10 +91,20 @@ def _sum_periods(
     periods: list[str],
     codes: tuple[str, ...],
     require_all: bool = False,
+    y_rmap: dict[str, dict[str, Any]] | None = None,
+    ytd_fix_year: str | None = None,
 ) -> float | None:
     vals: list[float] = []
     for p in periods:
-        v = _pick(rmap, p, codes)
+        if ytd_fix_year and y_rmap is not None and p == f"{ytd_fix_year}-Q4":
+            fy_v = _pick(y_rmap, ytd_fix_year, codes)
+            q123 = [_pick(rmap, f"{ytd_fix_year}-Q{q}", codes) for q in (1, 2, 3)]
+            if fy_v is not None and all(x is not None for x in q123):
+                v: float | None = fy_v - sum(x for x in q123 if x is not None)
+            else:
+                v = _pick(rmap, p, codes)
+        else:
+            v = _pick(rmap, p, codes)
         if v is None:
             if require_all:
                 return None
@@ -103,6 +113,177 @@ def _sum_periods(
     if not vals:
         return None
     return sum(vals)
+
+
+def _detect_ytd_q4_year(
+    q_map: dict[str, dict[str, Any]],
+    y_map: dict[str, dict[str, Any]],
+    q_periods: list[str],
+    y_periods: list[str],
+    anchor_codes: tuple[str, ...],
+) -> str | None:
+    """Phát hiện báo cáo Q4 bị lưu nhầm số lũy kế cả năm (YTD) thay vì quý đơn lẻ (VD: AGM, NQN, TTH)."""
+    if len(q_periods) < 4 or not y_periods:
+        return None
+    q4 = q_periods[:4]
+    for y0 in y_periods[:2]:
+        q4_p = f"{y0}-Q4"
+        if q4_p not in q4:
+            continue
+        qs_y0 = [f"{y0}-Q1", f"{y0}-Q2", f"{y0}-Q3", q4_p]
+        if not all(q in q_periods for q in qs_y0):
+            continue
+        fy_v = _pick(y_map, y0, anchor_codes)
+        q_vs = [_pick(q_map, q, anchor_codes) for q in qs_y0]
+        if fy_v is not None and abs(fy_v) > 5e9 and all(x is not None for x in q_vs):
+            q4_v = q_vs[3] or 0.0
+            sum4 = sum(x for x in q_vs if x is not None)
+            if abs(q4_v - fy_v) < 0.05 * abs(fy_v) and abs(sum4 - fy_v) > 0.25 * abs(fy_v):
+                return y0
+    return None
+
+
+_ACCUM_DEP_CODES = ("12230", "12260", "12290", "12420")
+
+
+def _recover_dep_from_bs(
+    bs_map: dict[str, dict[str, Any]],
+    cur_period: str,
+    prev_period: str,
+) -> float | None:
+    """Khôi phục khấu hao trong kỳ từ chênh lệch Hao mòn lũy kế TSCĐ & BĐSĐT cho DN lập LCTT trực tiếp."""
+    cur_parts = [_pick(bs_map, cur_period, (c,)) for c in _ACCUM_DEP_CODES]
+    prev_parts = [_pick(bs_map, prev_period, (c,)) for c in _ACCUM_DEP_CODES]
+    if not any(x is not None for x in cur_parts) or not any(x is not None for x in prev_parts):
+        return None
+    acc_cur = sum(abs(x) for x in cur_parts if x is not None)
+    acc_prev = sum(abs(x) for x in prev_parts if x is not None)
+    delta = acc_cur - acc_prev
+    return delta if delta > 0 else None
+
+
+def _extract_ktpl_pct(
+    y_bs: dict[str, dict[str, Any]],
+    y_is: dict[str, dict[str, Any]],
+    y_cf: dict[str, dict[str, Any]],
+    q_bs: dict[str, dict[str, Any]],
+    q_is: dict[str, dict[str, Any]],
+    y_periods: list[str],
+    q_periods: list[str],
+) -> float:
+    """
+    Trích xuất tự động % trích Quỹ khen thưởng, phúc lợi (KTPL) chuẩn VAS 30 từ chênh lệch giữa
+    LNST công ty mẹ / số CP và Lãi cơ bản trên cổ phiếu (Mã 70 / 23001), có kiểm tra Quỹ KTPL (14310)
+    và bảo vệ chống nhiễu hồi tố chia tách cổ phiếu.
+    """
+    kt_bals = [
+        _pick(y_bs, y, ("14310",)) for y in y_periods[:2]
+    ] + [
+        _pick(q_bs, q, ("14310",)) for q in q_periods[:4]
+    ]
+    if not any(v is not None and abs(v) > 1e6 for v in kt_bals):
+        return 0.0
+
+    # Ưu tiên BCTC năm kiểm toán mới nhất (y_periods[0]) vì BCTC quý thường chưa tạm trích KTPL vào EPS
+    if y_periods:
+        y0 = y_periods[0]
+        cc0 = _pick(y_bs, y0, ("14110",))
+        tr0 = _pick(y_bs, y0, ("14140",)) or 0.0
+        pref0 = _pick(y_bs, y0, ("14145", "13346")) or 0.0
+        buy0 = _pick(y_cf, y0, ("33200",)) or 0.0
+        eps0 = _pick(y_is, y0, ("23001",))
+        npm0 = _pick(y_is, y0, ("23000", "23003"))
+        if (
+            cc0
+            and cc0 > 0
+            and abs(pref0) < 1e6
+            and abs(buy0) < 0.02 * cc0
+            and abs(tr0) < 0.05 * cc0
+            and eps0 is not None
+            and eps0 >= 200
+            and npm0 is not None
+            and npm0 >= 2e9
+        ):
+            sh0 = (cc0 - abs(tr0)) / 10000.0
+            if sh0 > 0:
+                pct = (1.0 - eps0 / (npm0 / sh0)) * 100.0
+                # Bảo vệ trường hợp năm tài chính lệch (VD: CMG kết thúc 31/03) đã hồi tố EPS theo vốn quý mới
+                if pct > 12.0 and q_periods:
+                    q_cc0 = _pick(q_bs, q_periods[0], ("14110",))
+                    y1_cc = _pick(y_bs, y_periods[1], ("14110",)) if len(y_periods) >= 2 else cc0
+                    if q_cc0 and q_cc0 > cc0 * 1.03 and y1_cc and abs(cc0 - y1_cc) / max(1.0, y1_cc) > 0.02:
+                        sh_q0 = (q_cc0 - abs(tr0)) / 10000.0
+                        pct_q0 = (1.0 - eps0 / (npm0 / sh_q0)) * 100.0
+                        if 0.8 <= pct_q0 <= 25.0:
+                            return round(pct_q0, 1)
+                if 0.8 <= pct <= 25.0:
+                    return round(pct, 1)
+
+    # Dự phòng từ 4 quý gần nhất nếu vốn điều lệ ổn định
+    if len(q_periods) >= 4:
+        q4 = q_periods[:4]
+        q_ccs = [_pick(q_bs, q, ("14110",)) for q in q_periods[: min(5, len(q_periods))]]
+        q_trs = [_pick(q_bs, q, ("14140",)) or 0.0 for q in q4]
+        q_eps = [_pick(q_is, q, ("23001",)) for q in q4]
+        q_npm = [_pick(q_is, q, ("23000", "23003")) for q in q4]
+        if (
+            all(c is not None and c > 0 for c in q_ccs)
+            and all(e is not None and e > 0 for e in q_eps)
+            and all(n is not None for n in q_npm)
+        ):
+            ccs_f = [c for c in q_ccs if c is not None]
+            if (max(ccs_f) - min(ccs_f)) / min(ccs_f) <= 0.01 and max(abs(t) for t in q_trs) < 0.05 * ccs_f[0]:
+                sum_npm = sum(n for n in q_npm if n is not None)
+                sum_eps = sum(e for e in q_eps if e is not None)
+                sh_q = (ccs_f[0] - abs(q_trs[0])) / 10000.0
+                if sum_npm >= 2e9 and sum_eps >= 200 and sh_q > 0:
+                    pct_q = (1.0 - sum_eps / (sum_npm / sh_q)) * 100.0
+                    if 0.8 <= pct_q <= 25.0:
+                        return round(pct_q, 1)
+
+    return 0.0
+
+
+def _core_ebit_and_ltf(
+    is_map: dict[str, dict[str, Any]],
+    bs_map: dict[str, dict[str, Any]],
+    is_periods: list[str],
+    bs_period: str | None,
+    y_is_map: dict[str, dict[str, Any]] | None = None,
+    ytd_fix_is: str | None = None,
+) -> tuple[float | None, float]:
+    """
+    Tính Core Operating EBIT = Lợi nhuận gộp (23100) - CP bán hàng (22110) - CP QLDN (22200) + Lãi/lỗ liên kết (23300),
+    khớp 1-1 với Tài sản tài chính phi hoạt động = Tiền (11100) + HTM ròng (412320+11457) + ĐTTC dài hạn phi liên kết (12500 - 12520).
+    Không bao giờ đếm trùng lãi tiền gửi / cổ tức (21500) nhưng vẫn giữ đúng giá trị liên doanh (VD: VEA, REE, FPT).
+    """
+    gp = _sum_periods(is_map, is_periods, ("23100",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is)
+    sell = _sum_periods(is_map, is_periods, ("22110",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is)
+    adm = _sum_periods(is_map, is_periods, ("22200",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is)
+    assoc_inc = _sum_periods(is_map, is_periods, ("23300",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is)
+    core_ebit: float | None = None
+    if gp is not None and (sell is not None or adm is not None):
+        core_ebit = gp - (sell or 0.0) - (adm or 0.0) + (assoc_inc or 0.0)
+    else:
+        ebt = _sum_periods(is_map, is_periods, ("23800",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is)
+        intr = _sum_periods(is_map, is_periods, ("22510",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is) or 0.0
+        fin = _sum_periods(is_map, is_periods, ("21500",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is) or 0.0
+        oth = _sum_opt(
+            [
+                _sum_periods(is_map, is_periods, ("23900",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is),
+                _sum_periods(is_map, is_periods, ("24000",), y_rmap=y_is_map, ytd_fix_year=ytd_fix_is),
+            ]
+        ) or 0.0
+        if ebt is not None:
+            core_ebit = ebt + max(0.0, intr) - max(0.0, fin) - oth
+
+    non_assoc_ltf = 0.0
+    if bs_period:
+        ltf_tot = _pick(bs_map, bs_period, ("12500",))
+        assoc_bs = _pick(bs_map, bs_period, ("12520",)) or 0.0
+        if ltf_tot is not None:
+            non_assoc_ltf = max(0.0, ltf_tot - max(0.0, assoc_bs))
+    return core_ebit, non_assoc_ltf
 
 
 def _safe_median(vals: list[float], lo: float, hi: float) -> float | None:
@@ -195,6 +376,14 @@ def _extract_valuation_entry(
             gw_val = cur_oth
             gw_reclassified = True
 
+    assoc_bs_val = _pick(bs_map, bs_period, ("12520",))
+    ltf_tot_val = _pick(bs_map, bs_period, ("12500",))
+    non_assoc_ltf_val = (
+        max(0.0, ltf_tot_val - max(0.0, assoc_bs_val or 0.0))
+        if ltf_tot_val is not None
+        else None
+    )
+
     bs_out = {
         "p": bs_period,
         "tt99": is_tt99,
@@ -206,7 +395,8 @@ def _extract_valuation_entry(
         "inv": _to_million(_pick(bs_map, bs_period, ("11400",))),
         "ip": _to_million(_pick(bs_map, bs_period, ("12400",))),
         "cip": _to_million(_pick(bs_map, bs_period, ("12460",))),
-        "assoc": _to_million(_pick(bs_map, bs_period, ("12520",))),
+        "assoc": _to_million(assoc_bs_val),
+        "ltf": _to_million(non_assoc_ltf_val),
         "ta": _to_million(_pick(bs_map, bs_period, ("12700",))),
         "tl": _to_million(_pick(bs_map, bs_period, ("13000",))),
         "sd": _to_million(_pick(bs_map, bs_period, ("13110",))),
@@ -234,47 +424,63 @@ def _extract_valuation_entry(
     div_codes = ("600142", "33600") if ctype == "ins" else ("33600", "600142")
 
     use_is_ttm = has_valid_q4 and _sum_periods(q_is, q4, ("23000", "23003"), require_all=True) is not None
+    ytd_fix_is = _detect_ytd_q4_year(q_is, y_is, q_periods, y_periods, ("23000", "23003")) if use_is_ttm else None
     is_src_periods = q4 if use_is_ttm else (y_periods[:1] if y_periods else [])
     is_src_map = q_is if use_is_ttm else y_is
-    is_label = f"TTM ({q4[-1]}–{q4[0]})" if use_is_ttm else (f"Năm {y_periods[0]}" if y_periods else "—")
+    is_label = f"TTM ({q4[-1]} -> {q4[0]})" if use_is_ttm else (f"Năm {y_periods[0]}" if y_periods else "-")
 
     use_cf_ttm = has_valid_q4 and _sum_periods(q_cf, q4, ("32000",), require_all=True) is not None
+    ytd_fix_cf = _detect_ytd_q4_year(q_cf, y_cf, q_periods, y_periods, ("32000",)) if use_cf_ttm else None
     cf_src_periods = q4 if use_cf_ttm else (y_periods[:1] if y_periods else [])
     cf_src_map = q_cf if use_cf_ttm else y_cf
-    cf_label = f"TTM ({q4[-1]}–{q4[0]})" if use_cf_ttm else (f"Năm {y_periods[0]}" if y_periods else "—")
+    cf_label = f"TTM ({q4[-1]} -> {q4[0]})" if use_cf_ttm else (f"Năm {y_periods[0]}" if y_periods else "-")
 
-    rev_ttm = _sum_periods(is_src_map, is_src_periods, rev_codes)
-    gp_ttm = _sum_periods(is_src_map, is_src_periods, ("23100",))
-    fin_ttm = _sum_periods(is_src_map, is_src_periods, ("21500",))
-    int_ttm = _sum_periods(is_src_map, is_src_periods, ("22510",))
-    oth_239 = _sum_periods(is_src_map, is_src_periods, ("23900",))
-    oth_240 = _sum_periods(is_src_map, is_src_periods, ("24000",))
+    def _sum_is(codes: tuple[str, ...]) -> float | None:
+        return _sum_periods(is_src_map, is_src_periods, codes, y_rmap=y_is, ytd_fix_year=ytd_fix_is)
+
+    def _sum_cf(codes: tuple[str, ...]) -> float | None:
+        return _sum_periods(cf_src_map, cf_src_periods, codes, y_rmap=y_cf, ytd_fix_year=ytd_fix_cf)
+
+    rev_ttm = _sum_is(rev_codes)
+    gp_ttm = _sum_is(("23100",))
+    fin_ttm = _sum_is(("21500",))
+    int_ttm = _sum_is(("22510",))
+    oth_239 = _sum_is(("23900",))
+    oth_240 = _sum_is(("24000",))
     oth_ttm = _sum_opt([oth_239, oth_240])
-    ebt_ttm = _sum_periods(is_src_map, is_src_periods, ("23800",))
-    tax_ttm = _sum_periods(is_src_map, is_src_periods, ("22070",))
+    ebt_ttm = _sum_is(("23800",))
+    tax_ttm = _sum_is(("22070",))
     if tax_ttm is None:
-        tax_ttm = _sum_opt(
-            [
-                _sum_periods(is_src_map, is_src_periods, ("22051",)),
-                _sum_periods(is_src_map, is_src_periods, ("22052",)),
-            ]
-        )
-    np_ttm = _sum_periods(is_src_map, is_src_periods, ("23003",))
-    npm_ttm = _sum_periods(is_src_map, is_src_periods, ("23000", "23003"))
+        tax_ttm = _sum_opt([_sum_is(("22051",)), _sum_is(("22052",))])
+    np_ttm = _sum_is(("23003",))
+    npm_ttm = _sum_is(("23000", "23003"))
 
-    dep_ttm = _sum_periods(cf_src_map, cf_src_periods, ("22230",))
+    core_ebit_ttm: float | None = None
+    if ctype == "corp":
+        core_ebit_ttm, _ = _core_ebit_and_ltf(
+            is_src_map, bs_map, is_src_periods, bs_period, y_is_map=y_is, ytd_fix_is=ytd_fix_is
+        )
+
+    dep_ttm = _sum_cf(("22230",))
+    if ctype == "corp" and (dep_ttm is None or dep_ttm <= 0):
+        # Khôi phục khấu hao cho DN lập LCTT trực tiếp từ chênh lệch Hao mòn lũy kế trên CĐKT
+        if use_cf_ttm and len(q_periods) >= 5:
+            dep_ttm = _recover_dep_from_bs(q_bs, q_periods[0], q_periods[4])
+        if (dep_ttm is None or dep_ttm <= 0) and len(y_periods) >= 2:
+            dep_ttm = _recover_dep_from_bs(y_bs, y_periods[0], y_periods[1])
+
     wc_ttm = _sum_opt(
         [
-            _sum_periods(cf_src_map, cf_src_periods, ("31130",)),
-            _sum_periods(cf_src_map, cf_src_periods, ("31140",)),
-            _sum_periods(cf_src_map, cf_src_periods, ("31150",)),
-            _sum_periods(cf_src_map, cf_src_periods, ("31160",)),
+            _sum_cf(("31130",)),
+            _sum_cf(("31140",)),
+            _sum_cf(("31150",)),
+            _sum_cf(("31160",)),
         ]
     )
-    cfo_ttm = _sum_periods(cf_src_map, cf_src_periods, ("32000",))
-    raw_cap_ttm = _sum_periods(cf_src_map, cf_src_periods, ("32100",))
+    cfo_ttm = _sum_cf(("32000",))
+    raw_cap_ttm = _sum_cf(("32100",))
     cap_ttm = None if raw_cap_ttm is None else max(0.0, -raw_cap_ttm)
-    raw_div_ttm = _sum_periods(cf_src_map, cf_src_periods, div_codes)
+    raw_div_ttm = _sum_cf(div_codes)
     div_ttm = None if raw_div_ttm is None else max(0.0, -raw_div_ttm)
 
     ttm_out = {
@@ -284,6 +490,7 @@ def _extract_valuation_entry(
         "cfQ": use_cf_ttm,
         "rev": _to_million(rev_ttm),
         "gp": _to_million(gp_ttm),
+        "coreEbit": _to_million(core_ebit_ttm),
         "fin": _to_million(fin_ttm),
         "int": _to_million(int_ttm),
         "oth": _to_million(oth_ttm),
@@ -312,6 +519,8 @@ def _extract_valuation_entry(
     # Mid-Cycle Normalized 5-7Y accumulators
     norm_ebit: list[float] = []
     norm_ebitda: list[float] = []
+    norm_core_ebit: list[float] = []
+    norm_core_ebitda: list[float] = []
     norm_npm: list[float] = []
     norm_fcf: list[float] = []
     norm_oe: list[float] = []
@@ -336,11 +545,19 @@ def _extract_valuation_entry(
         tax_y = _pick(y_is, yr, ("22070",))
         if tax_y is None:
             tax_y = _sum_opt([_pick(y_is, yr, ("22051",)), _pick(y_is, yr, ("22052",))])
-        dep_y = _pick(y_cf, yr, ("22230",)) or 0.0
+        dep_y_raw = _pick(y_cf, yr, ("22230",))
+        if ctype == "corp" and (dep_y_raw is None or dep_y_raw <= 0) and idx + 1 < len(y_periods):
+            dep_y_raw = _recover_dep_from_bs(y_bs, yr, y_periods[idx + 1])
+        dep_y = dep_y_raw or 0.0
         cfo_y = _pick(y_cf, yr, ("32000",))
         cap_raw_y = _pick(y_cf, yr, ("32100",))
         cap_y = max(0.0, -cap_raw_y) if cap_raw_y is not None else 0.0
         t_y = min(0.5, max(0.0, tax_y / ebt_y)) if (ebt_y and ebt_y > 0 and tax_y is not None) else 0.2
+
+        core_ebit_y: float | None = None
+        non_assoc_ltf_y = 0.0
+        if ctype == "corp":
+            core_ebit_y, non_assoc_ltf_y = _core_ebit_and_ltf(y_is, y_bs, [yr], yr)
 
         if idx < 3:
             if npm_y is not None and npm_y < 0:
@@ -373,12 +590,16 @@ def _extract_valuation_entry(
                     ebit_yr = ebt_y + max(0.0, int_y)
                     norm_ebit.append(ebit_yr)
                     norm_ebitda.append(ebit_yr + max(0.0, dep_y))
+                if core_ebit_y is not None:
+                    norm_core_ebit.append(core_ebit_y)
+                    norm_core_ebitda.append(core_ebit_y + max(0.0, dep_y))
                 if cfo_y is not None:
                     norm_fcf.append(cfo_y - cap_y)
-                    norm_oe.append(cfo_y - max(0.0, dep_y))
+                    maint_cap_y = max(0.0, dep_y) if dep_y > 0 else cap_y
+                    norm_oe.append(cfo_y - maint_cap_y)
                     norm_fcff.append(cfo_y + max(0.0, int_y) * (1.0 - t_y) - cap_y)
 
-        # Moat 5Y quick metrics
+        # Moat 5Y quick metrics (ROIC chuẩn Core Operating không đếm trùng tiền gửi)
         if idx < 5 and ctype == "corp":
             rev_y = _pick(y_is, yr, ("21001", "21000"))
             gp_y = _pick(y_is, yr, ("23100",))
@@ -387,9 +608,8 @@ def _extract_valuation_entry(
             if cfo_y is not None and np_y is not None:
                 moat_cfo_5y += cfo_y
                 moat_np_5y += np_y
-            if ebt_y is not None and eq_y is not None:
-                ebit_yr = ebt_y + max(0.0, int_y)
-                nopat_yr = ebit_yr * (1.0 - t_y)
+            if core_ebit_y is not None and eq_y is not None:
+                nopat_yr = core_ebit_y * (1.0 - t_y)
                 sd_y = _pick(y_bs, yr, ("13110",)) or 0.0
                 ld_y = _pick(y_bs, yr, ("13340",)) or 0.0
                 c_y = _pick(y_bs, yr, ("11100",)) or 0.0
@@ -397,7 +617,7 @@ def _extract_valuation_entry(
                 htm_p_y = _pick(y_bs, yr, ("11457",)) or 0.0
                 htm_y = max(0.0, htm_g_y + min(0.0, htm_p_y))
                 op_c = min(c_y, 0.03 * max(0.0, rev_y or 0.0))
-                ic_yr = eq_y + sd_y + ld_y - (htm_y + max(0.0, c_y - op_c))
+                ic_yr = eq_y + sd_y + ld_y - (htm_y + max(0.0, c_y - op_c) + non_assoc_ltf_y)
                 moat_nopat_5y += nopat_yr
                 moat_ic_5y += ic_yr
                 moat_cnt_5y += 1
@@ -425,17 +645,16 @@ def _extract_valuation_entry(
                 htm_g_y = _pick(y_bs, yr, ("412320",)) or 0.0
                 htm_p_y = _pick(y_bs, yr, ("11457",)) or 0.0
                 htm_y = max(0.0, htm_g_y + min(0.0, htm_p_y))
-                ev_y = mc_y + sd_y + ld_y + nci_y - c_y - htm_y
-                if ev_y > 0 and ebt_y is not None:
-                    ebit_y = ebt_y + max(0.0, int_y)
-                    ebitda_y = ebit_y + max(0.0, dep_y)
-                    if ebit_y > 0:
-                        ev_ebit_v = ev_y / ebit_y
+                ev_core_y = mc_y + sd_y + ld_y + nci_y - c_y - htm_y - non_assoc_ltf_y
+                if ev_core_y > 0 and core_ebit_y is not None:
+                    ebitda_core_y = core_ebit_y + max(0.0, dep_y)
+                    if core_ebit_y > 0:
+                        ev_ebit_v = ev_core_y / core_ebit_y
                         ev_ebit_hist.append(ev_ebit_v)
                         if 1.0 <= ev_ebit_v <= 60.0:
                             yr_ev_ebit = round(ev_ebit_v, 2)
-                    if ebitda_y > 0:
-                        ev_ebitda_hist.append(ev_y / ebitda_y)
+                    if ebitda_core_y > 0:
+                        ev_ebitda_hist.append(ev_core_y / ebitda_core_y)
             if yr.isdigit() and (yr_pe is not None or yr_pb is not None or yr_ev_ebit is not None):
                 val_series_rev.append(
                     {
@@ -475,6 +694,8 @@ def _extract_valuation_entry(
         "yrs": min(7, len(y_periods)),
         "ebit": _to_million(sum(norm_ebit) / len(norm_ebit)) if norm_ebit else None,
         "ebitda": _to_million(sum(norm_ebitda) / len(norm_ebitda)) if norm_ebitda else None,
+        "coreEbit": _to_million(sum(norm_core_ebit) / len(norm_core_ebit)) if norm_core_ebit else None,
+        "coreEbitda": _to_million(sum(norm_core_ebitda) / len(norm_core_ebitda)) if norm_core_ebitda else None,
         "npm": _to_million(sum(norm_npm) / len(norm_npm)) if norm_npm else None,
         "fcf": _to_million(sum(norm_fcf) / len(norm_fcf)) if norm_fcf else None,
         "oe": _to_million(sum(norm_oe) / len(norm_oe)) if norm_oe else None,
@@ -574,21 +795,24 @@ def _extract_valuation_entry(
                 moat_rf += 1
     moat_score = int(round((moat_pts / moat_max) * 100)) if moat_max > 0 else None
 
-    # 4. Dữ liệu thị trường mới nhất (Giá VNĐ, Số CP lưu hành N, Vốn hóa triệu VNĐ, ADTV20, Beta)
+    # 4. Dữ liệu thị trường mới nhất (Giá VNĐ, Số CP lưu hành N, Vốn hóa triệu VNĐ đồng bộ 100% P*N, ADTV20, Beta)
     price_vnd = prices_map.get(ticker)
     shares_n = shares_map.get(ticker)
     mc_latest_m = mc_hist.get("latest")
-    if not mc_latest_m and price_vnd and shares_n:
+    if price_vnd and price_vnd > 0 and shares_n and shares_n > 0:
         mc_latest_m = int(round((price_vnd * shares_n) / 1e6))
-    if not shares_n and mc_latest_m and price_vnd and price_vnd > 0:
+    elif not shares_n and mc_latest_m and price_vnd and price_vnd > 0:
         shares_n = int(round((mc_latest_m * 1e6) / price_vnd))
-    if not price_vnd and mc_latest_m and shares_n and shares_n > 0:
+    elif not price_vnd and mc_latest_m and shares_n and shares_n > 0:
         price_vnd = int(round((mc_latest_m * 1e6) / shares_n))
+
+    ktpl_pct = _extract_ktpl_pct(y_bs, y_is, y_cf, q_bs, q_is, y_periods, q_periods)
 
     hist_out = {
         "div3y": _to_million(div_3y_avg),
         "divLY": _to_million(div_last_y),
         "roe5y": roe_5y_avg,
+        "ktpl": ktpl_pct,
         "gYrs": span_idx,
         "revG5": rev_cagr_5y,
         "npmG5": npm_cagr_5y,
@@ -665,15 +889,16 @@ def _compute_industry_benchmarks(items: list[dict[str, Any]]) -> dict[str, dict[
             ld = bs.get("ld") or 0
             c = bs.get("c") or 0
             htm = bs.get("htm") or 0
-            ev = mc_m + sd + ld + nci - c - htm
-            ebt = ttm.get("ebt")
-            intr = max(0, ttm.get("int") or 0)
+            ltf = bs.get("ltf") or 0
+            ev = mc_m + sd + ld + nci - c - htm - ltf
+            core_ebit = ttm.get("coreEbit")
+            if core_ebit is None and ttm.get("ebt") is not None:
+                core_ebit = (ttm.get("ebt") or 0) + max(0, ttm.get("int") or 0) - max(0, ttm.get("fin") or 0)
             dep = max(0, ttm.get("dep") or 0)
-            if ev > 0 and ebt is not None:
-                ebit = ebt + intr
-                ebitda = ebit + dep
-                if ebit > 0:
-                    b["evEbit"].append(ev / ebit)
+            if ev > 0 and core_ebit is not None:
+                ebitda = core_ebit + dep
+                if core_ebit > 0:
+                    b["evEbit"].append(ev / core_ebit)
                 if ebitda > 0:
                     b["evEbitda"].append(ev / ebitda)
 

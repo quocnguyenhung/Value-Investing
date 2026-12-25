@@ -57,7 +57,7 @@ def _fetch_marketcap_single_day(
     valid_tickers: set[str] | None = None,
 ) -> dict[str, float]:
     """
-    Tải vốn hóa của toàn bộ mã trong ĐÚNG 1 ngày giao dịch (~1.500–1.700 bản ghi).
+    Tải vốn hóa của toàn bộ mã trong ĐÚNG 1 ngày giao dịch (~1.500-1.700 bản ghi).
     Vì chỉ 1 ngày nên toàn bộ nằm gọn trong 1 trang (size=2500), không bao giờ bị giới hạn 10.000 dòng ES.
     """
     result: dict[str, float] = {}
@@ -428,7 +428,7 @@ def fetch_historical_market_caps(
         year_coverage[str(year)] = len(caps)
         for sym, val in caps.items():
             by_ticker.setdefault(sym, {})[str(year)] = int(round(val / 1e6))
-        print(f"[fetch_marketcap] Cuối năm {year} ({picked_date or '—'}): {len(caps)} mã")
+        print(f"[fetch_marketcap] Cuối năm {year} ({picked_date or '-'}): {len(caps)} mã")
 
     # 2. Vốn hóa mới nhất
     latest_caps, latest_date = _fetch_marketcap_latest_in_range(
@@ -436,11 +436,11 @@ def fetch_historical_market_caps(
     )
     for sym, val in latest_caps.items():
         by_ticker.setdefault(sym, {})["latest"] = int(round(val / 1e6))
-    print(f"[fetch_marketcap] Vốn hóa mới nhất ({latest_date or '—'}): {len(latest_caps)} mã")
+    print(f"[fetch_marketcap] Vốn hóa mới nhất ({latest_date or '-'}): {len(latest_caps)} mã")
 
     # 3. Thị giá đóng cửa mới nhất (VNĐ) & Số lượng cổ phiếu đang lưu hành (N)
     prices, price_date = _fetch_latest_prices(session, now, lookback_days=10, valid_tickers=valid_tickers)
-    print(f"[fetch_marketcap] Giá đóng cửa ({price_date or '—'}): {len(prices)} mã")
+    print(f"[fetch_marketcap] Giá đóng cửa ({price_date or '-'}): {len(prices)} mã")
 
     shares = _fetch_latest_outstanding_shares(session, now, valid_tickers=valid_tickers)
     print(f"[fetch_marketcap] Cổ phiếu đang lưu hành: {len(shares)} mã")

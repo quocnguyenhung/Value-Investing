@@ -484,9 +484,14 @@ export function ValuationModelsPanel({
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs">
             {[
               {
-                lbl: 'Tiền & HTM ròng',
-                code: raw.bs.htmProv ? '110 + 123 (trừ DP 11457)' : 'Mã 110 + 123',
-                val: fmtB(base.cashAndHtmB),
+                lbl: base.ltFinInvB > 0 ? 'Tiền, HTM & ĐTTC DH' : 'Tiền & HTM ròng',
+                code:
+                  base.ltFinInvB > 0
+                    ? `110+123 (${fmtB(base.cashAndHtmB, 0)}) + ĐTTC (${fmtB(base.ltFinInvB, 0)})`
+                    : raw.bs.htmProv
+                      ? '110 + 123 (trừ DP 11457)'
+                      : 'Mã 110 + 123',
+                val: fmtB(base.cashAndHtmB + base.ltFinInvB),
               },
               {
                 lbl: 'Tổng nợ vay',
@@ -510,12 +515,19 @@ export function ValuationModelsPanel({
               },
               {
                 lbl: 'LNST công ty mẹ TTM',
-                code: 'Mã 61 (4 quý)',
+                code:
+                  (raw.h.ktpl ?? 0) > 0
+                    ? `Mã 61 (KTPL tự trích ~${raw.h.ktpl}%)`
+                    : 'Mã 61 (4 quý)',
                 val: fmtB(raw.ttm.npm !== null ? raw.ttm.npm / 1000 : null),
               },
               {
-                lbl: 'EBIT / EBITDA TTM',
-                code: raw.bs.tt99 ? '50 + Mã 24 + KH 02' : '50 + Mã 23 + KH 02',
+                lbl: assumptions.evExcludeFinIncome ? 'Core EBIT / EBITDA' : 'EBIT / EBITDA TTM',
+                code: assumptions.evExcludeFinIncome
+                  ? 'Mã 20 - 25 - 26 + LK (+KH)'
+                  : raw.bs.tt99
+                    ? '50 + Mã 24 + KH 02'
+                    : '50 + Mã 23 + KH 02',
                 val: `${fmtB(base.ebitB, 0)} / ${fmtB(base.ebitdaB, 0)}`,
               },
               {
@@ -837,10 +849,15 @@ export function ValuationModelsPanel({
                       {assumptions.dcfMode === 'fcff' && (
                         <tr className="border-b text-muted-foreground">
                           <td className="px-3 py-1.5" colSpan={2}>
-                            + Tiền ({fmtN(base.cashAndHtmB, 0)}) − Nợ ({fmtN(base.totalDebtB, 0)}) − NCI ({fmtN(base.nciB, 0)})
+                            + Tiền ({fmtN(base.cashAndHtmB, 0)})
+                            {base.ltFinInvB > 0 ? ` + ĐTTC (${fmtN(base.ltFinInvB, 0)})` : ''} - Nợ (
+                            {fmtN(base.totalDebtB, 0)}) - NCI ({fmtN(base.nciB, 0)})
                           </td>
                           <td className="px-3 py-1.5 text-right font-medium">
-                            {fmtN(base.cashAndHtmB - base.totalDebtB - base.nciB, 1)}
+                            {fmtN(
+                              base.cashAndHtmB + base.ltFinInvB - base.totalDebtB - base.nciB,
+                              1
+                            )}
                           </td>
                         </tr>
                       )}
@@ -967,9 +984,21 @@ export function ValuationModelsPanel({
           <div className="inline-flex flex-wrap rounded-xl border bg-muted/55 p-1 text-xs font-semibold gap-1">
             {(
               [
-                { id: 'avg3y', label: 'TB 3 năm (Khuyến nghị)' },
+                {
+                  id: 'avg3y',
+                  label:
+                    base.shares > 0 && raw.h.div3y
+                      ? `TB 3 năm (${fmtVnd((raw.h.div3y * 1e6) / base.shares)})`
+                      : 'TB 3 năm (Khuyến nghị)',
+                },
+                {
+                  id: 'last_year',
+                  label:
+                    base.shares > 0 && raw.h.divLY
+                      ? `Năm gần nhất (${fmtVnd((raw.h.divLY * 1e6) / base.shares)})`
+                      : 'Năm gần nhất',
+                },
                 { id: 'ttm', label: 'TTM 4 quý (Mã 36)' },
-                { id: 'last_year', label: 'Năm 2025' },
                 { id: 'custom', label: 'Nhập tay D₀' },
               ] as Array<{ id: DdmBaseMode; label: string }>
             ).map((opt) => (
@@ -1129,9 +1158,13 @@ export function ValuationModelsPanel({
                 }}
               />
               <NumField
-                label="Trích quỹ KTPL"
+                label={
+                  (raw.h.ktpl ?? 0) > 0
+                    ? `Trích KTPL (BCTC ${raw.h.ktpl}%)`
+                    : 'Trích quỹ KTPL'
+                }
                 value={assumptions.peBonusFundPct}
-                step={1}
+                step={0.5}
                 min={0}
                 max={25}
                 suffix="%"
@@ -1143,6 +1176,12 @@ export function ValuationModelsPanel({
             </div>
 
             <div className="space-y-2">
+              {(raw.h.ktpl ?? 0) > 0 && (
+                <div className="rounded-lg border border-primary/25 bg-primary/[0.04] px-2.5 py-1.5 text-[11px] text-foreground/85">
+                  Đã tự động phát hiện tỷ lệ trích <strong>Quỹ KTPL ~{raw.h.ktpl}%</strong> từ Lãi cơ bản
+                  trên cổ phiếu (Mã 70 BCTC kiểm toán). <em>Lưu ý: CFO/FCF đã trừ tiền chi thực tế từ Quỹ KTPL tại Mã 17 LCTT nên không trừ trùng vào DCF.</em>
+                </div>
+              )}
               <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -1299,14 +1338,14 @@ export function ValuationModelsPanel({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="outline" className="text-[10px] border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300">
-                  Công cụ 4b (Chuyên sâu Ngân hàng)
+                  Công cụ 4b (Ngân hàng &amp; Con hào suy giảm)
                 </Badge>
                 <h2 className="text-sm font-bold">
                   Residual Income Model (RIM - Định giá Thu nhập Thặng dư)
                 </h2>
               </div>
               <p className="text-[11px] text-muted-foreground mt-1">
-                Công thức chuẩn CFA cho Ngân hàng &amp; DN tài chính: Giá trị = VCSH hiện tại (BV₀) + Hiện giá phần lợi nhuận vượt chi phí vốn (ROE - Ke) trong giai đoạn giữ lợi thế.
+                Công thức chuẩn CFA đồng bộ Clean-Surplus với P/B-ROE: Giá trị = VCSH hiện tại (BV₀) + Hiện giá phần lợi nhuận vượt chi phí vốn (ROE - Ke) khi ROE giảm dần về mức dài hạn sau giai đoạn giữ lợi thế.
               </p>
             </div>
             <div className="text-right tabular-nums">
@@ -1490,7 +1529,7 @@ export function ValuationModelsPanel({
                   </div>
                 </div>
 
-                {evMultiples.finIncomeB > 0 && (
+                {(evMultiples.finIncomeB > 0 || evMultiples.ltFinInvB > 0) && (
                   <label className="inline-flex items-start gap-2 rounded-lg border border-border/70 bg-muted/30 px-2.5 py-2 text-[11px] text-foreground/90 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -1501,9 +1540,14 @@ export function ValuationModelsPanel({
                       className="accent-primary h-3.5 w-3.5 mt-0.5 shrink-0"
                     />
                     <span>
-                      <strong>Loại DTTC (Mã 21 = {fmtB(evMultiples.finIncomeB)})</strong> khỏi
-                      EBIT/EBITDA - tránh đếm trùng lãi tiền gửi khi đã trừ Tiền &amp; HTM khỏi EV
-                      (rất quan trọng với DN ôm tiền lớn như DGC, MWG, BMP, DVP).
+                      <strong>
+                        Dùng Core EBIT (loại DTTC Mã 21 = {fmtB(evMultiples.finIncomeB)} &amp; LN khác)
+                      </strong>{' '}
+                      - chống đếm trùng lãi tiền gửi/cổ tức với Tiền &amp; HTM ({fmtB(base.cashAndHtmB)})
+                      {evMultiples.ltFinInvB > 0
+                        ? ` + ĐTTC dài hạn khác (${fmtB(evMultiples.ltFinInvB)})`
+                        : ''}{' '}
+                      khi quy đổi sang giá cổ phiếu.
                     </span>
                   </label>
                 )}
@@ -1511,7 +1555,8 @@ export function ValuationModelsPanel({
             )}
           </div>
           <div className="border-t pt-2 text-[11px] text-muted-foreground">
-            EV = Vốn hóa + Nợ vay ({raw.bs.tt99 ? '321+339' : '320+338'}) + NCI (429) − Tiền (110+123)
+            EV = Vốn hóa + Nợ vay ({raw.bs.tt99 ? '321+339' : '320+338'}) + NCI (429) - Tiền (110+123)
+            {assumptions.evExcludeFinIncome && evMultiples.ltFinInvB > 0 ? ' - ĐTTC DH (253+255)' : ''}
           </div>
         </section>
 
@@ -1600,6 +1645,14 @@ export function ValuationModelsPanel({
                     </div>
                   </div>
                 </div>
+
+                {base.excessNetCashB > 0 && (
+                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.06] px-2.5 py-1.5 text-[11px] text-emerald-800 dark:text-emerald-300">
+                    Đã cộng trả <strong>Tiền ròng &amp; ĐTTC dư thừa +{fmtB(base.excessNetCashB)}</strong>{' '}
+                    ({fmtVnd(base.shares > 0 ? (base.excessNetCashB * 1e9) / base.shares : null)}/cp) vì
+                    CFO chuẩn VAS tách lãi gửi NH sang CFI.
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <NumField
