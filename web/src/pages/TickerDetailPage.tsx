@@ -26,6 +26,7 @@ import {
   COMPANY_TYPE_META,
   EXCHANGE_BADGE_CLASS,
   formatUpdatedDate,
+  sortPeriodsAscending,
   STATEMENT_TAB_LABELS,
   UNIT_META,
 } from '@/lib/utils';
@@ -114,7 +115,10 @@ export function TickerDetailPage({
     return data.summary;
   }, [data, periodType]);
 
-  const activePeriods = data?.periods[periodType] || [];
+  const activePeriods = useMemo(
+    () => sortPeriodsAscending(data?.periods[periodType] || []),
+    [data, periodType]
+  );
   const activeRows = data?.statements[periodType]?.[statementTab] || [];
 
   const handleToggleCollapse = () => {

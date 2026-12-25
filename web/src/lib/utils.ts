@@ -79,6 +79,24 @@ export function formatPeriodLong(period: string): string {
   return `Năm ${period}`;
 }
 
+function periodSortKey(period: string): number {
+  const q = period.match(/^(\d{4})-Q([1-4])$/);
+  if (q) return Number(q[1]) * 10 + Number(q[2]);
+  const y = period.match(/^(\d{4})$/);
+  if (y) return Number(y[1]) * 10;
+  return 0;
+}
+
+/** Sắp xếp danh sách năm/quý theo thứ tự thời gian cũ -> mới (trái -> phải). */
+export function sortPeriodsAscending(periods: string[]): string[] {
+  return [...periods].sort((a, b) => {
+    const ka = periodSortKey(a);
+    const kb = periodSortKey(b);
+    if (ka !== kb) return ka - kb;
+    return a.localeCompare(b);
+  });
+}
+
 export function formatUpdatedDate(iso: string | null | undefined): string {
   if (!iso) return '-';
   const d = new Date(iso);

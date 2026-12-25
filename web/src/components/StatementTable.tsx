@@ -62,11 +62,23 @@ export function StatementTable({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const treeRows = useMemo(() => buildTreeRows(rows), [rows]);
+  const periodsKey = periods.join(',');
 
   // Reset collapse state khi đổi báo cáo hoặc kỳ
   useEffect(() => {
     setCollapsed(new Set());
   }, [rows]);
+
+  // Cũ -> mới (trái -> phải): tự cuộn về phía bên phải để thấy các kỳ mới nhất ngay khi mở
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const raf = requestAnimationFrame(() => {
+      el.scrollLeft = el.scrollWidth;
+      setIsScrolledX(el.scrollLeft > 4);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [periodsKey]);
 
   useEffect(() => {
     if (expandAllSignal > 0) setCollapsed(new Set());
@@ -298,7 +310,11 @@ export function StatementTable({
       </div>
       <div className="flex items-center justify-between gap-2 border-t bg-muted/30 px-3 py-1.5 text-[11px] text-muted-foreground">
         <span>Hiển thị {visibleRows.length}/{rows.length} chỉ tiêu</span>
-        <span className="truncate">← Cuộn ngang xem {periods.length} kỳ →</span>
+        <span className="truncate">
+          {periods.length >= 2
+            ? `${formatPeriodShort(periods[0])} -> ${formatPeriodShort(periods[periods.length - 1])} • Cuộn trái xem kỳ cũ`
+            : `Cuộn ngang xem ${periods.length} kỳ`}
+        </span>
       </div>
     </div>
   );

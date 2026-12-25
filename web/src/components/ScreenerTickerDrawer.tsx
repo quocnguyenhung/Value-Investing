@@ -556,7 +556,11 @@ export function ScreenerTickerDrawer({
               </span>
               <span className="text-primary">{showRawTable ? 'Thu gọn' : 'Mở rộng'}</span>
             </button>
-            {showRawTable && (
+            {showRawTable && (() => {
+              const yearsAsc = raw.y
+                .map((yr, idx) => ({ yr, idx }))
+                .sort((a, b) => a.yr - b.yr);
+              return (
               <div className="overflow-x-auto border-t bctc-scroll">
                 <table className="w-full text-xs tabular-nums">
                   <thead>
@@ -564,7 +568,7 @@ export function ScreenerTickerDrawer({
                       <th className="sticky left-0 bg-muted/95 px-3 py-2 text-left font-semibold min-w-[140px]">
                         Chỉ tiêu (Tỷ)
                       </th>
-                      {raw.y.map((yr) => (
+                      {yearsAsc.map(({ yr }) => (
                         <th key={yr} className="px-2.5 py-2 text-right font-semibold">
                           {yr}
                         </th>
@@ -573,32 +577,32 @@ export function ScreenerTickerDrawer({
                   </thead>
                   <tbody>
                     {[
-                      { label: 'Doanh thu thuần (10)', arr: raw.f.rev },
-                      { label: 'Lợi nhuận gộp (20)', arr: raw.f.gp },
-                      { label: 'LNST công ty mẹ (61)', arr: raw.f.npm },
-                      { label: 'CFO (LCTT 20)', arr: raw.f.cfo },
-                      { label: 'CapEx (|LCTT 21|)', arr: raw.f.cap },
-                      { label: 'Cổ tức tiền mặt (36)', arr: raw.f.div },
-                      { label: 'Vốn chủ sở hữu (400)', arr: raw.f.eq },
+                      { label: 'Doanh thu thuần (10)', arr: yearsAsc.map(({ idx }) => raw.f.rev[idx]) },
+                      { label: 'Lợi nhuận gộp (20)', arr: yearsAsc.map(({ idx }) => raw.f.gp[idx]) },
+                      { label: 'LNST công ty mẹ (61)', arr: yearsAsc.map(({ idx }) => raw.f.npm[idx]) },
+                      { label: 'CFO (LCTT 20)', arr: yearsAsc.map(({ idx }) => raw.f.cfo[idx]) },
+                      { label: 'CapEx (|LCTT 21|)', arr: yearsAsc.map(({ idx }) => raw.f.cap[idx]) },
+                      { label: 'Cổ tức tiền mặt (36)', arr: yearsAsc.map(({ idx }) => raw.f.div[idx]) },
+                      { label: 'Vốn chủ sở hữu (400)', arr: yearsAsc.map(({ idx }) => raw.f.eq[idx]) },
                       {
                         label: 'Tổng nợ vay (320+338)',
-                        arr: raw.y.map((_, i) =>
-                          raw.f.sd[i] === null && raw.f.ld[i] === null
+                        arr: yearsAsc.map(({ idx }) =>
+                          raw.f.sd[idx] === null && raw.f.ld[idx] === null
                             ? null
-                            : (raw.f.sd[i] ?? 0) + (raw.f.ld[i] ?? 0)
+                            : (raw.f.sd[idx] ?? 0) + (raw.f.ld[idx] ?? 0)
                         ),
                       },
                       {
                         label: 'Tiền & Tiền gửi (110+123)',
-                        arr: raw.y.map((_, i) =>
-                          raw.f.c[i] === null && raw.f.htm[i] === null
+                        arr: yearsAsc.map(({ idx }) =>
+                          raw.f.c[idx] === null && raw.f.htm[idx] === null
                             ? null
-                            : (raw.f.c[i] ?? 0) + (raw.f.htm[i] ?? 0)
+                            : (raw.f.c[idx] ?? 0) + (raw.f.htm[idx] ?? 0)
                         ),
                       },
                       {
                         label: 'Vốn hóa cuối năm',
-                        arr: raw.y.map((yr) => raw.mc?.[String(yr)] ?? null),
+                        arr: yearsAsc.map(({ yr }) => raw.mc?.[String(yr)] ?? null),
                       },
                     ].map((row) => (
                       <tr key={row.label} className="border-b border-border/50 last:border-0">
@@ -621,7 +625,8 @@ export function ScreenerTickerDrawer({
                   </tbody>
                 </table>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
 

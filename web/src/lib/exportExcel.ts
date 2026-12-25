@@ -3,7 +3,7 @@ import type { PeriodType, StatementRow, StatementType, TickerBCTC, UnitMode } fr
 import type { EvaluatedStock, ScreenerFilterState } from '@/types/screener';
 import type { FullValuationResult, ValuationAssumptions, ValuationTickerRaw } from '@/types/valuation';
 import { CRITERIA_META, EXCEPTION_LABELS } from '@/lib/valueEngine';
-import { formatPeriodLong, STATEMENT_TAB_LABELS, UNIT_META } from '@/lib/utils';
+import { formatPeriodLong, sortPeriodsAscending, STATEMENT_TAB_LABELS, UNIT_META } from '@/lib/utils';
 
 function scaleVal(value: number | null | undefined, unit: UnitMode): number | null {
   if (value === null || value === undefined || !Number.isFinite(value)) return null;
@@ -20,7 +20,7 @@ function buildSheetMatrix(
   statementType: StatementType,
   unit: UnitMode
 ): (string | number | null)[][] {
-  const periods = data.periods[periodType] || [];
+  const periods = sortPeriodsAscending(data.periods[periodType] || []);
   const rows: StatementRow[] = data.statements[periodType]?.[statementType] || [];
   const unitLabel = UNIT_META[unit].label;
   const periodLabel = periodType === 'quarterly' ? 'Theo Quý' : 'Theo Năm';
