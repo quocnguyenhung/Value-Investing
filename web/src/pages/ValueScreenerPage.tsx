@@ -15,6 +15,7 @@ import {
   FileSpreadsheet,
   Filter,
   Gem,
+  GraduationCap,
   Info,
   RotateCcw,
   Search,
@@ -62,6 +63,7 @@ import type {
 interface ValueScreenerPageProps {
   onNavigateHome: () => void;
   onNavigateValuation: (symbol?: string) => void;
+  onNavigateLearn: () => void;
   onSelectTicker: (ticker: string) => void;
   onOpenCommandSearch: () => void;
 }
@@ -130,6 +132,7 @@ function fmtNum(val: number | null, dec = 1): string {
 export function ValueScreenerPage({
   onNavigateHome,
   onNavigateValuation,
+  onNavigateLearn,
   onSelectTicker,
   onOpenCommandSearch,
 }: ValueScreenerPageProps) {
@@ -446,26 +449,26 @@ export function ValueScreenerPage({
             <button
               type="button"
               onClick={onNavigateHome}
-              className="flex items-center gap-2 text-left cursor-pointer group shrink-0"
+              className="hidden sm:flex items-center gap-2 text-left cursor-pointer group shrink-0"
               aria-label="Về trang chủ VN BCTC"
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 dark:bg-primary text-white dark:text-primary-foreground shadow-xs">
                 <BarChart3 className="h-4.5 w-4.5" />
               </div>
-              <div className="hidden sm:block min-w-0">
+              <div className="hidden lg:block min-w-0">
                 <div className="text-sm font-bold tracking-tight leading-none group-hover:text-primary transition-colors">
                   VN BCTC
                 </div>
                 <div className="text-[10px] text-muted-foreground mt-0.5 whitespace-nowrap">
-                  Đầu tư Giá trị &amp; BCTC
+                  BCTC • Lọc • Định Giá • Học
                 </div>
               </div>
             </button>
 
-            {/* Primary 3-Page Navigation Switcher */}
+            {/* Primary 4-Page Navigation Switcher */}
             <nav
               aria-label="Điều hướng chính"
-              className="inline-flex h-8 items-center rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
+              className="inline-flex h-8 items-center rounded-lg border bg-muted/60 p-0.5 text-[11px] sm:text-xs font-semibold"
             >
               <button
                 type="button"
@@ -479,7 +482,7 @@ export function ValueScreenerPage({
                 type="button"
                 className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md bg-card px-2 sm:px-2.5 text-primary shadow-2xs cursor-default"
               >
-                <Gem className="h-3.5 w-3.5 shrink-0" />
+                <Gem className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
                 <span className="sm:hidden">Lọc</span>
                 <span className="hidden sm:inline">Lọc Giá Trị</span>
               </button>
@@ -488,8 +491,17 @@ export function ValueScreenerPage({
                 onClick={() => onNavigateValuation()}
                 className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
-                <Calculator className="h-3.5 w-3.5 shrink-0" />
-                <span>Định Giá</span>
+                <Calculator className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                <span>Định giá</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNavigateLearn}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <GraduationCap className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                <span className="sm:hidden">Học</span>
+                <span className="hidden sm:inline">Học Viện</span>
               </button>
             </nav>
           </div>

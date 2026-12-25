@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CommandSearch } from '@/components/CommandSearch';
 import { HomePage } from '@/pages/HomePage';
+import { LearnPage } from '@/pages/LearnPage';
 import { TickerDetailPage } from '@/pages/TickerDetailPage';
 import { ValuationPage } from '@/pages/ValuationPage';
 import { ValueScreenerPage } from '@/pages/ValueScreenerPage';
@@ -16,11 +17,15 @@ type RouteState =
   | { page: 'home' }
   | { page: 'screener' }
   | { page: 'valuation'; symbol?: string | null }
+  | { page: 'learn' }
   | { page: 'ticker'; symbol: string };
 
 function parseRouteFromPath(pathname: string): RouteState {
   if (/^\/(screener|loc-gia-tri|value)\/?$/i.test(pathname)) {
     return { page: 'screener' };
+  }
+  if (/^\/(learn|hoc-vien|khoa-hoc|academy)\/?$/i.test(pathname)) {
+    return { page: 'learn' };
   }
   const vMatch = pathname.match(/^\/(valuation|dinh-gia)(?:\/([A-Za-z0-9]+))?\/?$/i);
   if (vMatch) {
@@ -88,6 +93,8 @@ export default function App() {
       document.title = route.symbol
         ? `${route.symbol} — Định Giá Cổ Phiếu | VN BCTC`
         : 'Định Giá Cổ Phiếu (8 Công Cụ + Reverse DCF) | VN BCTC';
+    } else if (route.page === 'learn') {
+      document.title = 'Học Viện Đầu Tư Giá Trị & Tài Chính Cá Nhân | VN BCTC';
     } else {
       document.title = 'VN BCTC — Tra cứu BCTC, Lọc & Định Giá Cổ Phiếu';
     }
@@ -121,6 +128,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
+  const navigateLearn = useCallback(() => {
+    window.history.pushState({}, '', '/learn');
+    setRoute({ page: 'learn' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
   const replaceValuationUrl = useCallback((symbol: string) => {
     const clean = symbol.toUpperCase().trim();
     if (!clean) return;
@@ -142,6 +155,7 @@ export default function App() {
           onBack={navigateHome}
           onNavigateScreener={navigateScreener}
           onNavigateValuation={() => navigateValuation(route.symbol)}
+          onNavigateLearn={navigateLearn}
           onOpenCommandSearch={() => setSearchOpen(true)}
           onLoadedTicker={handleLoadedTicker}
         />
@@ -149,6 +163,7 @@ export default function App() {
         <ValueScreenerPage
           onNavigateHome={navigateHome}
           onNavigateValuation={navigateValuation}
+          onNavigateLearn={navigateLearn}
           onSelectTicker={navigateTicker}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
@@ -157,8 +172,17 @@ export default function App() {
           initialSymbol={route.symbol}
           onNavigateHome={navigateHome}
           onNavigateScreener={navigateScreener}
+          onNavigateLearn={navigateLearn}
           onSelectTicker={navigateTicker}
           onChangeSymbolUrl={replaceValuationUrl}
+          onOpenCommandSearch={() => setSearchOpen(true)}
+        />
+      ) : route.page === 'learn' ? (
+        <LearnPage
+          onNavigateHome={navigateHome}
+          onNavigateScreener={navigateScreener}
+          onNavigateValuation={navigateValuation}
+          onSelectTicker={navigateTicker}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       ) : (
@@ -171,6 +195,7 @@ export default function App() {
           onSelectTicker={navigateTicker}
           onNavigateScreener={navigateScreener}
           onNavigateValuation={() => navigateValuation()}
+          onNavigateLearn={navigateLearn}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       )}

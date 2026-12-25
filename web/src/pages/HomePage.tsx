@@ -9,6 +9,7 @@ import {
   Download,
   Filter,
   Gem,
+  GraduationCap,
   Search,
   Sparkles,
   X,
@@ -37,6 +38,7 @@ interface HomePageProps {
   onSelectTicker: (ticker: string) => void;
   onNavigateScreener: () => void;
   onNavigateValuation: () => void;
+  onNavigateLearn: () => void;
   onOpenCommandSearch: () => void;
 }
 
@@ -60,6 +62,7 @@ export function HomePage({
   onSelectTicker,
   onNavigateScreener,
   onNavigateValuation,
+  onNavigateLearn,
   onOpenCommandSearch,
 }: HomePageProps) {
   const [query, setQuery] = useState('');
@@ -144,20 +147,20 @@ export function HomePage({
         <div className="mx-auto max-w-5xl px-3.5 sm:px-6 pt-2.5 pb-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 dark:bg-primary text-white dark:text-primary-foreground shadow-xs">
+              <div className="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 dark:bg-primary text-white dark:text-primary-foreground shadow-xs">
                 <BarChart3 className="h-4.5 w-4.5" />
               </div>
-              <div className="min-w-0 hidden sm:block">
+              <div className="min-w-0 hidden md:block">
                 <h1 className="text-sm sm:text-base font-bold tracking-tight leading-none">
                   VN BCTC
                 </h1>
                 <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate mt-0.5">
-                  Báo cáo Tài chính HOSE • HNX • UPCoM
+                  BCTC • Lọc • Định Giá • Học
                 </p>
               </div>
               <nav
                 aria-label="Điều hướng chính"
-                className="inline-flex h-8 items-center rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
+                className="inline-flex h-8 items-center rounded-lg border bg-muted/60 p-0.5 text-[11px] sm:text-xs font-semibold"
               >
                 <button
                   type="button"
@@ -171,7 +174,7 @@ export function HomePage({
                   onClick={onNavigateScreener}
                   className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
-                  <Gem className="h-3.5 w-3.5 shrink-0" />
+                  <Gem className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
                   <span className="sm:hidden">Lọc</span>
                   <span className="hidden sm:inline">Lọc Giá Trị</span>
                 </button>
@@ -180,8 +183,17 @@ export function HomePage({
                   onClick={onNavigateValuation}
                   className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
-                  <Calculator className="h-3.5 w-3.5 shrink-0" />
-                  <span>Định Giá</span>
+                  <Calculator className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                  <span>Định giá</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateLearn}
+                  className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <GraduationCap className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                  <span className="sm:hidden">Học</span>
+                  <span className="hidden sm:inline">Học Viện</span>
                 </button>
               </nav>
             </div>

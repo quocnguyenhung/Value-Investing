@@ -8,6 +8,7 @@ import {
   Download,
   FileSpreadsheet,
   Gem,
+  GraduationCap,
   Search,
   X,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ interface TickerDetailPageProps {
   onBack: () => void;
   onNavigateScreener: () => void;
   onNavigateValuation: () => void;
+  onNavigateLearn: () => void;
   onOpenCommandSearch: () => void;
   onLoadedTicker: (symbol: string) => void;
 }
@@ -45,6 +47,7 @@ export function TickerDetailPage({
   onBack,
   onNavigateScreener,
   onNavigateValuation,
+  onNavigateLearn,
   onOpenCommandSearch,
   onLoadedTicker,
 }: TickerDetailPageProps) {
@@ -196,6 +199,17 @@ export function TickerDetailPage({
             >
               <Gem className="h-3.5 w-3.5 text-primary" />
               <span className="hidden md:inline">Lọc Giá Trị</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onNavigateLearn}
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              title="Mở Học Viện Đầu Tư Giá Trị"
+            >
+              <GraduationCap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span className="hidden lg:inline">Học Viện</span>
             </Button>
             <Button
               type="button"
