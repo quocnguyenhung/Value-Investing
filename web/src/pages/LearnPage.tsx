@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -74,36 +74,93 @@ function loadCompletedIds(): string[] {
   }
 }
 
-function renderBoldText(text: string) {
-  // Chuyển **in đậm**, *in nghiêng* và `code` sang JSX an toàn (không dùng dangerouslySetInnerHTML)
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={idx} className="font-bold text-foreground">
-          {part.slice(2, -2)}
-        </strong>
-      );
+function renderBoldText(text: string): ReactNode[] {
+  // Parser đệ quy an toàn cho **in đậm**, *in nghiêng* và `code` (hỗ trợ lồng nhau, không dùng dangerouslySetInnerHTML)
+  const nodes: ReactNode[] = [];
+  let buf = '';
+  let i = 0;
+  let key = 0;
+
+  const flushBuf = () => {
+    if (buf) {
+      nodes.push(<span key={key++}>{buf}</span>);
+      buf = '';
     }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return (
-        <code
-          key={idx}
-          className="rounded bg-muted px-1.5 py-0.5 text-[0.88em] font-mono font-semibold text-primary"
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
+  };
+
+  while (i < text.length) {
+    // Inline code `...`
+    if (text[i] === '`') {
+      const end = text.indexOf('`', i + 1);
+      if (end > i + 1) {
+        flushBuf();
+        nodes.push(
+          <code
+            key={key++}
+            className="rounded bg-muted px-1.5 py-0.5 text-[0.88em] font-mono font-semibold text-primary"
+          >
+            {text.slice(i + 1, end)}
+          </code>
+        );
+        i = end + 1;
+        continue;
+      }
     }
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-      return (
-        <em key={idx} className="italic">
-          {part.slice(1, -1)}
-        </em>
-      );
+
+    // Bold **...** (hỗ trợ trường hợp *** kết thúc cả * nghiêng bên trong lẫn ** đậm bên ngoài)
+    if (text.startsWith('**', i)) {
+      let end = text.indexOf('**', i + 2);
+      if (end > i + 2) {
+        if (text[end + 2] === '*') {
+          const innerSingle = text.slice(i + 2, end).replace(/\*\*/g, '').split('*').length - 1;
+          if (innerSingle % 2 === 1) {
+            end += 1;
+          }
+        }
+        flushBuf();
+        nodes.push(
+          <strong key={key++} className="font-bold text-foreground">
+            {renderBoldText(text.slice(i + 2, end))}
+          </strong>
+        );
+        i = end + 2;
+        continue;
+      }
     }
-    return <span key={idx}>{part}</span>;
-  });
+
+    // Italic *...* (bỏ qua cặp ** bên trong khi tìm dấu * đóng)
+    if (text[i] === '*' && !text.startsWith('**', i)) {
+      let j = i + 1;
+      let end = -1;
+      while (j < text.length && text[j] !== '\n') {
+        if (text.startsWith('**', j)) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === '*') {
+          end = j;
+          break;
+        }
+        j += 1;
+      }
+      if (end > i + 1) {
+        flushBuf();
+        nodes.push(
+          <em key={key++} className="italic">
+            {renderBoldText(text.slice(i + 1, end))}
+          </em>
+        );
+        i = end + 1;
+        continue;
+      }
+    }
+
+    buf += text[i];
+    i += 1;
+  }
+
+  flushBuf();
+  return nodes;
 }
 
 function renderRichParagraphs(text: string) {
@@ -269,7 +326,9 @@ export function LearnPage({
               {block.expression}
             </div>
             {block.note && (
-              <p className="text-xs text-muted-foreground leading-relaxed">{block.note}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {renderBoldText(block.note)}
+              </p>
             )}
           </div>
         );
@@ -277,7 +336,9 @@ export function LearnPage({
         return (
           <div key={idx} className="space-y-1.5">
             {block.caption && (
-              <div className="text-xs font-bold text-muted-foreground">{block.caption}</div>
+              <div className="text-xs font-bold text-muted-foreground">
+                {renderBoldText(block.caption)}
+              </div>
             )}
             <div className="overflow-x-auto rounded-xl border bg-card">
               <table className="w-full text-xs sm:text-[13px]">
@@ -330,7 +391,7 @@ export function LearnPage({
                       {pair.leftLabel}
                     </div>
                     <p className="text-sm font-bold text-foreground mt-1 leading-snug">
-                      {pair.leftText}
+                      {renderBoldText(pair.leftText)}
                     </p>
                   </div>
                   <div className="md:col-span-7 p-3.5 bg-primary/[0.03]">
@@ -338,7 +399,7 @@ export function LearnPage({
                       {pair.rightLabel}
                     </div>
                     <p className="text-[13px] text-foreground/90 mt-1 leading-relaxed">
-                      {pair.rightText}
+                      {renderBoldText(pair.rightText)}
                     </p>
                   </div>
                 </div>

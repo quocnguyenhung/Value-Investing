@@ -1,4 +1,5 @@
 import type { AcademyModule, CourseLevel } from '@/types/academy';
+import { KLARMAN_MARGIN_OF_SAFETY_MODULE } from '@/data/books/klarmanMarginOfSafety';
 
 export const COURSE_LEVEL_META: Record<CourseLevel, { label: string; badgeClass: string }> = {
   'co-ban': {
@@ -921,119 +922,9 @@ export const ACADEMY_MODULES: AcademyModule[] = [
   },
 
   // =========================================================================
-  // HỌC PHẦN 9: SETH KLARMAN — MARGIN OF SAFETY (BIÊN AN TOÀN)
+  // HỌC PHẦN 9: SETH KLARMAN — MARGIN OF SAFETY (BIÊN AN TOÀN — TRỌN BỘ SÁCH 1991)
   // =========================================================================
-  {
-    id: 'm9-klarman-mos',
-    order: 9,
-    level: 'nang-cao',
-    shortTitle: 'Seth Klarman (MoS)',
-    title: 'Seth Klarman: Biên An Toàn (Margin of Safety) & Săn Người Buộc Phải Bán',
-    mentor: 'Seth Klarman',
-    bookRef: 'Margin of Safety (1991 — cuốn sách đầu tư hiếm nhất thế giới)',
-    accentClass: 'text-purple-600 dark:text-purple-400',
-    badgeClass: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/30',
-    iconName: 'shield',
-    summary:
-      'Mảnh ghép khóa chặt toàn bộ hệ thống: tại sao Biên an toàn là điều không thể thương lượng, toán học tàn nhẫn của thua lỗ, và lợi thế tuyệt đối của nhà đầu tư cá nhân.',
-    lessons: [
-      {
-        id: 'm9-l1',
-        title: 'Biên An Toàn (Margin of Safety) & Toán học tàn nhẫn của thua lỗ',
-        subtitle: 'Mọi mô hình DCF đều có sai số — Biên an toàn là thứ bảo vệ bạn khỏi sai số của chính mình và sự xui xẻo.',
-        readMinutes: 8,
-        keyTakeaways: [
-          'Mất 50% cần phải lãi +100% mới hòa vốn; mất 80% cần +400%! Không mất nặng là bí mật số 1 của lãi kép.',
-          'Định giá chỉ là một KHOẢNG ước tính (không bao giờ chính xác tuyệt đối đến từng đồng).',
-          'Áp dụng Biên an toàn 20–30% với DN con hào rộng, và 40–50% với DN chu kỳ / BĐS / nợ cao.',
-        ],
-        blocks: [
-          {
-            type: 'callout',
-            tone: 'quote',
-            title: 'Định nghĩa của Seth Klarman',
-            text: '"Biên an toàn đạt được khi chứng khoán được mua ở mức giá **chiết khấu đáng kể dưới giá trị nội tại**. Mục đích là tạo ra một tấm đệm cho sai sót con người, vận rủi, hoặc sự biến động khôn lường của kinh tế."',
-            author: 'Seth Klarman (Baupost Group)',
-          },
-          {
-            type: 'lab',
-            labId: 'klarman_mos',
-            title: 'Trực quan hóa: Toán học khôi phục thua lỗ & Đệm Biên an toàn',
-            subtitle:
-              'Kéo thanh trượt mức sụt giảm & biên an toàn để thấy tại sao "mua chiết khấu 35–40%" lại tạo ra tỷ lệ lời/lỗ cực kỳ bất đối xứng!',
-          },
-          {
-            type: 'table',
-            caption: 'Khung Biên an toàn khuyến nghị (đã tích hợp sẵn ở thanh trượt /valuation)',
-            headers: ['Nhóm doanh nghiệp', 'Độ chắc chắn giá trị thực', 'Biên an toàn gợi ý', 'Ví dụ VN'],
-            rows: [
-              ['Con hào rộng, tiền mặt sạch, dòng tiền ổn', 'Cao', '20% – 30%', 'BMP, FPT, DVP, VNM'],
-              ['Tài chính chất lượng cao (ROE cao, NPL thấp)', 'Khá cao', '25% – 30%', 'VCB, ACB, TCB, MBB'],
-              ['Sản xuất chu kỳ nặng vốn (thép, hóa chất)', 'Trung bình', '35% – 45%', 'HPG, DGC'],
-              ['BĐS, KCN, dự án dài hạn phụ thuộc pháp lý', 'Thấp / Phức tạp', '40% – 50% (kèm CK tiến độ RNAV)', 'VHM, KDH, NLG, KBC'],
-              ['Cổ phiếu "Điếu xì gà" Graham (dưới NCAV)', 'Tài sản thanh khoản', '≥ 33% (giá ≤ 2/3 NCAV)', 'Lọc NCAV trên /valuation'],
-            ],
-          },
-        ],
-        actions: [{ kind: 'valuation', symbol: 'HPG', label: 'Thử kéo thanh trượt Biên an toàn trên HPG' }],
-      },
-      {
-        id: 'm9-l2',
-        title: 'Lợi nhuận Tuyệt đối vs. Tương đối & Nghệ thuật săn "Forced Sellers"',
-        subtitle: 'Sức mạnh lớn nhất mà một kỹ sư đầu tư cá nhân sở hữu mà các quỹ tỷ USD phải thèm muốn!',
-        readMinutes: 7,
-        keyTakeaways: [
-          'Quỹ lớn bị ép chạy theo *Relative Return* (đua với VN-Index mỗi quý) — bạn được tự do hướng tới *Absolute Return* (không mất tiền thật).',
-          'Tiền mặt không phải "rác" khi thị trường đắt: nó là **quyền chọn mua vô thời hạn** vào cơ hội rẻ mạt kế tiếp.',
-          'Nơi giàu Biên an toàn nhất là nơi có **người buộc phải bán** (forced sellers) không vì lý do cơ bản.',
-        ],
-        blocks: [
-          {
-            type: 'bullets',
-            title: '3 đặc quyền của nhà đầu tư cá nhân so với Quỹ lớn (theo Klarman)',
-            items: [
-              '**Không bị ép giải ngân:** Khi thị trường quá đắt, bạn hoàn toàn có quyền giữ 40–60% tiền gửi lấy 5,5%/năm chờ cơ hội. Giám đốc quỹ cầm nhiều tiền mặt sẽ bị khách hàng rút vốn!',
-              '**Không bị ràng buộc bởi vốn hóa:** Quỹ tỷ USD không thể mua các công ty tốt vốn hóa 500–2.000 tỷ (nơi ít phân tích nhất, hay bị định giá sai nhất — như `DVP`, `BMP` thuở trước). Bạn thì mua thoải mái!',
-              '**Khung thời gian vô hạn:** Không ai chấm điểm danh mục bạn cuối mỗi quý cả. Bạn có quyền chịu tạm đi ngang 1–2 năm để hái quả ngọt 5–10 năm.',
-            ],
-          },
-          {
-            type: 'table',
-            caption: '4 tình huống "Forced Selling" kinh điển tại TTCK Việt Nam (nguồn mồi ngon giá rẻ)',
-            headers: ['Tình huống', 'Ai buộc phải bán?', 'Việc cần làm của bạn'],
-            rows: [
-              ['Call Margin dây chuyền', 'Nhà đầu tư dùng đòn bẩy bị công ty CK bán giải chấp MP', 'Kiểm tra danh sách con hào chuẩn bị sẵn → giải ngân từng phần khi thị trường hoảng loạn.'],
-              ['Loại khỏi rổ ETF / VN30', 'Quỹ chỉ số thụ động buộc bán bất kể giá rẻ', 'Kiểm tra cơ bản DN xem có xấu đi thật không hay chỉ là lực bán kỹ thuật.'],
-              ['Quỹ mở bị rút vốn mạnh', 'Nhà đầu tư cá nhân rút quỹ đúng đáy', 'Soi các mã blue-chip tốt bị xả thẳng tay không vì tin xấu nội tại.'],
-              ['Lợi nhuận 1–2 quý sụt giảm tạm thời', 'Tổ chức/cá nhân sợ hãi cắt lỗ theo kết quả quý', 'Dùng BCTC dài hạn + Reverse DCF kiểm tra xem con hào có còn nguyên vẹn không.'],
-            ],
-          },
-          {
-            type: 'callout',
-            tone: 'insight',
-            title: 'Chốt toàn khóa: Bộ công cụ hợp nhất của bạn',
-            text: '**1) Kỹ sư tối ưu thu nhập & Quỹ khẩn cấp** (tạo dòng tiền không bị call margin) → **2) Lọc Con hào bằng 13 chỉ số TT99/TT200** (`/screener`) → **3) Soi BCTC gốc & bắt thóp gian lận** (`/ticker`) → **4) Hỏi kiểu Fisher & Nghịch đảo kiểu Munger** → **5) Định vị mùa vĩ mô Dalio & Con lắc tâm lý Howard Marks** → **6) Chỉ giải ngân khi có Biên an toàn Seth Klarman & Reverse DCF hợp lý** (`/valuation`). Chúc bạn xây dựng thành công cỗ máy tự do tài chính bền vững!',
-          },
-        ],
-        actions: [
-          { kind: 'screener', label: 'Bắt đầu lọc cổ phiếu Con hào ngay' },
-          { kind: 'valuation', symbol: 'DGC', label: 'Mở Bàn định giá & Quét toàn thị trường' },
-        ],
-        quiz: {
-          question:
-            'Vì sao Seth Klarman coi tiền mặt (khi thị trường quá đắt) là một lợi thế chiến lược chứ không phải "tài sản chết"?',
-          options: [
-            'Vì lãi gửi ngân hàng luôn thắng chứng khoán trong 30 năm',
-            'Vì tiền mặt vừa chống mất vốn lúc thị trường sập, vừa đóng vai trò "quyền chọn" để gom tài sản tốt khi người khác buộc phải bán tháo',
-            'Vì Klarman không bao giờ dám mua cổ phiếu',
-          ],
-          correctIndex: 1,
-          explanation:
-            'Klarman gọi tiền mặt dư thừa là nguồn cung thanh khoản tối thượng: khi cơ hội thực sự xuất hiện kèm Biên an toàn lớn, chỉ người có tiền mặt sẵn mới mua được tài sản giá hời.',
-        },
-      },
-    ],
-  },
+  KLARMAN_MARGIN_OF_SAFETY_MODULE,
 ];
 
 export const TOTAL_LESSONS = ACADEMY_MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
