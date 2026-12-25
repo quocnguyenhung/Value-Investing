@@ -2,6 +2,7 @@ import type { CompanyItem, RepoMeta, TickerBCTC } from '@/types/bctc';
 
 const RAW_BASE = (import.meta.env.VITE_DATA_BASE_URL as string | undefined)?.trim() || '/data';
 export const DATA_BASE_URL = RAW_BASE.replace(/\/+$/, '');
+const LOCAL_FALLBACK_BASE = '/data';
 
 const COMPANIES_CACHE_KEY = 'vn-bctc-companies-v1';
 const COMPANIES_CACHE_TS_KEY = 'vn-bctc-companies-ts-v1';
@@ -10,7 +11,52 @@ const MAX_CACHE_AGE_MS = 1000 * 60 * 60 * 6; // 6 hours
 
 let companiesMemory: CompanyItem[] | null = null;
 let metaMemory: RepoMeta | null = null;
+let activeBaseUrl: string | null = null;
 const tickerMemory = new Map<string, TickerBCTC>();
+
+function candidateBases(): string[] {
+  if (activeBaseUrl && activeBaseUrl !== DATA_BASE_URL) {
+    return [activeBaseUrl, DATA_BASE_URL];
+  }
+  if (DATA_BASE_URL !== LOCAL_FALLBACK_BASE) {
+    return [DATA_BASE_URL, LOCAL_FALLBACK_BASE];
+  }
+  return [DATA_BASE_URL];
+}
+
+async function fetchJsonWithFallback<T>(
+  relativePath: string,
+  init?: RequestInit
+): Promise<{ data: T; status: number; base: string }> {
+  let lastStatus = 0;
+  let lastError: unknown = null;
+
+  for (const base of candidateBases()) {
+    try {
+      const res = await fetch(`${base}/${relativePath}`, init);
+      lastStatus = res.status;
+      if (!res.ok) continue;
+
+      const text = await res.text();
+      // Phòng trường hợp SPA fallback trả về index.html với HTTP 200
+      if (text.trimStart().startsWith('<!doctype') || text.trimStart().startsWith('<html')) {
+        lastStatus = 404;
+        continue;
+      }
+
+      const data = JSON.parse(text) as T;
+      activeBaseUrl = base;
+      return { data, status: res.status, base };
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (lastStatus > 0) {
+    throw new Error(`HTTP_${lastStatus}`);
+  }
+  throw lastError instanceof Error ? lastError : new Error('NETWORK_ERROR');
+}
 
 export async function fetchCompanies(forceRefresh = false): Promise<CompanyItem[]> {
   if (!forceRefresh && companiesMemory) return companiesMemory;
@@ -31,29 +77,29 @@ export async function fetchCompanies(forceRefresh = false): Promise<CompanyItem[
     }
   }
 
-  const res = await fetch(`${DATA_BASE_URL}/companies.json`, {
-    cache: forceRefresh ? 'reload' : 'default',
-  });
-  if (!res.ok) {
-    throw new Error(`Không tải được danh sách doanh nghiệp (HTTP ${res.status})`);
-  }
-  const data = (await res.json()) as CompanyItem[];
-  companiesMemory = data;
   try {
-    sessionStorage.setItem(COMPANIES_CACHE_KEY, JSON.stringify(data));
-    sessionStorage.setItem(COMPANIES_CACHE_TS_KEY, String(Date.now()));
-  } catch {
-    // ignore quota errors
+    const { data } = await fetchJsonWithFallback<CompanyItem[]>('companies.json', {
+      cache: forceRefresh ? 'reload' : 'default',
+    });
+    companiesMemory = data;
+    try {
+      sessionStorage.setItem(COMPANIES_CACHE_KEY, JSON.stringify(data));
+      sessionStorage.setItem(COMPANIES_CACHE_TS_KEY, String(Date.now()));
+    } catch {
+      // ignore quota errors
+    }
+    return data;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    const status = msg.startsWith('HTTP_') ? ` (HTTP ${msg.slice(5)})` : '';
+    throw new Error(`Không tải được danh sách doanh nghiệp${status}`);
   }
-  return data;
 }
 
 export async function fetchRepoMeta(): Promise<RepoMeta | null> {
   if (metaMemory) return metaMemory;
   try {
-    const res = await fetch(`${DATA_BASE_URL}/meta.json`);
-    if (!res.ok) return null;
-    const data = (await res.json()) as RepoMeta;
+    const { data } = await fetchJsonWithFallback<RepoMeta>('meta.json');
     metaMemory = data;
     return data;
   } catch {
@@ -66,21 +112,20 @@ export async function fetchTickerBCTC(symbol: string): Promise<TickerBCTC> {
   const cached = tickerMemory.get(ticker);
   if (cached) return cached;
 
-  const res = await fetch(`${DATA_BASE_URL}/tickers/${encodeURIComponent(ticker)}.json`);
-  if (!res.ok) {
-    if (res.status === 404) {
+  try {
+    const { data } = await fetchJsonWithFallback<TickerBCTC>(
+      `tickers/${encodeURIComponent(ticker)}.json`
+    );
+    tickerMemory.set(ticker, data);
+    return data;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg === 'HTTP_404') {
       throw new Error(`NOT_FOUND:${ticker}`);
     }
-    throw new Error(`Không tải được dữ liệu ${ticker} (HTTP ${res.status})`);
+    const suffix = msg.startsWith('HTTP_') ? ` (HTTP ${msg.slice(5)})` : '';
+    throw new Error(`Không tải được dữ liệu ${ticker}${suffix}`);
   }
-  const text = await res.text();
-  // Defensive check in case SPA fallback served index.html instead of 404 JSON
-  if (text.trimStart().startsWith('<!doctype') || text.trimStart().startsWith('<html')) {
-    throw new Error(`NOT_FOUND:${ticker}`);
-  }
-  const data = JSON.parse(text) as TickerBCTC;
-  tickerMemory.set(ticker, data);
-  return data;
 }
 
 export function getRecentTickers(): string[] {
@@ -106,5 +151,5 @@ export function pushRecentTicker(symbol: string): string[] {
 }
 
 export function getParquetDownloadUrl(): string {
-  return `${DATA_BASE_URL}/all_bctc.parquet`;
+  return `${activeBaseUrl || DATA_BASE_URL}/all_bctc.parquet`;
 }
