@@ -118,12 +118,9 @@ VITE_DATA_BASE_URL=https://cdn.jsdelivr.net/gh/quocnguyenhung/Value-Investing@da
 Hoặc nếu host `all_bctc.parquet` / JSON trên **Cloudflare R2**, chỉ cần đổi `VITE_DATA_BASE_URL` sang custom domain của bucket R2.
 
 ### Bước 3: Deploy miễn phí (chọn 1 trong 3)
-- **Cloudflare Pages** (khuyến nghị, băng thông không giới hạn):
-  - Root directory: `web`
-  - Build command: `npm run build`
-  - Build output directory: `dist`
-  - Env var: `VITE_DATA_BASE_URL=https://cdn.jsdelivr.net/gh/quocnguyenhung/Value-Investing@data/data`
-  - File `web/public/_redirects` đã cấu hình sẵn SPA fallback cho `/ticker/:symbol`.
+- **Cloudflare Workers / Pages** (khuyến nghị, băng thông không giới hạn):
+  - Repo đã có sẵn [wrangler.jsonc](wrangler.jsonc) cấu hình `build.command` (`npm --prefix web ci && npm --prefix web run build`) và `assets.directory` = `web/dist` kèm `not_found_handling: "single-page-application"` cho deep-link `/ticker/:symbol`.
+  - Khi dùng Cloudflare Workers Builds, giữ nguyên deploy command mặc định `npx wrangler deploy` (không cần nhập build command riêng) và thêm Build Variable: `VITE_DATA_BASE_URL=https://cdn.jsdelivr.net/gh/quocnguyenhung/Value-Investing@data/data`.
 - **Vercel:**
   - Root directory: `web` (đã có sẵn `web/vercel.json`)
   - Env var: `VITE_DATA_BASE_URL`
