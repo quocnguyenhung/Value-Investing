@@ -6,6 +6,7 @@ import {
   ChevronsUpDown,
   Download,
   FileSpreadsheet,
+  Gem,
   Search,
   X,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ import type { PeriodType, StatementType, TickerBCTC, UnitMode } from '@/types/bc
 interface TickerDetailPageProps {
   symbol: string;
   onBack: () => void;
+  onNavigateScreener: () => void;
   onOpenCommandSearch: () => void;
   onLoadedTicker: (symbol: string) => void;
 }
@@ -39,6 +41,7 @@ const TABS: StatementType[] = ['income_statement', 'balance_sheet', 'cash_flow']
 export function TickerDetailPage({
   symbol,
   onBack,
+  onNavigateScreener,
   onOpenCommandSearch,
   onLoadedTicker,
 }: TickerDetailPageProps) {
@@ -168,7 +171,18 @@ export function TickerDetailPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onNavigateScreener}
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              title="Mở trang Lọc Đầu Tư Giá Trị"
+            >
+              <Gem className="h-3.5 w-3.5 text-primary" />
+              <span className="hidden sm:inline">Lọc Giá Trị</span>
+            </Button>
             <Button
               type="button"
               variant="outline"

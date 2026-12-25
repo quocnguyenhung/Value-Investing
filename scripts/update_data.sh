@@ -156,8 +156,10 @@ PYEOF
   fi
 fi
 
-# 5. Gộp all_bctc.parquet + meta.json và validate
-echo "[5/6] Gộp all_bctc.parquet + meta.json và kiểm tra chất lượng dữ liệu..."
+# 5. Tải vốn hóa lịch sử, gộp all_bctc.parquet + value_screener.json + meta.json và validate
+echo "[5/6] Tải vốn hóa lịch sử (Quy tắc 1 đô la), gộp all_bctc.parquet + value_screener.json + meta.json..."
+"$PY" scraper/fetch_marketcap.py --output data/market_caps.json --companies data/companies.json || \
+  echo "Cảnh báo: không cập nhật được market_caps.json, dùng lại file cũ (nếu có)." >&2
 "$PY" scraper/merge_outputs.py --data-dir data --shards-dir data/shards --compression zstd
 "$PY" scraper/validate.py --data-dir data --error-report data/error_report.json
 rm -rf "$ROOT_DIR/data/shards"
@@ -180,6 +182,8 @@ git worktree add --detach "$TMP_WT" HEAD >/dev/null
 rm -rf "$TMP_WT/data"
 mkdir -p "$TMP_WT/data/tickers"
 cp "$ROOT_DIR/data/companies.json" "$ROOT_DIR/data/meta.json" "$ROOT_DIR/data/error_report.json" "$ROOT_DIR/data/all_bctc.parquet" "$TMP_WT/data/"
+[[ -f "$ROOT_DIR/data/value_screener.json" ]] && cp "$ROOT_DIR/data/value_screener.json" "$TMP_WT/data/"
+[[ -f "$ROOT_DIR/data/market_caps.json" ]] && cp "$ROOT_DIR/data/market_caps.json" "$TMP_WT/data/"
 cp -R "$ROOT_DIR/data/tickers/." "$TMP_WT/data/tickers/"
 
 (
@@ -187,6 +191,8 @@ cp -R "$ROOT_DIR/data/tickers/." "$TMP_WT/data/tickers/"
   git checkout --orphan data-publish-local >/dev/null 2>&1
   git rm -rf --cached . >/dev/null 2>&1 || true
   git add -f data/companies.json data/meta.json data/error_report.json data/all_bctc.parquet data/tickers
+  [[ -f data/value_screener.json ]] && git add -f data/value_screener.json
+  [[ -f data/market_caps.json ]] && git add -f data/market_caps.json
   git commit -m "data: update BCTC snapshot ($(date -u '+%Y-%m-%d %H:%M UTC'))" >/dev/null
   git push --force origin data-publish-local:data
 )
@@ -199,6 +205,7 @@ if [[ "$REMOTE_URL" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then
   echo "  -> Đang purge cache jsDelivr cho $GH_USER/$GH_REPO@data..."
   curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/companies.json" >/dev/null 2>&1 || true
   curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/meta.json" >/dev/null 2>&1 || true
+  curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/value_screener.json" >/dev/null 2>&1 || true
 fi
 
 echo "✅ Hoàn tất! Mở web và tải lại trang để xem dữ liệu mới."

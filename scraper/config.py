@@ -11,6 +11,8 @@ DEFAULT_COMPANIES_PATH = DEFAULT_DATA_DIR / "companies.json"
 DEFAULT_META_PATH = DEFAULT_DATA_DIR / "meta.json"
 DEFAULT_PARQUET_PATH = DEFAULT_DATA_DIR / "all_bctc.parquet"
 DEFAULT_ERROR_REPORT_PATH = DEFAULT_DATA_DIR / "error_report.json"
+DEFAULT_MARKET_CAPS_PATH = DEFAULT_DATA_DIR / "market_caps.json"
+DEFAULT_SCREENER_PATH = DEFAULT_DATA_DIR / "value_screener.json"
 MODEL_CATALOG_CACHE_NAME = ".model_catalog_cache.json"
 
 # Nguồn chính miễn phí, không cần API key (VNDirect FINFO v4 public JSON API)
@@ -19,6 +21,7 @@ VNDIRECT_STOCKS_URL = f"{VNDIRECT_BASE_URL}/stocks"
 VNDIRECT_INDUSTRY_URL = f"{VNDIRECT_BASE_URL}/industry_classification"
 VNDIRECT_MODELS_URL = f"{VNDIRECT_BASE_URL}/financial_models"
 VNDIRECT_STATEMENTS_URL = f"{VNDIRECT_BASE_URL}/financial_statements"
+VNDIRECT_RATIOS_URL = f"{VNDIRECT_BASE_URL}/ratios"
 
 # Nguồn dự phòng danh sách mã (KB Securities public endpoint)
 KBS_SEARCH_URL = "https://kbbuddywts.kbsec.com.vn/iis-server/investment/stock/search/data"
@@ -34,10 +37,10 @@ DEFAULT_HEADERS = {
 
 VALID_EXCHANGES = {"HOSE", "HNX", "UPCOM"}
 
-# Khoảng thời gian lấy mặc định (đủ dài để phân tích, vẫn giữ JSON gọn ~40-150KB/mã)
-DEFAULT_ANNUAL_SINCE = "2018-01-01"
+# Khoảng thời gian lấy mặc định: 11 năm (đủ soi con hào 10 năm + 1 năm đầu kỳ cho IC/VCSH bình quân)
+DEFAULT_ANNUAL_SINCE = "2015-01-01"
 DEFAULT_QUARTERLY_SINCE = "2022-01-01"
-MAX_ANNUAL_PERIODS = 8
+MAX_ANNUAL_PERIODS = 11
 MAX_QUARTERLY_PERIODS = 16
 
 # Chống chặn IP & retry

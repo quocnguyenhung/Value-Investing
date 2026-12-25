@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CommandSearch } from '@/components/CommandSearch';
 import { HomePage } from '@/pages/HomePage';
 import { TickerDetailPage } from '@/pages/TickerDetailPage';
+import { ValueScreenerPage } from '@/pages/ValueScreenerPage';
 import {
   fetchCompanies,
   fetchRepoMeta,
@@ -10,13 +11,22 @@ import {
 } from '@/lib/dataClient';
 import type { CompanyItem, RepoMeta } from '@/types/bctc';
 
-function parseTickerFromPath(pathname: string): string | null {
+type RouteState =
+  | { page: 'home' }
+  | { page: 'screener' }
+  | { page: 'ticker'; symbol: string };
+
+function parseRouteFromPath(pathname: string): RouteState {
+  if (/^\/(screener|loc-gia-tri|value)\/?$/i.test(pathname)) {
+    return { page: 'screener' };
+  }
   const m = pathname.match(/^\/ticker\/([A-Za-z0-9]+)\/?$/i);
-  return m ? m[1].toUpperCase() : null;
+  if (m) return { page: 'ticker', symbol: m[1].toUpperCase() };
+  return { page: 'home' };
 }
 
 export default function App() {
-  const [ticker, setTicker] = useState<string | null>(() => {
+  const [route, setRoute] = useState<RouteState>(() => {
     // Khôi phục deep link từ 404.html (GitHub Pages)
     try {
       const saved = sessionStorage.getItem('vn-bctc-redirect');
@@ -27,7 +37,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    return parseTickerFromPath(window.location.pathname);
+    return parseRouteFromPath(window.location.pathname);
   });
 
   const [companies, setCompanies] = useState<CompanyItem[]>([]);
@@ -58,28 +68,38 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onPop = () => setTicker(parseTickerFromPath(window.location.pathname));
+    const onPop = () => setRoute(parseRouteFromPath(window.location.pathname));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   useEffect(() => {
-    document.title = ticker
-      ? `${ticker} — Báo cáo Tài chính | VN BCTC`
-      : 'VN BCTC — Tra cứu Báo cáo Tài chính';
-  }, [ticker]);
+    if (route.page === 'ticker') {
+      document.title = `${route.symbol} — Báo cáo Tài chính | VN BCTC`;
+    } else if (route.page === 'screener') {
+      document.title = 'Lọc Đầu Tư Giá Trị (13 Tiêu Chí TT200) | VN BCTC';
+    } else {
+      document.title = 'VN BCTC — Tra cứu Báo cáo Tài chính & Lọc Đầu Tư Giá Trị';
+    }
+  }, [route]);
 
   const navigateTicker = useCallback((symbol: string) => {
     const clean = symbol.toUpperCase().trim();
     if (!clean) return;
     window.history.pushState({}, '', `/ticker/${clean}`);
-    setTicker(clean);
+    setRoute({ page: 'ticker', symbol: clean });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
   const navigateHome = useCallback(() => {
     window.history.pushState({}, '', '/');
-    setTicker(null);
+    setRoute({ page: 'home' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const navigateScreener = useCallback(() => {
+    window.history.pushState({}, '', '/screener');
+    setRoute({ page: 'screener' });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -89,12 +109,19 @@ export default function App() {
 
   return (
     <>
-      {ticker ? (
+      {route.page === 'ticker' ? (
         <TickerDetailPage
-          symbol={ticker}
+          symbol={route.symbol}
           onBack={navigateHome}
+          onNavigateScreener={navigateScreener}
           onOpenCommandSearch={() => setSearchOpen(true)}
           onLoadedTicker={handleLoadedTicker}
+        />
+      ) : route.page === 'screener' ? (
+        <ValueScreenerPage
+          onNavigateHome={navigateHome}
+          onSelectTicker={navigateTicker}
+          onOpenCommandSearch={() => setSearchOpen(true)}
         />
       ) : (
         <HomePage
@@ -104,6 +131,7 @@ export default function App() {
           error={error}
           recentTickers={recentTickers}
           onSelectTicker={navigateTicker}
+          onNavigateScreener={navigateScreener}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       )}

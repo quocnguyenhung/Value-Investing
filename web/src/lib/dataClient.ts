@@ -1,4 +1,5 @@
 import type { CompanyItem, RepoMeta, TickerBCTC } from '@/types/bctc';
+import type { ScreenerDataset } from '@/types/screener';
 
 const RAW_BASE = (import.meta.env.VITE_DATA_BASE_URL as string | undefined)?.trim() || '/data';
 export const DATA_BASE_URL = RAW_BASE.replace(/\/+$/, '');
@@ -11,6 +12,7 @@ const MAX_CACHE_AGE_MS = 1000 * 60 * 60 * 6; // 6 hours
 
 let companiesMemory: CompanyItem[] | null = null;
 let metaMemory: RepoMeta | null = null;
+let screenerMemory: ScreenerDataset | null = null;
 let activeBaseUrl: string | null = null;
 const tickerMemory = new Map<string, TickerBCTC>();
 
@@ -104,6 +106,21 @@ export async function fetchRepoMeta(): Promise<RepoMeta | null> {
     return data;
   } catch {
     return null;
+  }
+}
+
+export async function fetchValueScreener(forceRefresh = false): Promise<ScreenerDataset> {
+  if (!forceRefresh && screenerMemory) return screenerMemory;
+  try {
+    const { data } = await fetchJsonWithFallback<ScreenerDataset>('value_screener.json', {
+      cache: forceRefresh ? 'reload' : 'default',
+    });
+    screenerMemory = data;
+    return data;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    const status = msg.startsWith('HTTP_') ? ` (HTTP ${msg.slice(5)})` : '';
+    throw new Error(`Không tải được dữ liệu lọc đầu tư giá trị${status}`);
   }
 }
 

@@ -55,7 +55,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /\/data\/companies\.json$/i,
+            urlPattern: /\/data\/(companies|value_screener)\.json$/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'bctc-companies-cache',

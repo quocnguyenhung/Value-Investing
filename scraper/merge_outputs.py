@@ -19,6 +19,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from config import DEFAULT_DATA_DIR, STATEMENT_TYPES
+from build_screener import build_value_screener
 from validate import validate_ticker_payload
 
 
@@ -213,6 +214,12 @@ def build_parquet_and_meta(
     tmp_meta = meta_path.with_suffix(".json.tmp")
     tmp_meta.write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp_meta.replace(meta_path)
+
+    # Tạo luôn tập dữ liệu gọn nhẹ cho trang Lọc Đầu Tư Giá Trị (data/value_screener.json)
+    try:
+        build_value_screener(data_dir=data_dir)
+    except Exception as exc:
+        print(f"[merge_outputs] Cảnh báo: không tạo được value_screener.json ({exc})")
 
     return meta_out
 

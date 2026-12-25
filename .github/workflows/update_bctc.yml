@@ -244,8 +244,9 @@ jobs:
           pattern: shard-*
           path: data/shards
 
-      - name: Merge outputs into all_bctc.parquet and meta.json
+      - name: Fetch historical market caps & merge outputs
         run: |
+          python scraper/fetch_marketcap.py --output data/market_caps.json --companies data/companies.json || true
           python scraper/merge_outputs.py --data-dir data --shards-dir data/shards --compression zstd
           rm -rf data/shards data/.model_catalog_cache.json
           python scraper/validate.py --data-dir data --error-report data/error_report.json
@@ -258,6 +259,8 @@ jobs:
           git checkout --orphan data-publish
           git rm -rf --cached . >/dev/null 2>&1 || true
           git add -f data/companies.json data/meta.json data/error_report.json data/all_bctc.parquet data/tickers
+          [ -f data/value_screener.json ] && git add -f data/value_screener.json
+          [ -f data/market_caps.json ] && git add -f data/market_caps.json
           MSG="data: update BCTC snapshot ($(date -u '+%Y-%m-%d %H:%M UTC'))"
           git commit -m "$MSG"
           git push --force origin data-publish:data
