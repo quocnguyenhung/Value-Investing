@@ -1,0 +1,1144 @@
+{
+  "checked_at": "2026-12-25T08:33:10Z",
+  "total_files": 1513,
+  "valid_count": 1513,
+  "error_count": 0,
+  "warning_ticker_count": 377,
+  "errors": {},
+  "warnings": {
+    "A32": [
+      "A32: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ACE": [
+      "ACE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ACS": [
+      "ACS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "AG1": [
+      "AG1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "AGX": [
+      "AGX: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ALV": [
+      "ALV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "APL": [
+      "APL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "APP": [
+      "APP: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "APT": [
+      "APT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ATA": [
+      "ATA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ATG": [
+      "ATG: Dữ liệu quý mới nhất là 2025-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BAL": [
+      "BAL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BBH": [
+      "BBH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BBM": [
+      "BBM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BCB": [
+      "BCB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BCP": [
+      "BCP: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BCV": [
+      "BCV: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BEL": [
+      "BEL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BHC": [
+      "BHC: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BHG": [
+      "BHG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BHH": [
+      "BHH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BHK": [
+      "BHK: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BHP": [
+      "BHP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BIO": [
+      "BIO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BLF": [
+      "BLF: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BLN": [
+      "BLN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BLT": [
+      "BLT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BMD": [
+      "BMD: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BMG": [
+      "BMG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BMK": [
+      "BMK: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BNA": [
+      "BNA: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BQB": [
+      "BQB: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BRS": [
+      "BRS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BSD": [
+      "BSD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BT1": [
+      "BT1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BTB": [
+      "BTB: Dữ liệu quý mới nhất là 2022-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BTD": [
+      "BTD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BTG": [
+      "BTG: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "BTN": [
+      "BTN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BTU": [
+      "BTU: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BVG": [
+      "BVG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BVN": [
+      "BVN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "BWA": [
+      "BWA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "C22": [
+      "C22: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "C92": [
+      "C92: Dữ liệu quý mới nhất là 2022-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "CAP": [
+      "CAP: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "CBS": [
+      "CBS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CCM": [
+      "CCM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CCS": [
+      "CCS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CCV": [
+      "CCV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CDG": [
+      "CDG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CDR": [
+      "CDR: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CFM": [
+      "CFM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CGV": [
+      "CGV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CH5": [
+      "CH5: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CHC": [
+      "CHC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CI5": [
+      "CI5: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CID": [
+      "CID: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CIP": [
+      "CIP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CK8": [
+      "CK8: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CKA": [
+      "CKA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CMK": [
+      "CMK: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CMN": [
+      "CMN: Dữ liệu quý mới nhất là 2025-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "CMT": [
+      "CMT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CNA": [
+      "CNA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CNC": [
+      "CNC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CNN": [
+      "CNN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CPH": [
+      "CPH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CT3": [
+      "CT3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "CT6": [
+      "CT6: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "DAC": [
+      "DAC: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "DAS": [
+      "DAS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DBM": [
+      "DBM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DC1": [
+      "DC1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DCG": [
+      "DCG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DCH": [
+      "DCH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DCR": [
+      "DCR: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DDH": [
+      "DDH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DFC": [
+      "DFC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DHN": [
+      "DHN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DKC": [
+      "DKC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DLD": [
+      "DLD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DLT": [
+      "DLT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DMC": [
+      "DMC [2026-Q1]: Lệch CĐKT Tài sản (1,925,132,951,494) vs Nguồn vốn (1,946,596,135,460), chênh 21,463,183,966 VNĐ (1.11%)"
+    ],
+    "DNE": [
+      "DNE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DNL": [
+      "DNL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DNM": [
+      "DNM: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "DNT": [
+      "DNT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DOC": [
+      "DOC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DOP": [
+      "DOP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DPH": [
+      "DPH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DPP": [
+      "DPP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DTH": [
+      "DTH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DTR": [
+      "DTR: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "DUS": [
+      "DUS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DVC": [
+      "DVC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DVW": [
+      "DVW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "DXL": [
+      "DXL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "E29": [
+      "E29: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ECI": [
+      "ECI: Dữ liệu quý mới nhất là 2025-Q3, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "EFI": [
+      "EFI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "EME": [
+      "EME: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "EMG": [
+      "EMG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FBC": [
+      "FBC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FCC": [
+      "FCC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FHN": [
+      "FHN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FID": [
+      "FID: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "FRC": [
+      "FRC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FRM": [
+      "FRM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FSO": [
+      "FSO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FT1": [
+      "FT1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "FTI": [
+      "FTI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "G20": [
+      "G20: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GCB": [
+      "GCB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GER": [
+      "GER: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GH3": [
+      "GH3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GLC": [
+      "GLC: Dữ liệu quý mới nhất là 2022-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "GND": [
+      "GND: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GTD": [
+      "GTD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GTT": [
+      "GTT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "GVT": [
+      "GVT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "H11": [
+      "H11: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HBD": [
+      "HBD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HC1": [
+      "HC1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HCI": [
+      "HCI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HD2": [
+      "HD2: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HD8": [
+      "HD8: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HDP": [
+      "HDP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HEC": [
+      "HEC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HEJ": [
+      "HEJ: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HEP": [
+      "HEP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HES": [
+      "HES: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HFB": [
+      "HFB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HFC": [
+      "HFC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HFX": [
+      "HFX: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HGI": [
+      "HGI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HHB": [
+      "HHB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HHN": [
+      "HHN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLA": [
+      "HLA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLB": [
+      "HLB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLO": [
+      "HLO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLS": [
+      "HLS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLT": [
+      "HLT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HLY": [
+      "HLY: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HMD": [
+      "HMD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HMG": [
+      "HMG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HMS": [
+      "HMS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HNB": [
+      "HNB: Dữ liệu quý mới nhất là 2025-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HNP": [
+      "HNP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HNR": [
+      "HNR [2026-Q1]: Lệch CĐKT Tài sản (360,603,777,217) vs Nguồn vốn (368,245,592,533), chênh 7,641,815,316 VNĐ (2.12%)"
+    ],
+    "HOT": [
+      "HOT: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HPB": [
+      "HPB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HPD": [
+      "HPD: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HPH": [
+      "HPH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HPO": [
+      "HPO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HPP": [
+      "HPP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HPT": [
+      "HPT: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HRB": [
+      "HRB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HSA": [
+      "HSA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HU3": [
+      "HU3: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HU6": [
+      "HU6: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "HVA": [
+      "HVA: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "HWS": [
+      "HWS [2026-Q1]: Lệch CĐKT Tài sản (1,940,982,355,671) vs Nguồn vốn (1,385,193,020,236), chênh 555,789,335,435 VNĐ (28.63%)"
+    ],
+    "IBD": [
+      "IBD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ICC": [
+      "ICC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ICI": [
+      "ICI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ILC": [
+      "ILC: Dữ liệu quý mới nhất là 2022-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "IME": [
+      "IME: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "IN4": [
+      "IN4: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ISG": [
+      "ISG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "KCB": [
+      "KCB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "KGM": [
+      "KGM [2026-Q1]: Lệch CĐKT Tài sản (877,798,604,554) vs Nguồn vốn (926,866,269,689), chênh 49,067,665,135 VNĐ (5.59%)"
+    ],
+    "KHD": [
+      "KHD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "KHX": [
+      "KHX: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "KIP": [
+      "KIP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "KPF": [
+      "KPF: Dữ liệu quý mới nhất là 2025-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "KSD": [
+      "KSD [2022]: Lệch CĐKT Tài sản (132,495,117,391) vs Nguồn vốn (140,193,101,991), chênh 7,697,984,600 VNĐ (5.81%)"
+    ],
+    "KTT": [
+      "KTT: Dữ liệu quý mới nhất là 2023-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "L12": [
+      "L12: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "L43": [
+      "L43: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "L45": [
+      "L45: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "L61": [
+      "L61: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "L62": [
+      "L62: Dữ liệu quý mới nhất là 2024-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "L63": [
+      "L63: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LG9": [
+      "LG9: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LKW": [
+      "LKW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LM3": [
+      "LM3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LM7": [
+      "LM7: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "LMC": [
+      "LMC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LMH": [
+      "LMH: Dữ liệu quý mới nhất là 2025-Q3, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "LMI": [
+      "LMI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LNC": [
+      "LNC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LQN": [
+      "LQN [2023]: Lệch CĐKT Tài sản (116,642,657,192) vs Nguồn vốn (97,707,257,192), chênh 18,935,400,000 VNĐ (16.23%)",
+      "LQN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LTC": [
+      "LTC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "LUT": [
+      "LUT: Dữ liệu quý mới nhất là 2023-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "MA1": [
+      "MA1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MBN": [
+      "MBN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MBT": [
+      "MBT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MDA": [
+      "MDA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MEC": [
+      "MEC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MEF": [
+      "MEF: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MFS": [
+      "MFS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MGC": [
+      "MGC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MGG": [
+      "MGG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MLC": [
+      "MLC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MLS": [
+      "MLS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MND": [
+      "MND: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MPY": [
+      "MPY: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MQB": [
+      "MQB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MQN": [
+      "MQN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MRF": [
+      "MRF: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTB": [
+      "MTB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTG": [
+      "MTG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTH": [
+      "MTH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTL": [
+      "MTL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTP": [
+      "MTP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "MTV": [
+      "MTV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NAC": [
+      "NAC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NAS": [
+      "NAS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NAU": [
+      "NAU: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NBE": [
+      "NBE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NDC": [
+      "NDC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NDP": [
+      "NDP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NHD": [
+      "NHD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NHV": [
+      "NHV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NJC": [
+      "NJC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NLS": [
+      "NLS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NNT": [
+      "NNT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NSG": [
+      "NSG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NSS": [
+      "NSS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NTW": [
+      "NTW: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "NUE": [
+      "NUE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NVP": [
+      "NVP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NWT": [
+      "NWT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "NXT": [
+      "NXT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ODE": [
+      "ODE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "ONW": [
+      "ONW [2023]: Tổng tài sản rất nhỏ (200,828,467 VNĐ) — cần kiểm tra đơn vị nguồn.",
+      "ONW [2022]: Tổng tài sản rất nhỏ (18,283,606 VNĐ) — cần kiểm tra đơn vị nguồn.",
+      "ONW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PAI": [
+      "PAI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PCC": [
+      "PCC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PCE": [
+      "PCE [2026-Q1]: Lệch CĐKT Tài sản (614,910,472,929) vs Nguồn vốn (643,103,013,904), chênh 28,192,540,975 VNĐ (4.58%)"
+    ],
+    "PCF": [
+      "PCF: Dữ liệu quý mới nhất là 2023-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PCM": [
+      "PCM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PEQ": [
+      "PEQ: Dữ liệu quý mới nhất là 2025-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PJS": [
+      "PJS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PLA": [
+      "PLA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PLE": [
+      "PLE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PLO": [
+      "PLO: Dữ liệu quý mới nhất là 2025-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PMJ": [
+      "PMJ: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PND": [
+      "PND: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PNG": [
+      "PNG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PNT": [
+      "PNT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "POB": [
+      "POB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PPI": [
+      "PPI: Dữ liệu quý mới nhất là 2023-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PRO": [
+      "PRO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PSL": [
+      "PSL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PTG": [
+      "PTG: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PTH": [
+      "PTH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PTO": [
+      "PTO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PTP": [
+      "PTP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "PVE": [
+      "PVE: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PVH": [
+      "PVH [2026-Q1]: Lệch CĐKT Tài sản (507,659,598,170) vs Nguồn vốn (226,032,304,210), chênh 281,627,293,960 VNĐ (55.48%)"
+    ],
+    "PVO": [
+      "PVO: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "PWA": [
+      "PWA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "QCC": [
+      "QCC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "QHW": [
+      "QHW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "QNT": [
+      "QNT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "QNU": [
+      "QNU: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "QSP": [
+      "QSP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "RAT": [
+      "RAT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "RBC": [
+      "RBC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "S12": [
+      "S12: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "S74": [
+      "S74: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SAC": [
+      "SAC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SAL": [
+      "SAL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SB1": [
+      "SB1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SCC": [
+      "SCC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SCO": [
+      "SCO: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SD7": [
+      "SD7: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SDK": [
+      "SDK: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "SDP": [
+      "SDP: Dữ liệu quý mới nhất là 2023-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "SDY": [
+      "SDY: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SEP": [
+      "SEP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SHC": [
+      "SHC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SIG": [
+      "SIG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SIV": [
+      "SIV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SJM": [
+      "SJM: Dữ liệu quý mới nhất là 2022-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "SKN": [
+      "SKN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SNC": [
+      "SNC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SPH": [
+      "SPH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SPI": [
+      "SPI: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "SPV": [
+      "SPV: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "SRB": [
+      "SRB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "SSG": [
+      "SSG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "STS": [
+      "STS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "STT": [
+      "STT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TA6": [
+      "TA6: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TAB": [
+      "TAB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TAW": [
+      "TAW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TBR": [
+      "TBR: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TBW": [
+      "TBW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TCJ": [
+      "TCJ: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TDB": [
+      "TDB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "THU": [
+      "THU: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "THW": [
+      "THW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TIE": [
+      "TIE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TKA": [
+      "TKA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TMG": [
+      "TMG [2026-Q1]: Lệch CĐKT Tài sản (640,090,049,083) vs Nguồn vốn (643,513,749,956), chênh 3,423,700,873 VNĐ (0.53%)"
+    ],
+    "TNP": [
+      "TNP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TOW": [
+      "TOW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TPS": [
+      "TPS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TQW": [
+      "TQW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TR1": [
+      "TR1: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TRS": [
+      "TRS: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TRT": [
+      "TRT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TS3": [
+      "TS3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TSD": [
+      "TSD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TSG": [
+      "TSG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TST": [
+      "TST: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "TTG": [
+      "TTG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TTZ": [
+      "TTZ: Dữ liệu quý mới nhất là 2023-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "TUG": [
+      "TUG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TV6": [
+      "TV6: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TVA": [
+      "TVA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TVG": [
+      "TVG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TVH": [
+      "TVH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TVM": [
+      "TVM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "TW3": [
+      "TW3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "UCT": [
+      "UCT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "UDL": [
+      "UDL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "UEM": [
+      "UEM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "UMC": [
+      "UMC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "UPC": [
+      "UPC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "USC": [
+      "USC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "USD": [
+      "USD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VBG": [
+      "VBG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VBH": [
+      "VBH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VBT": [
+      "VBT: Dữ liệu quý mới nhất là 2025-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VCE": [
+      "VCE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VCT": [
+      "VCT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VDB": [
+      "VDB: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VDG": [
+      "VDG: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VDN": [
+      "VDN: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VDT": [
+      "VDT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VES": [
+      "VES: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VGL": [
+      "VGL: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VHH": [
+      "VHH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VIE": [
+      "VIE: Dữ liệu quý mới nhất là 2022-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VIM": [
+      "VIM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VIR": [
+      "VIR: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VLP": [
+      "VLP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VMA": [
+      "VMA: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VMG": [
+      "VMG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VMK": [
+      "VMK: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VMT": [
+      "VMT: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VNH": [
+      "VNH: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VNI": [
+      "VNI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VNX": [
+      "VNX: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VPC": [
+      "VPC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VPR": [
+      "VPR: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VPW": [
+      "VPW: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VQC": [
+      "VQC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VSE": [
+      "VSE: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VSG": [
+      "VSG: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VTI": [
+      "VTI: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VTK": [
+      "VTK: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VTM": [
+      "VTM: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VW3": [
+      "VW3: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VWS": [
+      "VWS: Dữ liệu quý mới nhất là 2025-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VXB": [
+      "VXB: Dữ liệu quý mới nhất là 2022-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+    ],
+    "VXP": [
+      "VXP: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "VXT": [
+      "VXT: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "X26": [
+      "X26: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "X77": [
+      "X77: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "XLV": [
+      "XLV: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "XMD": [
+      "XMD: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "YBC": [
+      "YBC: Chưa có dữ liệu báo cáo theo quý."
+    ],
+    "YTC": [
+      "YTC: Chưa có dữ liệu báo cáo theo quý."
+    ]
+  }
+}

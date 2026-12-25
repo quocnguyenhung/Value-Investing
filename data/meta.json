@@ -1,0 +1,627 @@
+{
+  "last_updated": "2026-12-25T08:33:02Z",
+  "total_tickers": 1515,
+  "success_count": 1513,
+  "failed_count": 2,
+  "failed_tickers": [
+    "HAV",
+    "SD8"
+  ],
+  "validation_warning_count": 377,
+  "validation_warnings": [
+    {
+      "ticker": "A32",
+      "messages": [
+        "A32: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ACE",
+      "messages": [
+        "ACE: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ACS",
+      "messages": [
+        "ACS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "AG1",
+      "messages": [
+        "AG1: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "AGX",
+      "messages": [
+        "AGX: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ALV",
+      "messages": [
+        "ALV: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "APL",
+      "messages": [
+        "APL: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "APP",
+      "messages": [
+        "APP: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "APT",
+      "messages": [
+        "APT: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ATA",
+      "messages": [
+        "ATA: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ATG",
+      "messages": [
+        "ATG: Dữ liệu quý mới nhất là 2025-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BAL",
+      "messages": [
+        "BAL: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BBH",
+      "messages": [
+        "BBH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BBM",
+      "messages": [
+        "BBM: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BCB",
+      "messages": [
+        "BCB: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BCP",
+      "messages": [
+        "BCP: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BCV",
+      "messages": [
+        "BCV: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BEL",
+      "messages": [
+        "BEL: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BHC",
+      "messages": [
+        "BHC: Dữ liệu quý mới nhất là 2024-Q4, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BHG",
+      "messages": [
+        "BHG: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BHH",
+      "messages": [
+        "BHH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BHK",
+      "messages": [
+        "BHK: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BHP",
+      "messages": [
+        "BHP: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BIO",
+      "messages": [
+        "BIO: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BLF",
+      "messages": [
+        "BLF: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BLN",
+      "messages": [
+        "BLN: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BLT",
+      "messages": [
+        "BLT: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BMD",
+      "messages": [
+        "BMD: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BMG",
+      "messages": [
+        "BMG: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BMK",
+      "messages": [
+        "BMK: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BNA",
+      "messages": [
+        "BNA: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BQB",
+      "messages": [
+        "BQB: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BRS",
+      "messages": [
+        "BRS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BSD",
+      "messages": [
+        "BSD: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BT1",
+      "messages": [
+        "BT1: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BTB",
+      "messages": [
+        "BTB: Dữ liệu quý mới nhất là 2022-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BTD",
+      "messages": [
+        "BTD: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BTG",
+      "messages": [
+        "BTG: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "BTN",
+      "messages": [
+        "BTN: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BTU",
+      "messages": [
+        "BTU: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BVG",
+      "messages": [
+        "BVG: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BVN",
+      "messages": [
+        "BVN: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "BWA",
+      "messages": [
+        "BWA: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "C22",
+      "messages": [
+        "C22: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "C92",
+      "messages": [
+        "C92: Dữ liệu quý mới nhất là 2022-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "CAP",
+      "messages": [
+        "CAP: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "CBS",
+      "messages": [
+        "CBS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CCM",
+      "messages": [
+        "CCM: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CCS",
+      "messages": [
+        "CCS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CCV",
+      "messages": [
+        "CCV: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CDG",
+      "messages": [
+        "CDG: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CDR",
+      "messages": [
+        "CDR: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CFM",
+      "messages": [
+        "CFM: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CGV",
+      "messages": [
+        "CGV: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CH5",
+      "messages": [
+        "CH5: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CHC",
+      "messages": [
+        "CHC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CI5",
+      "messages": [
+        "CI5: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CID",
+      "messages": [
+        "CID: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CIP",
+      "messages": [
+        "CIP: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CK8",
+      "messages": [
+        "CK8: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CKA",
+      "messages": [
+        "CKA: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CMK",
+      "messages": [
+        "CMK: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CMN",
+      "messages": [
+        "CMN: Dữ liệu quý mới nhất là 2025-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "CMT",
+      "messages": [
+        "CMT: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CNA",
+      "messages": [
+        "CNA: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "messages": [
+        "CNC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CNN",
+      "messages": [
+        "CNN: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CPH",
+      "messages": [
+        "CPH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CT3",
+      "messages": [
+        "CT3: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "CT6",
+      "messages": [
+        "CT6: Dữ liệu quý mới nhất là 2026-Q1, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "DAC",
+      "messages": [
+        "DAC: Dữ liệu quý mới nhất là 2024-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "DAS",
+      "messages": [
+        "DAS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DBM",
+      "messages": [
+        "DBM: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DC1",
+      "messages": [
+        "DC1: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DCG",
+      "messages": [
+        "DCG: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DCH",
+      "messages": [
+        "DCH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DCR",
+      "messages": [
+        "DCR: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DDH",
+      "messages": [
+        "DDH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DFC",
+      "messages": [
+        "DFC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DHN",
+      "messages": [
+        "DHN: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DKC",
+      "messages": [
+        "DKC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DLD",
+      "messages": [
+        "DLD: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DLT",
+      "messages": [
+        "DLT: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DMC",
+      "messages": [
+        "DMC [2026-Q1]: Lệch CĐKT Tài sản (1,925,132,951,494) vs Nguồn vốn (1,946,596,135,460), chênh 21,463,183,966 VNĐ (1.11%)"
+      ]
+    },
+    {
+      "ticker": "DNE",
+      "messages": [
+        "DNE: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DNL",
+      "messages": [
+        "DNL: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DNM",
+      "messages": [
+        "DNM: Dữ liệu quý mới nhất là 2023-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "DNT",
+      "messages": [
+        "DNT: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DOC",
+      "messages": [
+        "DOC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DOP",
+      "messages": [
+        "DOP: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DPH",
+      "messages": [
+        "DPH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DPP",
+      "messages": [
+        "DPP: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DTH",
+      "messages": [
+        "DTH: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DTR",
+      "messages": [
+        "DTR: Dữ liệu quý mới nhất là 2026-Q2, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    },
+    {
+      "ticker": "DUS",
+      "messages": [
+        "DUS: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DVC",
+      "messages": [
+        "DVC: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DVW",
+      "messages": [
+        "DVW: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "DXL",
+      "messages": [
+        "DXL: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "E29",
+      "messages": [
+        "E29: Chưa có dữ liệu báo cáo theo quý."
+      ]
+    },
+    {
+      "ticker": "ECI",
+      "messages": [
+        "ECI: Dữ liệu quý mới nhất là 2025-Q3, chậm hơn mốc kỳ vọng 2026-Q3."
+      ]
+    }
+  ],
+  "stats_by_type": {
+    "corp": 1427,
+    "sec": 43,
+    "bank": 30,
+    "ins": 13
+  },
+  "stats_by_exchange": {
+    "UPCOM": 802,
+    "HOSE": 412,
+    "HNX": 299
+  },
+  "parquet_rows": 6101586,
+  "parquet_compression": "zstd",
+  "parquet_size_bytes": 19999732
+}
