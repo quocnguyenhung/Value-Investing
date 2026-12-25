@@ -10,6 +10,7 @@ import {
   Filter,
   Gem,
   GraduationCap,
+  LineChart,
   Search,
   Sparkles,
   X,
@@ -38,6 +39,7 @@ interface HomePageProps {
   onSelectTicker: (ticker: string) => void;
   onNavigateScreener: () => void;
   onNavigateValuation: () => void;
+  onNavigateCharts: () => void;
   onNavigateLearn: () => void;
   onOpenCommandSearch: () => void;
 }
@@ -62,6 +64,7 @@ export function HomePage({
   onSelectTicker,
   onNavigateScreener,
   onNavigateValuation,
+  onNavigateCharts,
   onNavigateLearn,
   onOpenCommandSearch,
 }: HomePageProps) {
@@ -188,6 +191,14 @@ export function HomePage({
                 </button>
                 <button
                   type="button"
+                  onClick={onNavigateCharts}
+                  className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <LineChart className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                  <span>Biểu đồ</span>
+                </button>
+                <button
+                  type="button"
                   onClick={onNavigateLearn}
                   className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
@@ -278,7 +289,7 @@ export function HomePage({
                       : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
                   }`}
                 >
-                  {ex === 'ALL' ? `Tất cả (${companies.length || '—'})` : ex}
+                  {ex === 'ALL' ? `Tất cả (${companies.length || '-'})` : ex}
                 </button>
               );
             })}
@@ -374,7 +385,7 @@ export function HomePage({
                     Lọc Con hào Kinh tế (13 tiêu chí)
                   </span>
                   <Badge variant="gain" className="text-[10px]">
-                    1–10 năm
+                    1-10 năm
                   </Badge>
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
@@ -466,7 +477,7 @@ export function HomePage({
               <section className="space-y-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                  <span>Mã nổi bật — 4 nhóm ngành BCTC</span>
+                  <span>Mã nổi bật - 4 nhóm ngành BCTC</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                   {featuredItems.slice(0, 8).map((item) => {

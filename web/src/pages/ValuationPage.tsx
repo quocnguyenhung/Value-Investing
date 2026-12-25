@@ -11,6 +11,7 @@ import {
   FileSpreadsheet,
   Gem,
   GraduationCap,
+  LineChart,
   Link2,
   RotateCcw,
   Scale,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { TickerContextBar } from '@/components/TickerContextBar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -57,6 +59,7 @@ interface ValuationPageProps {
   initialSymbol?: string | null;
   onNavigateHome: () => void;
   onNavigateScreener: () => void;
+  onNavigateCharts: (symbol?: string) => void;
   onNavigateLearn: () => void;
   onSelectTicker: (ticker: string) => void;
   onChangeSymbolUrl: (ticker: string) => void;
@@ -82,12 +85,12 @@ const WORKBENCH_TABS: Array<{ id: ValuationWorkbenchTab; label: string; shortLab
 ];
 
 function fmtVnd(v: number | null | undefined): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.round(v))}đ`;
 }
 
 function fmtB(v: number | null | undefined, dec = 1): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return `${new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -95,7 +98,7 @@ function fmtB(v: number | null | undefined, dec = 1): string {
 }
 
 function fmtN(v: number | null | undefined, dec = 1): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -106,6 +109,7 @@ export function ValuationPage({
   initialSymbol,
   onNavigateHome,
   onNavigateScreener,
+  onNavigateCharts,
   onNavigateLearn,
   onSelectTicker,
   onChangeSymbolUrl,
@@ -345,6 +349,14 @@ export function ValuationPage({
               </button>
               <button
                 type="button"
+                onClick={() => onNavigateCharts(activeRaw?.t || activeTicker)}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <LineChart className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                <span>Biểu đồ</span>
+              </button>
+              <button
+                type="button"
                 onClick={onNavigateLearn}
                 className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
@@ -383,6 +395,18 @@ export function ValuationPage({
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 py-4 space-y-4">
+        {/* Seamless Ticker Context Switcher (BCTC <-> Định giá <-> Biểu đồ & Backtest + Queue Stepper) */}
+        {!loading && !error && activeRaw && viewMode === 'workbench' && (
+          <TickerContextBar
+            symbol={activeRaw.t}
+            activeView="valuation"
+            onOpenBCTC={onSelectTicker}
+            onOpenValuation={handleChooseTicker}
+            onOpenCharts={(sym) => onNavigateCharts(sym)}
+            onBackToScreener={onNavigateScreener}
+          />
+        )}
+
         {/* Top Mode & Ticker Picker Bar */}
         <section className="rounded-2xl border bg-card p-3.5 sm:p-4 shadow-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -399,7 +423,7 @@ export function ValuationPage({
               </div>
               <p className="text-xs text-muted-foreground">
                 Tự động lấy số <strong>TTM (4 quý gần nhất)</strong> &amp;{' '}
-                <strong>Báo cáo tình hình tài chính TT99/2025</strong> — trả lời câu hỏi{' '}
+                <strong>Báo cáo tình hình tài chính TT99/2025</strong> - trả lời câu hỏi{' '}
                 <em>&ldquo;Thị giá hiện tại đang đắt hay rẻ so với giá trị thực?&rdquo;</em>
               </p>
             </div>
@@ -836,7 +860,7 @@ export function ValuationPage({
                     </div>
                     <div className="flex items-center justify-between text-[11px] tabular-nums">
                       <span className="text-muted-foreground">
-                        Khoảng: {fmtVnd(valuationResult.composite.minPrice)} –{' '}
+                        Khoảng: {fmtVnd(valuationResult.composite.minPrice)} -{' '}
                         {fmtVnd(valuationResult.composite.maxPrice)}
                       </span>
                       {valuationResult.composite.upsideMidPct !== null && (
@@ -910,7 +934,7 @@ export function ValuationPage({
                         <span className="text-base sm:text-lg font-extrabold leading-none">
                           {valuationResult.composite.expectedAnnualReturnPct !== null
                             ? `${valuationResult.composite.expectedAnnualReturnPct >= 0 ? '+' : ''}${fmtN(valuationResult.composite.expectedAnnualReturnPct, 1)}%/N`
-                            : '—'}
+                            : '-'}
                         </span>
                       </div>
                       <div className="text-[10px] opacity-75">
@@ -923,7 +947,7 @@ export function ValuationPage({
                         <div className="font-bold">
                           {valuationResult.base.currentPE
                             ? `${fmtN(valuationResult.base.currentPE, 1)}×`
-                            : '—'}
+                            : '-'}
                         </div>
                       </div>
                       <div>
@@ -931,7 +955,7 @@ export function ValuationPage({
                         <div className="font-bold">
                           {valuationResult.base.currentPB
                             ? `${fmtN(valuationResult.base.currentPB, 2)}×`
-                            : '—'}
+                            : '-'}
                         </div>
                       </div>
                       <div>
@@ -939,7 +963,7 @@ export function ValuationPage({
                         <div className="font-bold">
                           {valuationResult.reverseDcf.impliedGrowthPct !== null
                             ? `${fmtN(valuationResult.reverseDcf.impliedGrowthPct, 1)}%`
-                            : '—'}
+                            : '-'}
                         </div>
                       </div>
                     </div>

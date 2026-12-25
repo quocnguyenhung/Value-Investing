@@ -36,7 +36,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     lessons: [
       {
         id: 'm1-l1',
-        title: 'Chiến lược 3 đòn bẩy tăng thu nhập cho Kỹ sư 0–5 năm kinh nghiệm',
+        title: 'Chiến lược 3 đòn bẩy tăng thu nhập cho Kỹ sư 0-5 năm kinh nghiệm',
         subtitle: 'Tại sao 1% tăng kỹ năng + đàm phán lương hiệu quả hơn cả năm soi bảng điện.',
         readMinutes: 7,
         keyTakeaways: [
@@ -47,7 +47,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         blocks: [
           {
             type: 'paragraph',
-            text: 'Nếu bạn mới ra trường có vốn 50 triệu VNĐ, dù bạn giỏi ngang Warren Buffett và lãi 20%/năm thì cả năm bạn cũng chỉ kiếm được 10 triệu — chưa bằng 1 tháng lương sau một lần nâng trình độ đúng cách. Vì vậy giai đoạn 0–5 năm đi làm là giai đoạn **đẩy mạnh mẫu số thu nhập** song song với học đầu tư trên số vốn nhỏ (để đóng "học phí rẻ" trước khi quản lý tiền tỷ).',
+            text: 'Nếu bạn mới ra trường có vốn 50 triệu VNĐ, dù bạn giỏi ngang Warren Buffett và lãi 20%/năm thì cả năm bạn cũng chỉ kiếm được 10 triệu - chưa bằng 1 tháng lương sau một lần nâng trình độ đúng cách. Vì vậy giai đoạn 0-5 năm đi làm là giai đoạn **đẩy mạnh mẫu số thu nhập** song song với học đầu tư trên số vốn nhỏ (để đóng "học phí rẻ" trước khi quản lý tiền tỷ).',
           },
           {
             type: 'table',
@@ -55,19 +55,19 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             headers: ['Tầng', 'Trọng tâm', 'Tác động thu nhập', 'Ghi chú thực chiến'],
             rows: [
               [
-                'Tầng 1: Kỹ năng lõi (0–2 năm)',
+                'Tầng 1: Kỹ năng lõi (0-2 năm)',
                 'Sâu về nền tảng (Data, System, AI, Backend, Embedded, Sản xuất...) + giải quyết vấn đề thật',
                 '1× → 1,8×',
                 'Tránh học dàn trải công cụ thời thượng mà yếu tư duy gốc và giao tiếp kỹ thuật.',
               ],
               [
-                'Tầng 2: Ngôn ngữ & Đòn bẩy công ty (2–4 năm)',
+                'Tầng 2: Ngôn ngữ & Đòn bẩy công ty (2-4 năm)',
                 'Tiếng Anh làm việc trực tiếp + chuyển sang công ty sản phẩm/FDI/remote trả theo giá trị đầu ra',
                 '1,8× → 3,5×',
                 'Cùng một dòng code, bán cho doanh thu USD cao hơn nhiều lần bán theo giờ công nội địa.',
               ],
               [
-                'Tầng 3: Sở hữu & Tích lũy (3–7 năm)',
+                'Tầng 3: Sở hữu & Tích lũy (3-7 năm)',
                 'Side-product, tư vấn, ESOP, và chuyển dòng tiền thặng dư sang cổ phần DN có con hào',
                 '3,5× → Tự do lựa chọn',
                 'Chuyển từ bán thời gian lấy tiền sang sở hữu tài sản sinh tiền không phụ thuộc giờ làm.',
@@ -78,15 +78,15 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'trick',
             title: 'Thủ thuật đàm phán lương & "lợi thế không công bằng" của kỹ sư',
-            text: '1) Luôn ghi lại "Sổ chiến tích" (Brag Document): mỗi dự án giúp tiết kiệm bao nhiêu giờ công, giảm bao nhiêu chi phí server, hay tăng bao nhiêu doanh thu — nói chuyện bằng CON SỐ chứ không nói "em chăm lắm". 2) Nhảy việc đúng nhịp 2–3 năm/lần khi đã học cạn môi trường cũ, luôn có offer khác trước khi thương lượng. 3) Tận dụng kiến thức nghề để đầu tư (Scuttlebutt kiểu Fisher): kỹ sư hiểu chuỗi cung ứng, phần mềm, bán dẫn, năng lượng, logistics tốt hơn nhiều môi giới chỉ đọc tin tức.',
+            text: '1) Luôn ghi lại "Sổ chiến tích" (Brag Document): mỗi dự án giúp tiết kiệm bao nhiêu giờ công, giảm bao nhiêu chi phí server, hay tăng bao nhiêu doanh thu - nói chuyện bằng CON SỐ chứ không nói "em chăm lắm". 2) Nhảy việc đúng nhịp 2-3 năm/lần khi đã học cạn môi trường cũ, luôn có offer khác trước khi thương lượng. 3) Tận dụng kiến thức nghề để đầu tư (Scuttlebutt kiểu Fisher): kỹ sư hiểu chuỗi cung ứng, phần mềm, bán dẫn, năng lượng, logistics tốt hơn nhiều môi giới chỉ đọc tin tức.',
           },
           {
             type: 'bullets',
             title: 'Lộ trình "thu hoạch kép" trong 5 năm đầu',
             items: [
               'Năm 1: Xây Quỹ khẩn cấp 6 tháng chi phí sinh hoạt (gửi tiết kiệm kỳ hạn linh hoạt) + đọc BCTC cơ bản trên chính nền tảng này.',
-              'Năm 2–3: Đẩy tỷ lệ tiết kiệm lên 40%–55% thu nhập nhờ ở gọn, chưa mua xe sang/nợ tiêu dùng; DCA hàng tháng vào cổ phiếu/ETF chất lượng.',
-              'Năm 4–5: Thu nhập tăng gấp 2–3× trong khi chi phí sống chỉ tăng 20%–30% — đây là "kỷ nguyên gom vốn vàng" trước tuổi 30.',
+              'Năm 2-3: Đẩy tỷ lệ tiết kiệm lên 40%-55% thu nhập nhờ ở gọn, chưa mua xe sang/nợ tiêu dùng; DCA hàng tháng vào cổ phiếu/ETF chất lượng.',
+              'Năm 4-5: Thu nhập tăng gấp 2-3× trong khi chi phí sống chỉ tăng 20%-30% - đây là "kỷ nguyên gom vốn vàng" trước tuổi 30.',
             ],
           },
         ],
@@ -113,9 +113,9 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         subtitle: 'Tự chế tạo "tấm lưới an toàn" và nhìn tận mắt điểm uốn kỳ diệu của lãi kép.',
         readMinutes: 8,
         keyTakeaways: [
-          'Quỹ khẩn cấp 6–12 tháng = tấm lưới an toàn giúp bạn KHÔNG bao giờ buộc phải bán cổ phiếu đúng đáy khi mất việc hay ốm đau.',
+          'Quỹ khẩn cấp 6-12 tháng = tấm lưới an toàn giúp bạn KHÔNG bao giờ buộc phải bán cổ phiếu đúng đáy khi mất việc hay ốm đau.',
           'Thủ thuật "Trả cho mình trước": ngày nhận lương tự động chuyển khoản tiết kiệm trước, tiêu phần còn lại.',
-          'Lãi kép đi chậm ở 7–10 năm đầu nhưng dựng đứng ở năm 15–30 — hiểu đồ thị giúp bạn không bỏ cuộc sớm.',
+          'Lãi kép đi chậm ở 7-10 năm đầu nhưng dựng đứng ở năm 15-30 - hiểu đồ thị giúp bạn không bỏ cuộc sớm.',
         ],
         blocks: [
           {
@@ -129,27 +129,27 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             rows: [
               [
                 'Chi phí sống thiết yếu',
-                '35% – 45%',
+                '35% - 45%',
                 'Tài khoản chi tiêu',
                 'Thuê nhà hợp lý, ăn uống đủ chất (đừng tiết kiệm vào sức khỏe!), di chuyển gọn.',
               ],
               [
                 'Tấm lưới an toàn (Quỹ khẩn cấp)',
-                'Xây đủ 6–12 tháng trước',
-                'Tiền gửi kỳ hạn 1–3T chia nhỏ',
+                'Xây đủ 6-12 tháng trước',
+                'Tiền gửi kỳ hạn 1-3T chia nhỏ',
                 'Chặn hoàn toàn nguy cơ trở thành "người buộc phải bán" (forced seller) khi biến cố xảy ra.',
               ],
               [
                 'Cỗ máy Tài sản (Đầu tư dài hạn)',
-                '40% – 55%',
+                '40% - 55%',
                 'Cổ phiếu giá trị / ETF VN30/VN100',
-                'Kích hoạt lãi kép sớm; chỉ dùng tiền rảnh 5–10 năm không động đến.',
+                'Kích hoạt lãi kép sớm; chỉ dùng tiền rảnh 5-10 năm không động đến.',
               ],
               [
                 'Học tập & Nâng cấp bản thân',
-                '5% – 10%',
+                '5% - 10%',
                 'Sách, khóa học, ngoại ngữ, sức khỏe',
-                'Khoản đầu tư có ROI cao nhất tuổi 22–30 (thường > 100%/năm!).',
+                'Khoản đầu tư có ROI cao nhất tuổi 22-30 (thường > 100%/năm!).',
               ],
             ],
           },
@@ -157,7 +157,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'trick',
             title: '5 thủ thuật tài chính cá nhân thông minh tại Việt Nam',
-            text: '• **Quy tắc "trả cho mình trước" ngày nhận lương:** Tự động trích tiền sang tài khoản đầu tư ngay mùng 1–5; đừng tiêu xong cuối tháng mới tiết kiệm.\n• **Quy tắc 48 giờ & quy đổi ra "giờ lao động":** Món đồ 6 triệu khi lương 100k/giờ nghĩa là bạn đổi 60 giờ đời mình — hỏi lại sau 48h xem có còn muốn không.\n• **Chống "lạm phát lối sống" (Lifestyle Creep):** Mỗi lần tăng lương +10 triệu, chỉ cho phép tăng chi tiêu tối đa 2–3 triệu, còn 7–8 triệu đổ thẳng vào đầu tư.\n• **Thẻ tín dụng chỉ để hoàn tiền & lịch sử đẹp:** Bật trích nợ tự động 100% dư nợ; lãi thẻ 25–35%/năm là "lãi kép ngược" giết chết mọi lợi nhuận chứng khoán.\n• **Tối ưu thuế & bảo hiểm cơ bản:** Đăng ký đầy đủ người phụ thuộc (nếu có), kiểm tra đóng BHXH đúng quy định, và ưu tiên bảo hiểm y tế/sức khỏe thuần túy thay vì hợp đồng đầu tư phí ẩn cao.',
+            text: '• **Quy tắc "trả cho mình trước" ngày nhận lương:** Tự động trích tiền sang tài khoản đầu tư ngay mùng 1-5; đừng tiêu xong cuối tháng mới tiết kiệm.\n• **Quy tắc 48 giờ & quy đổi ra "giờ lao động":** Món đồ 6 triệu khi lương 100k/giờ nghĩa là bạn đổi 60 giờ đời mình - hỏi lại sau 48h xem có còn muốn không.\n• **Chống "lạm phát lối sống" (Lifestyle Creep):** Mỗi lần tăng lương +10 triệu, chỉ cho phép tăng chi tiêu tối đa 2-3 triệu, còn 7-8 triệu đổ thẳng vào đầu tư.\n• **Thẻ tín dụng chỉ để hoàn tiền & lịch sử đẹp:** Bật trích nợ tự động 100% dư nợ; lãi thẻ 25-35%/năm là "lãi kép ngược" giết chết mọi lợi nhuận chứng khoán.\n• **Tối ưu thuế & bảo hiểm cơ bản:** Đăng ký đầy đủ người phụ thuộc (nếu có), kiểm tra đóng BHXH đúng quy định, và ưu tiên bảo hiểm y tế/sức khỏe thuần túy thay vì hợp đồng đầu tư phí ẩn cao.',
           },
           {
             type: 'lab',
@@ -176,7 +176,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           ],
           correctIndex: 1,
           explanation:
-            'Với tốc độ kép 15–20%/năm, 10 năm đầu vốn nhân lên ~4–6×, nhưng 20 năm sau vốn nhân 16–38×, và 40 năm nhân hàng trăm lần. Điều kiện duy nhất là không cháy tài khoản làm đứt chuỗi.',
+            'Với tốc độ kép 15-20%/năm, 10 năm đầu vốn nhân lên ~4-6×, nhưng 20 năm sau vốn nhân 16-38×, và 40 năm nhân hàng trăm lần. Điều kiện duy nhất là không cháy tài khoản làm đứt chuỗi.',
         },
       },
     ],
@@ -197,13 +197,13 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     badgeClass: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
     iconName: 'crown',
     summary:
-      'Đọc xuyên qua lớp ngôn từ giản dị kiểu "ông nội miền Trung Tây" để thấy đúng 5 quy luật lạnh lùng của chủ nghĩa tư bản — và 3 vũ khí cấu trúc sách vở hiếm khi kể.',
+      'Đọc xuyên qua lớp ngôn từ giản dị kiểu "ông nội miền Trung Tây" để thấy đúng 5 quy luật lạnh lùng của chủ nghĩa tư bản - và 3 vũ khí cấu trúc sách vở hiếm khi kể.',
     lessons: [
       {
         id: 'm2-l1',
         title: 'Giải mã 4 lời khuyên nổi tiếng của Buffett cạnh cơ chế thực sự',
         subtitle:
-          'Buffett không bảo bạn tự dựng thế độc quyền — ông chỉ cho người thường cách mua cổ phần ngồi chung thuyền với những cỗ máy đó.',
+          'Buffett không bảo bạn tự dựng thế độc quyền - ông chỉ cho người thường cách mua cổ phần ngồi chung thuyền với những cỗ máy đó.',
         readMinutes: 8,
         keyTakeaways: [
           '"Con hào kinh tế" chính là thế độc quyền / trạm thu phí hợp pháp để né cạnh tranh tự do.',
@@ -225,7 +225,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
                 leftText: '"Tìm doanh nghiệp có con hào kinh tế (Economic Moat)"',
                 rightLabel: 'Cơ chế thực sự (Độc quyền & Trạm thu phí)',
                 rightText:
-                  'Buffett rất ghét cạnh tranh tự do vì nó giết biên lợi nhuận. Doanh nghiệp hoàn hảo giống "cây cầu thu phí độc nhất dẫn vào thành phố" — không cần đổi mới nhiều, chỉ cần ngồi thu tiền và tăng giá theo lạm phát.',
+                  'Buffett rất ghét cạnh tranh tự do vì nó giết biên lợi nhuận. Doanh nghiệp hoàn hảo giống "cây cầu thu phí độc nhất dẫn vào thành phố" - không cần đổi mới nhiều, chỉ cần ngồi thu tiền và tăng giá theo lạm phát.',
               },
               {
                 leftLabel: 'Lời khuyên công khai #2',
@@ -267,8 +267,8 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           'Hiểu rõ rào cản nào bạn vượt được (tâm lý) và rào cản nào không thể sao chép máy móc (cấu trúc tỷ phú).',
         readMinutes: 9,
         keyTakeaways: [
-          'Tầng 1 (Tâm lý): Chờ 20–30 năm đi ngược dopamine & bản năng bầy đàn — nhưng bạn hoàn toàn rèn được.',
-          'Tầng 2 (Cấu trúc): Insurance Float (1,6–1,7×, lãi 0%, không call margin), kèo riêng 2008 và bệ phóng ban đầu.',
+          'Tầng 1 (Tâm lý): Chờ 20-30 năm đi ngược dopamine & bản năng bầy đàn - nhưng bạn hoàn toàn rèn được.',
+          'Tầng 2 (Cấu trúc): Insurance Float (1,6-1,7×, lãi 0%, không call margin), kèo riêng 2008 và bệ phóng ban đầu.',
           'Kết luận thực tế: Không sao chép được quy mô tỷ phú, nhưng vẫn vượt xa 90% đám đông bằng công cụ hợp pháp.',
         ],
         blocks: [
@@ -278,7 +278,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           },
           {
             type: 'paragraph',
-            text: 'Sống dưới mức thu nhập, chịu nhàm chán 15–25 năm để lãi kép vào đoạn dốc đứng, và giữ cái đầu lạnh mua vào đúng lúc tin tức đen tối nhất là điều đi ngược hoàn toàn sinh học dopamine lẫn tâm lý bầy đàn. Đó cũng là lý do **chỉ cần giữ kỷ luật đều đặn, bạn đã tự động loại 90% đối thủ cạnh tranh trên thị trường**.',
+            text: 'Sống dưới mức thu nhập, chịu nhàm chán 15-25 năm để lãi kép vào đoạn dốc đứng, và giữ cái đầu lạnh mua vào đúng lúc tin tức đen tối nhất là điều đi ngược hoàn toàn sinh học dopamine lẫn tâm lý bầy đàn. Đó cũng là lý do **chỉ cần giữ kỷ luật đều đặn, bạn đã tự động loại 90% đối thủ cạnh tranh trên thị trường**.',
           },
           {
             type: 'heading',
@@ -287,7 +287,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           {
             type: 'bullets',
             items: [
-              '**Đòn bẩy "Float" từ bảo hiểm:** Nghiên cứu nổi tiếng *Buffett’s Alpha* (quỹ AQR) chứng minh lợi nhuận siêu việt của Berkshire đến từ việc dùng *insurance float* — tiền phí bảo hiểm thu trước, bồi thường sau nhiều năm. Nó giống khoản vay đòn bẩy **1,6× – 1,7× lãi suất ~0%** (thậm chí âm!) và lợi hại nhất là **KHÔNG BAO GIỜ bị call margin** khi thị trường sập.',
+              '**Đòn bẩy "Float" từ bảo hiểm:** Nghiên cứu nổi tiếng *Buffett’s Alpha* (quỹ AQR) chứng minh lợi nhuận siêu việt của Berkshire đến từ việc dùng *insurance float* - tiền phí bảo hiểm thu trước, bồi thường sau nhiều năm. Nó giống khoản vay đòn bẩy **1,6× - 1,7× lãi suất ~0%** (thậm chí âm!) và lợi hại nhất là **KHÔNG BAO GIỜ bị call margin** khi thị trường sập.',
               '**Đặc quyền "kèo riêng" trong khủng hoảng:** Năm 2008, người thường mua Goldman Sachs hay GE trên sàn vẫn đối mặt nguy cơ mất trắng. Còn Buffett vào phòng kín ký mua cổ phiếu ưu đãi cổ tức **10%/năm kèm chứng quyền giá hời**, rồi hưởng lợi trực tiếp từ gói giải cứu của chính phủ Mỹ.',
               '**Bệ phóng ban đầu:** Cha ông là nghị sĩ Quốc hội Mỹ kiêm chủ công ty môi giới chứng khoán. Trí tuệ và kỷ luật của Buffett là thật, nhưng bệ phóng đó cho ông tấm lưới an toàn học đầu tư từ năm 11 tuổi và kết nối gõ cửa gặp trực tiếp lãnh đạo GEICO năm 20 tuổi.',
             ],
@@ -303,7 +303,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'insight',
             title: 'Hành động khôn ngoan nhất cho người thường (kỹ sư VN)',
-            text: 'Triết lý của Buffett là phiên bản **nhân đạo và hợp pháp nhất** để nương theo quy luật tư bản. Bạn không có Float bảo hiểm — nhưng bạn có **thu nhập kỹ sư ổn định không bị call margin** (gần giống dòng tiền mặt đều!), không bị áp lực so sánh quý như quỹ lớn, và có quyền đứng ngoài chờ giá rẻ.',
+            text: 'Triết lý của Buffett là phiên bản **nhân đạo và hợp pháp nhất** để nương theo quy luật tư bản. Bạn không có Float bảo hiểm - nhưng bạn có **thu nhập kỹ sư ổn định không bị call margin** (gần giống dòng tiền mặt đều!), không bị áp lực so sánh quý như quỹ lớn, và có quyền đứng ngoài chờ giá rẻ.',
           },
         ],
         quiz: {
@@ -372,7 +372,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'warning',
             title: 'Vì sao Lợi nhuận (KQKD) ≠ Tiền thật (CFO)?',
-            text: 'Khi công ty bán 100 tỷ hàng chịu (khách chưa trả tiền), KQKD vẫn ghi **Doanh thu 100 tỷ & Lãi 20 tỷ** ngay lập tức! Nhưng tiền mặt trong két = **0 đồng** — phần chưa thu nằm trong **Phải thu khách hàng (Mã 131)**. Luôn kiểm tra `CFO / LNST ≥ 1,0` qua 3–5 năm để chắc chắn tiền thật chảy về két!',
+            text: 'Khi công ty bán 100 tỷ hàng chịu (khách chưa trả tiền), KQKD vẫn ghi **Doanh thu 100 tỷ & Lãi 20 tỷ** ngay lập tức! Nhưng tiền mặt trong két = **0 đồng** - phần chưa thu nằm trong **Phải thu khách hàng (Mã 131)**. Luôn kiểm tra `CFO / LNST ≥ 1,0` qua 3-5 năm để chắc chắn tiền thật chảy về két!',
           },
         ],
         actions: [
@@ -386,7 +386,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         subtitle: 'Đọc ngược từ Cờ đỏ trước khi tin vào câu chuyện tăng trưởng đẹp như mơ của ban lãnh đạo.',
         readMinutes: 7,
         keyTakeaways: [
-          'Phải thu & Tồn kho tăng nhanh gấp 1,5–2× Doanh thu liên tiếp → nghi ngờ ghi nhận doanh thu ảo hoặc hàng ế.',
+          'Phải thu & Tồn kho tăng nhanh gấp 1,5-2× Doanh thu liên tiếp → nghi ngờ ghi nhận doanh thu ảo hoặc hàng ế.',
           'Lợi nhuận thoát lỗ nhờ "Lợi nhuận khác" (Mã 40) hoặc lãi bán công ty con (Mã 21) không bền vững.',
           'Vay dài hạn/ngắn hạn cao nhưng vẫn ôm nhiều "phải thu khác" hoặc "ủy thác đầu tư" → rủi ro rút ruột.',
         ],
@@ -399,7 +399,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
               [
                 '1. Bán chịu ép doanh số',
                 'Mã 131 (Phải thu KH) phình nhanh hơn Doanh thu (Mã 10), CFO yếu',
-                'Xem chỉ tiêu #2 và #8 (`CFO / LNST < 0,7–0,8`) trên `/screener`.',
+                'Xem chỉ tiêu #2 và #8 (`CFO / LNST < 0,7-0,8`) trên `/screener`.',
               ],
               [
                 '2. Giấu chi phí vào Tồn kho / XDCB',
@@ -418,7 +418,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
               ],
               [
                 '5. Rút ruột qua "Phải thu khác / Hợp tác"',
-                'Vay nợ ngân hàng trả lãi 9–11% nhưng cho bên liên quan vay / đặt cọc mua dự án',
+                'Vay nợ ngân hàng trả lãi 9-11% nhưng cho bên liên quan vay / đặt cọc mua dự án',
                 'Đọc thuyết minh giao dịch với bên liên quan & cổ tức tiền mặt thực trả (Mã 36).',
               ],
             ],
@@ -427,7 +427,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'trick',
             title: 'Câu hỏi vàng kiểm tra tiền thật trong 10 giây',
-            text: '"Nếu công ty lãi hàng nghìn tỷ suốt 5 năm qua, vậy **tiền đi đâu hết?**" — Chỉ có 3 chỗ lành mạnh: (1) Nằm trong Tiền + tiền gửi (110 + 123), (2) Trả hết nợ vay (321 + 339), hoặc (3) Chia cổ tức tiền mặt thật (Mã 36 LCTT). Nếu cả 3 đều trống rỗng mà Phải thu/Tài sản khác phình to → **CHẠY NGAY!**',
+            text: '"Nếu công ty lãi hàng nghìn tỷ suốt 5 năm qua, vậy **tiền đi đâu hết?**" - Chỉ có 3 chỗ lành mạnh: (1) Nằm trong Tiền + tiền gửi (110 + 123), (2) Trả hết nợ vay (321 + 339), hoặc (3) Chia cổ tức tiền mặt thật (Mã 36 LCTT). Nếu cả 3 đều trống rỗng mà Phải thu/Tài sản khác phình to → **CHẠY NGAY!**',
           },
         ],
         actions: [{ kind: 'screener', label: 'Quét doanh nghiệp không có Cờ đỏ trên /screener' }],
@@ -470,8 +470,8 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         subtitle: 'Tại sao mua cổ phiếu tuyệt vời ở giá hợp lý thắng xa cổ phiếu tồi ở giá rẻ mạt?',
         readMinutes: 7,
         keyTakeaways: [
-          'Graham (Cigar Butt): mua tài sản rẻ hơn 2/3 NCAV, ăn "một hơi miễn phí" rồi bán — khó nhân quy mô.',
-          'Buffett + Munger (Quality Compounder): tìm DN có ROIC > 15–20%, ít cần tái đầu tư máy móc (RONTA cao), nắm giữ dài hạn.',
+          'Graham (Cigar Butt): mua tài sản rẻ hơn 2/3 NCAV, ăn "một hơi miễn phí" rồi bán - khó nhân quy mô.',
+          'Buffett + Munger (Quality Compounder): tìm DN có ROIC > 15-20%, ít cần tái đầu tư máy móc (RONTA cao), nắm giữ dài hạn.',
           'Công thức quyết định: Con hào kinh tế (/screener) + Định giá hợp lý & Biên an toàn (/valuation).',
         ],
         blocks: [
@@ -497,11 +497,11 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'bullets',
             title: '5 nguồn gốc tạo nên Con hào kinh tế (Economic Moat) bền vững',
             items: [
-              '**Tài sản vô hình / Thương hiệu & Quyền định giá:** Khách vẫn mua dù tăng giá 5–10% (VD: sữa, dược phẩm đầu ngành, kẹo See’s, iPhone).',
+              '**Tài sản vô hình / Thương hiệu & Quyền định giá:** Khách vẫn mua dù tăng giá 5-10% (VD: sữa, dược phẩm đầu ngành, kẹo See’s, iPhone).',
               '**Chi phí chuyển đổi cao (Switching Cost):** Đổi nhà cung cấp quá tốn kém và rủi ro (VD: phần mềm ngân hàng, hệ thống ERP, linh kiện cốt lõi).',
               '**Hiệu ứng mạng lưới (Network Effect):** Càng nhiều người dùng, sản phẩm càng có giá trị (VD: sàn giao dịch, mạng xã hội, nền tảng thanh toán).',
               '**Lợi thế chi phí thấp:** Quy mô lớn hoặc vị trí độc tôn giúp bán rẻ hơn đối thủ mà biên vẫn cao (VD: nhà máy thép/nhựa quy mô số 1).',
-              '**Quy mô hiệu quả / Độc quyền tự nhiên:** Thị trường chỉ đủ chỗ cho 1–2 người chơi (VD: cấp nước địa phương, cảng biển, sân bay).',
+              '**Quy mô hiệu quả / Độc quyền tự nhiên:** Thị trường chỉ đủ chỗ cho 1-2 người chơi (VD: cấp nước địa phương, cảng biển, sân bay).',
             ],
           },
         ],
@@ -512,18 +512,18 @@ export const ACADEMY_MODULES: AcademyModule[] = [
       },
       {
         id: 'm4-l2',
-        title: 'Owner Earnings, Quy tắc 1 Đô la & Cách thực hành 1–1 trên web này',
+        title: 'Owner Earnings, Quy tắc 1 Đô la & Cách thực hành 1-1 trên web này',
         subtitle: 'Nối lý thuyết sách giáo khoa thẳng vào 3 bước thao tác thật trên VN BCTC.',
         readMinutes: 7,
         keyTakeaways: [
           'Owner Earnings loại bỏ sự bóp méo khi công ty đang dồn CapEx xây nhà máy mở rộng.',
-          'Quy tắc 1 đô la kiểm tra năng lực phân bổ vốn của ban lãnh đạo qua 5–10 năm.',
-          'Không bao giờ mua 1 cổ phiếu chỉ vì P/E thấp — phải kiểm tra chu kỳ và Reverse DCF.',
+          'Quy tắc 1 đô la kiểm tra năng lực phân bổ vốn của ban lãnh đạo qua 5-10 năm.',
+          'Không bao giờ mua 1 cổ phiếu chỉ vì P/E thấp - phải kiểm tra chu kỳ và Reverse DCF.',
         ],
         blocks: [
           {
             type: 'formula',
-            label: 'Lợi nhuận chủ sở hữu (Owner Earnings — Buffett 1986)',
+            label: 'Lợi nhuận chủ sở hữu (Owner Earnings - Buffett 1986)',
             expression: 'Owner Earnings = LNST + Khấu hao (Mã 02) − Maintenance CapEx − ΔVốn lưu động',
             note: 'Thực chiến trên BCTC VN: lấy CFO (Mã 20) − Khấu hao (Mã 02) làm mức xấp xỉ bảo thủ khi doanh nghiệp đang mở rộng mạnh (ví dụ BWE, HPG, FPT).',
           },
@@ -531,21 +531,21 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'formula',
             label: 'Quy tắc 1 đô la (The One-Dollar Premise)',
             expression: 'Tỷ số tạo giá trị = (Vốn hóa năm cuối − Vốn hóa năm đầu) / Tổng lợi nhuận giữ lại',
-            note: 'Nếu tỷ số < 1,0 trong 5–10 năm → ban lãnh đạo giữ tiền cổ đông đi đầu tư kém hiệu quả hơn là trả cổ tức cho cổ đông tự gửi ngân hàng!',
+            note: 'Nếu tỷ số < 1,0 trong 5-10 năm → ban lãnh đạo giữ tiền cổ đông đi đầu tư kém hiệu quả hơn là trả cổ tức cho cổ đông tự gửi ngân hàng!',
           },
           {
             type: 'table',
             caption: 'Quy trình 3 bước "Vừa lọc vừa học" ngay trên ứng dụng VN BCTC',
             headers: ['Bước', 'Trang sử dụng', 'Câu hỏi cốt lõi cần trả lời'],
             rows: [
-              ['Bước 1: Sàng Con hào', '/screener (preset "Đạt chuẩn Con Hào")', 'Doanh nghiệp có ROIC > 15%, Biên gộp bền, CFO ≥ LNST, Nợ thấp qua 7–10 năm không?'],
+              ['Bước 1: Sàng Con hào', '/screener (preset "Đạt chuẩn Con Hào")', 'Doanh nghiệp có ROIC > 15%, Biên gộp bền, CFO ≥ LNST, Nợ thấp qua 7-10 năm không?'],
               ['Bước 2: Soi BCTC gốc', '/ticker/<MÃ>', 'Lợi nhuận đến từ lõi hay bán tài sản? Tồn kho/Phải thu/Người mua trả trước (312) có sạch không?'],
               ['Bước 3: Định giá & Reverse DCF', '/valuation/<MÃ>', 'Giá hiện tại đòi tăng trưởng bao nhiêu %/năm? Lợi nhuận kỳ vọng có ≥ 12%/năm và đủ biên an toàn không?'],
             ],
           },
         ],
         actions: [
-          { kind: 'valuation', symbol: 'DGC', label: 'Soi P/B–ROE & EV/EBIT của DGC' },
+          { kind: 'valuation', symbol: 'DGC', label: 'Soi P/B-ROE & EV/EBIT của DGC' },
           { kind: 'valuation', symbol: 'BWE', label: 'So sánh Owner Earnings vs FCF của BWE' },
           { kind: 'valuation', symbol: 'VCB', label: 'Xem P/B gắn ROE cho Ngân hàng VCB' },
         ],
@@ -576,7 +576,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         subtitle: '"Chỉ cho tôi biết chỗ tôi sẽ chết, để tôi không bao giờ đặt chân tới đó."',
         readMinutes: 7,
         keyTakeaways: [
-          'Đừng cố tỏ ra thiên tài — chỉ cần liên tục tránh những lỗi ngu ngốc đã được biết trước.',
+          'Đừng cố tỏ ra thiên tài - chỉ cần liên tục tránh những lỗi ngu ngốc đã được biết trước.',
           'Mạng lưới mô hình tư duy (Latticework): kết hợp Toán, Tâm lý, Sinh học tiến hóa, Vật lý, Kinh tế.',
           'Hiệu ứng Lollapalooza: khi nhiều động lực/thiên kiến cùng đẩy 1 hướng → tạo bong bóng hoặc sụp đổ cực đoan.',
         ],
@@ -604,9 +604,9 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             items: [
               '**Toán học:** Lãi kép, Xác suất & Giá trị kỳ vọng (Expected Value), Hồi quy về trung bình (biên lợi nhuận cực cao rồi sẽ hút đối thủ).',
               '**Kinh tế vi mô:** Lợi thế quy mô, Chi phí cơ hội (so cổ phiếu A với cổ phiếu tốt nhất mình đang có + gửi ngân hàng!), Độ co giãn giá.',
-              '**Sinh học tiến hóa:** Ngách sinh thái (Niche) — tại sao một DN nhỏ thống trị 1 thị trường ngách lại bền hơn DN lớn đánh nhau trực diện.',
+              '**Sinh học tiến hóa:** Ngách sinh thái (Niche) - tại sao một DN nhỏ thống trị 1 thị trường ngách lại bền hơn DN lớn đánh nhau trực diện.',
               '**Vật lý & Kỹ thuật (quá quen với kỹ sư!):** Biên dự phòng an toàn (cầu chịu 10 tấn thiết kế chịu 30 tấn!), Điểm tới hạn (Tipping point), Phản hồi âm/dương.',
-              '**Tâm lý học:** Con người bị chi phối mạnh bởi *cơ chế khuyến khích (Incentives)* — "Đừng hỏi thợ cắt tóc xem bạn có cần cắt tóc không!".',
+              '**Tâm lý học:** Con người bị chi phối mạnh bởi *cơ chế khuyến khích (Incentives)* - "Đừng hỏi thợ cắt tóc xem bạn có cần cắt tóc không!".',
             ],
           },
         ],
@@ -654,12 +654,12 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     badgeClass: 'bg-teal-500/12 text-teal-700 dark:text-teal-300 border-teal-500/30',
     iconName: 'binoculars',
     summary:
-      'Nếu Graham dạy tìm giá rẻ, Fisher dạy tìm **doanh nghiệp tăng trưởng phi thường** để giữ nhiều năm — thứ biến Buffett thành "85% Graham, 15% Fisher" (và sau này hơn thế nhiều).',
+      'Nếu Graham dạy tìm giá rẻ, Fisher dạy tìm **doanh nghiệp tăng trưởng phi thường** để giữ nhiều năm - thứ biến Buffett thành "85% Graham, 15% Fisher" (và sau này hơn thế nhiều).',
     lessons: [
       {
         id: 'm6-l1',
         title: 'Phương pháp Scuttlebutt: Vũ khí thực địa cực mạnh cho kỹ sư ở Việt Nam',
-        subtitle: 'Đừng chỉ ngồi nhìn file PDF — đi hỏi khách hàng, đối thủ, nhà cung cấp và chính người dùng sản phẩm.',
+        subtitle: 'Đừng chỉ ngồi nhìn file PDF - đi hỏi khách hàng, đối thủ, nhà cung cấp và chính người dùng sản phẩm.',
         readMinutes: 7,
         keyTakeaways: [
           'Scuttlebutt là thu thập thông tin đa chiều từ chuỗi giá trị thực thay vì chỉ nghe ban lãnh đạo nói.',
@@ -669,7 +669,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
         blocks: [
           {
             type: 'paragraph',
-            text: 'BCTC chỉ kể lại **quá khứ**. Còn phương pháp **Scuttlebutt** của Fisher giúp bạn nhìn thấy **tương lai 3–5 năm tới** trước khi nó kịp hiện lên con số doanh thu và lợi nhuận:',
+            text: 'BCTC chỉ kể lại **quá khứ**. Còn phương pháp **Scuttlebutt** của Fisher giúp bạn nhìn thấy **tương lai 3-5 năm tới** trước khi nó kịp hiện lên con số doanh thu và lợi nhuận:',
           },
           {
             type: 'bullets',
@@ -677,8 +677,8 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             items: [
               '**Đi trải nghiệm như khách hàng thật:** Muốn mua cổ phiếu bán lẻ (MWG/FRT/PNJ)? Vào 3 cửa hàng xem thái độ nhân viên, lượng khách giờ cao điểm, tồn kho kệ hàng và so giá với đối thủ!',
               '**Đọc đánh giá thật & hỏi người trong ngành:** Tìm kỹ sư/nhân viên cũ trên LinkedIn, diễn đàn nghề nghiệp, hội nhóm đại lý (vật liệu xây dựng, ống nhựa, sơn, phân bón, dược...).',
-              '**Soi đối thủ cạnh tranh:** Hỏi đối thủ: *"Bạn ngại công ty nào nhất trong ngành và tại sao?"* — người mà mọi đối thủ đều kiêng nể thường là doanh nghiệp có con hào thật.',
-              '**Nghe lại ghi chép ĐHCĐ / Thư cổ đông 3–5 năm trước:** Ban lãnh đạo nói năm 2022 có làm đúng vào năm 2025 không, hay năm nào cũng thất hứa và đổ lỗi cho vĩ mô?',
+              '**Soi đối thủ cạnh tranh:** Hỏi đối thủ: *"Bạn ngại công ty nào nhất trong ngành và tại sao?"* - người mà mọi đối thủ đều kiêng nể thường là doanh nghiệp có con hào thật.',
+              '**Nghe lại ghi chép ĐHCĐ / Thư cổ đông 3-5 năm trước:** Ban lãnh đạo nói năm 2022 có làm đúng vào năm 2025 không, hay năm nào cũng thất hứa và đổ lỗi cho vĩ mô?',
             ],
           },
           {
@@ -686,7 +686,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             caption: 'Rút gọn 15 tiêu chí Fisher thành 6 câu hỏi kiểm tra nhanh',
             headers: ['Nhóm Fisher', 'Câu hỏi cốt lõi'],
             rows: [
-              ['1. Dư địa thị trường', 'Sản phẩm/dịch vụ có đủ dư địa tăng doanh thu liên tục trong ít nhất 5–10 năm tới không?'],
+              ['1. Dư địa thị trường', 'Sản phẩm/dịch vụ có đủ dư địa tăng doanh thu liên tục trong ít nhất 5-10 năm tới không?'],
               ['2. R&D & Đổi mới', 'Ban lãnh đạo có tiếp tục phát triển sản phẩm mới khi sản phẩm cũ chưa bão hòa không?'],
               ['3. Sức mạnh bán hàng & biên LN', 'Đội ngũ phân phối có vượt trội? Biên gộp có đủ dày để bảo vệ khỏi đối thủ không?'],
               ['4. Chi phí & Vận hành', 'Công ty có liên tục kiểm soát tốt chi phí (SG&A/Lợi nhuận gộp thấp dần) không?'],
@@ -728,11 +728,11 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     lessons: [
       {
         id: 'm7-l1',
-        title: '3 lực chi phối mọi nền kinh tế & Chu kỳ nợ ngắn – dài hạn',
-        subtitle: 'Chi tiêu của người này chính là thu nhập của người kia — và tín dụng chính là chất khuếch đại chu kỳ.',
+        title: '3 lực chi phối mọi nền kinh tế & Chu kỳ nợ ngắn - dài hạn',
+        subtitle: 'Chi tiêu của người này chính là thu nhập của người kia - và tín dụng chính là chất khuếch đại chu kỳ.',
         readMinutes: 9,
         keyTakeaways: [
-          'Cỗ máy kinh tế = (1) Tăng trưởng năng suất dài hạn + (2) Chu kỳ nợ ngắn hạn (5–8 năm) + (3) Chu kỳ nợ dài hạn (75–100 năm).',
+          'Cỗ máy kinh tế = (1) Tăng trưởng năng suất dài hạn + (2) Chu kỳ nợ ngắn hạn (5-8 năm) + (3) Chu kỳ nợ dài hạn (75-100 năm).',
           'Nền kinh tế Việt Nam rất nhạy với **tăng trưởng tín dụng, lãi suất huy động/cho vay và tỷ giá USD/VND**.',
           'Kéo thanh trượt dưới đây để thấy tài sản nào tỏa sáng ở từng pha chu kỳ!',
         ],
@@ -750,7 +750,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           },
           {
             type: 'table',
-            caption: '4 mùa "All Weather" của Ray Dalio — liên hệ trực tiếp thị trường Việt Nam',
+            caption: '4 mùa "All Weather" của Ray Dalio - liên hệ trực tiếp thị trường Việt Nam',
             headers: ['Mùa kinh tế', 'Dấu hiệu vĩ mô VN', 'Tài sản thường hưởng lợi', 'Nhóm cổ phiếu chú ý'],
             rows: [
               [
@@ -783,7 +783,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'callout',
             tone: 'warning',
             title: '3 chỉ báo vĩ mô Việt Nam đáng theo dõi nhất (đừng ngập trong tin nhiễu)',
-            text: '1) **Lãi suất huy động 12 tháng** của nhóm Big 4 (VCB/BID/CTG/AGR): thước đo chi phí cơ hội của cả VN-Index (lãi suất vọt lên 8–9% thì P/E thị trường nén mạnh; hạ xuống 4,5–5,5% thì dòng tiền chảy về tài sản rủi ro).\n2) **Tỷ giá USD/VND & DXY:** khi USD mạnh quá, NHNN khó hạ lãi suất sâu.\n3) **Tăng trưởng tín dụng & mặt bằng lợi nhuận toàn thị trường:** giúp định vị pha chu kỳ mà không cần đoán mò tin ngày.',
+            text: '1) **Lãi suất huy động 12 tháng** của nhóm Big 4 (VCB/BID/CTG/AGR): thước đo chi phí cơ hội của cả VN-Index (lãi suất vọt lên 8-9% thì P/E thị trường nén mạnh; hạ xuống 4,5-5,5% thì dòng tiền chảy về tài sản rủi ro).\n2) **Tỷ giá USD/VND & DXY:** khi USD mạnh quá, NHNN khó hạ lãi suất sâu.\n3) **Tăng trưởng tín dụng & mặt bằng lợi nhuận toàn thị trường:** giúp định vị pha chu kỳ mà không cần đoán mò tin ngày.',
           },
         ],
         actions: [
@@ -807,14 +807,14 @@ export const ACADEMY_MODULES: AcademyModule[] = [
   },
 
   // =========================================================================
-  // HỌC PHẦN 8: HOWARD MARKS — ĐIỀU QUAN TRỌNG NHẤT (TRỌNG TÂM!)
+  // HỌC PHẦN 8: HOWARD MARKS - ĐIỀU QUAN TRỌNG NHẤT (TRỌNG TÂM!)
   // =========================================================================
   {
     id: 'm8-howard-marks',
     order: 8,
     level: 'nang-cao',
     shortTitle: 'Howard Marks ★',
-    title: 'Howard Marks: Điều Quan Trọng Nhất — Tư duy Bậc 2, Rủi ro & Con lắc Tâm lý',
+    title: 'Howard Marks: Điều Quan Trọng Nhất - Tư duy Bậc 2, Rủi ro & Con lắc Tâm lý',
     mentor: 'Howard Marks ★ (Trọng tâm)',
     bookRef: 'The Most Important Thing & Mastering the Market Cycle',
     accentClass: 'text-rose-600 dark:text-rose-400',
@@ -825,11 +825,11 @@ export const ACADEMY_MODULES: AcademyModule[] = [
     lessons: [
       {
         id: 'm8-l1',
-        title: 'Tư duy Bậc 2 (Second-Level Thinking) — Cách duy nhất để đánh bại thị trường',
+        title: 'Tư duy Bậc 2 (Second-Level Thinking) - Cách duy nhất để đánh bại thị trường',
         subtitle: 'Nếu bạn nghĩ giống mọi người khác, bạn sẽ chỉ nhận được kết quả trung bình (thậm chí thấp hơn sau phí).',
         readMinutes: 8,
         keyTakeaways: [
-          'Đầu tư thắng lợi không đến từ mua đồ TỐT — mà đến từ mua đồ TỐT Ở MỨC GIÁ RẺ HƠN sự đồng thuận.',
+          'Đầu tư thắng lợi không đến từ mua đồ TỐT - mà đến từ mua đồ TỐT Ở MỨC GIÁ RẺ HƠN sự đồng thuận.',
           'Tư duy bậc 1 hỏi: "Công ty này có tốt không?" • Tư duy bậc 2 hỏi: "Giá hiện tại đã phản ánh bao nhiêu kỳ vọng tốt rồi?"',
           'Đây chính là lý do trang /valuation có công cụ Reverse DCF!',
         ],
@@ -853,7 +853,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
               ],
               [
                 'Ngành chu kỳ (thép/hóa chất) ở đáy lỗ',
-                '"Lãi sụt 70%, P/E 35× đắt quá — tránh xa!"',
+                '"Lãi sụt 70%, P/E 35× đắt quá - tránh xa!"',
                 '"Thị trường đang hoảng loạn kéo dài đáy chu kỳ mãi mãi; P/B chỉ 0,9× và công ty đầu ngành không nợ nặng. Khi chu kỳ hồi, lợi nhuận bật rất mạnh."',
               ],
               [
@@ -880,7 +880,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
       {
         id: 'm8-l2',
         title: 'Con lắc Tâm lý, Định vị Chu kỳ & Định nghĩa lại Rủi ro (Mất vốn vĩnh viễn)',
-        subtitle: 'Chúng ta không dự đoán được tương lai — nhưng ta LUÔN biết mình đang đứng ở đâu trên chu kỳ!',
+        subtitle: 'Chúng ta không dự đoán được tương lai - nhưng ta LUÔN biết mình đang đứng ở đâu trên chu kỳ!',
         readMinutes: 9,
         keyTakeaways: [
           'Rủi ro thực sự KHÔNG phải biến động giá (Beta/Độ lệch chuẩn) mà là **khả năng mất vốn vĩnh viễn**.',
@@ -899,7 +899,7 @@ export const ACADEMY_MODULES: AcademyModule[] = [
             type: 'bullets',
             title: '4 điều "quan trọng nhất" của Marks áp dụng ngay cho danh mục cá nhân',
             items: [
-              '**Kiểm soát rủi ro ≠ Né tránh rủi ro:** Nhà đầu tư giỏi nhất không phải người kiếm cao nhất trong năm thị trường điên, mà là người giữ được tiền khi thị trường sập — để tiếp tục mua vào khi giá rẻ.',
+              '**Kiểm soát rủi ro ≠ Né tránh rủi ro:** Nhà đầu tư giỏi nhất không phải người kiếm cao nhất trong năm thị trường điên, mà là người giữ được tiền khi thị trường sập - để tiếp tục mua vào khi giá rẻ.',
               '**Cẩn trọng với "Bẫy ngoại suy":** Con người hay tưởng điều vừa xảy ra 2 năm qua sẽ lặp lại mãi mãi. P/E rẻ nhất ở đỉnh chu kỳ và đắt nhất ở đáy chu kỳ là minh chứng sống.',
               '**Không dự đoán (You can’t predict), nhưng LUÔN chuẩn bị (You can prepare):** Đừng tốn sức đoán tuần sau VN-Index lên 1.400 hay về 1.100; hãy hỏi *"Ở vùng định giá này mình nên Tấn công 80% hay Phòng thủ giữ 40% tiền mặt?"*.',
               '**Sự khiêm tốn & Vai trò của may mắn:** Đôi khi quyết định đúng vẫn thua (vì biến cố ngẫu nhiên), và quyết định liều vẫn thắng (trong uptrend). Đánh giá bản thân qua **quy trình**, không chỉ qua kết quả ngắn hạn!',
@@ -915,14 +915,14 @@ export const ACADEMY_MODULES: AcademyModule[] = [
           ],
           correctIndex: 1,
           explanation:
-            'Một cổ phiếu tuyệt vời giảm tạm 25% do tâm lý chung nhưng dòng tiền kinh doanh vẫn khỏe không phải rủi ro thực sự — đó là cơ hội mua thêm. Rủi ro thật là mua tài sản kém hoặc mua quá đắt khiến tiền không bao giờ quay về.',
+            'Một cổ phiếu tuyệt vời giảm tạm 25% do tâm lý chung nhưng dòng tiền kinh doanh vẫn khỏe không phải rủi ro thực sự - đó là cơ hội mua thêm. Rủi ro thật là mua tài sản kém hoặc mua quá đắt khiến tiền không bao giờ quay về.',
         },
       },
     ],
   },
 
   // =========================================================================
-  // HỌC PHẦN 9: SETH KLARMAN — MARGIN OF SAFETY (BIÊN AN TOÀN — TRỌN BỘ SÁCH 1991)
+  // HỌC PHẦN 9: SETH KLARMAN - MARGIN OF SAFETY (BIÊN AN TOÀN - TRỌN BỘ SÁCH 1991)
   // =========================================================================
   KLARMAN_MARGIN_OF_SAFETY_MODULE,
 ];

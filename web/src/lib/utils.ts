@@ -24,7 +24,7 @@ export const UNIT_META: Record<UnitMode, { label: string; shortLabel: string; di
 };
 
 export function formatFinancialValue(value: number | null | undefined, unit: UnitMode): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
   if (value === 0) return '0';
 
   const cfg = UNIT_META[unit];
@@ -57,7 +57,7 @@ export function formatFinancialValue(value: number | null | undefined, unit: Uni
 }
 
 export function formatSummaryValue(value: number | null | undefined, unit: UnitMode): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
   const cfg = UNIT_META[unit];
   const scaled = value / cfg.divisor;
   const maxFrac = unit === 'billion' ? (Math.abs(scaled) >= 100 ? 1 : 2) : 0;
@@ -80,7 +80,7 @@ export function formatPeriodLong(period: string): string {
 }
 
 export function formatUpdatedDate(iso: string | null | undefined): string {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat('vi-VN', {
@@ -91,7 +91,7 @@ export function formatUpdatedDate(iso: string | null | undefined): string {
 }
 
 export function formatBytes(bytes: number | undefined): string {
-  if (!bytes || bytes <= 0) return '—';
+  if (!bytes || bytes <= 0) return '-';
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;

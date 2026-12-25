@@ -45,7 +45,7 @@ export interface ValuationBSRaw {
 }
 
 export interface ValuationTTMRaw {
-  isLbl: string;        // VD: "TTM (2025-Q4–2026-Q3)" hoặc "Năm 2025"
+  isLbl: string;        // VD: "TTM (2025-Q4-2026-Q3)" hoặc "Năm 2025"
   cfLbl: string;
   isQ: boolean;         // True nếu KQKD cộng dồn 4 quý
   cfQ: boolean;         // True nếu LCTT cộng dồn 4 quý

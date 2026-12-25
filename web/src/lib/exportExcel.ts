@@ -227,7 +227,7 @@ export function exportValuationToExcel(
     v !== null && v !== undefined && Number.isFinite(v) ? Math.round(v * 100) / 100 : null;
 
   const summaryRows: (string | number | null)[][] = [
-    [`ĐỊNH GIÁ CỔ PHIẾU: ${raw.t} — ${raw.fn}`],
+    [`ĐỊNH GIÁ CỔ PHIẾU: ${raw.t} - ${raw.fn}`],
     [
       `Sàn: ${raw.ex} | Ngành: ${raw.ind} | Nhóm định giá: ${result.archetype.title} | Kỳ THTC: ${raw.bs.p} (${raw.bs.tt99 ? 'TT99/2025' : 'TT200'}) | KQKD: ${raw.ttm.isLbl}`,
     ],
@@ -236,7 +236,7 @@ export function exportValuationToExcel(
     ['Thị giá hiện tại (VNĐ/cp)', result.base.priceVnd],
     ['Số cổ phiếu lưu hành (N)', result.base.shares],
     ['Vốn hóa (Tỷ VNĐ)', r2(result.base.marketCapB)],
-    ['Enterprise Value — EV (Tỷ VNĐ)', r2(result.base.evB)],
+    ['Enterprise Value - EV (Tỷ VNĐ)', r2(result.base.evB)],
     ['Biên an toàn áp dụng (%)', assumptions.marginOfSafetyPct],
     ['Giá trị hợp lý (Trung vị, VNĐ/cp)', result.composite.medianPrice],
     ['Vùng giá giải ngân (Sau Biên an toàn, VNĐ/cp)', result.composite.buyZoneMid],
@@ -244,7 +244,7 @@ export function exportValuationToExcel(
       `Lợi nhuận kỳ vọng TB (${assumptions.expectedReturnHorizon}N, %/năm)`,
       result.composite.expectedAnnualReturnPct,
     ],
-    ['Reverse DCF — Tăng trưởng ngầm định (%/năm)', result.reverseDcf.impliedGrowthPct],
+    ['Reverse DCF - Tăng trưởng ngầm định (%/năm)', result.reverseDcf.impliedGrowthPct],
     [],
     [
       'Phương pháp định giá',
@@ -276,7 +276,7 @@ export function exportValuationToExcel(
 
   if (result.dcf.valid) {
     const dcfRows: (string | number | null)[][] = [
-      [`DỰ PHÓNG DCF (${assumptions.dcfMode.toUpperCase()}) — ${raw.t}`],
+      [`DỰ PHÓNG DCF (${assumptions.dcfMode.toUpperCase()}) - ${raw.t}`],
       [`CF0 = ${r2(result.dcf.cf0B)} tỷ | g5Y = ${assumptions.dcfGrowth5Y}% | g∞ = ${assumptions.dcfTerminalG}% | r = ${assumptions.dcfDiscountR}%`],
       [],
       ['Năm', 'Dòng tiền dự phóng (Tỷ VNĐ)', 'Hiện giá PV (Tỷ VNĐ)'],

@@ -14,11 +14,13 @@ import {
   ChevronUp,
   Download,
   FileSpreadsheet,
+  FileText,
   Filter,
   Gem,
   GraduationCap,
   Info,
   Landmark,
+  LineChart,
   RotateCcw,
   Save,
   Search,
@@ -44,8 +46,11 @@ import { exportScreenerToCSV, exportScreenerToExcel } from '@/lib/exportExcel';
 import {
   deleteCustomScreenerPreset,
   loadSavedScreenerPresets,
+  loadScreenerSession,
   loadWatchlist,
   saveCustomScreenerPreset,
+  saveFilteredQueue,
+  saveScreenerSession,
   toggleWatchlistTicker,
   type SavedScreenerPreset,
 } from '@/lib/storage';
@@ -77,6 +82,7 @@ import type {
 interface ValueScreenerPageProps {
   onNavigateHome: () => void;
   onNavigateValuation: (symbol?: string) => void;
+  onNavigateCharts: (symbol?: string) => void;
   onNavigateLearn: () => void;
   onSelectTicker: (ticker: string) => void;
   onOpenCommandSearch: () => void;
@@ -140,7 +146,7 @@ const RATING_CELL_CLASS: Record<MetricRating, string> = {
 };
 
 function fmtBillionShort(val: number | null): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   if (Math.abs(val) >= 1000) {
     return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val / 1000)}N tỷ`;
   }
@@ -148,7 +154,7 @@ function fmtBillionShort(val: number | null): string {
 }
 
 function fmtNum(val: number | null, dec = 1): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -158,6 +164,7 @@ function fmtNum(val: number | null, dec = 1): string {
 export function ValueScreenerPage({
   onNavigateHome,
   onNavigateValuation,
+  onNavigateCharts,
   onNavigateLearn,
   onSelectTicker,
   onOpenCommandSearch,
@@ -166,15 +173,24 @@ export function ValueScreenerPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const initialSession = useMemo(() => loadScreenerSession(), []);
   const [filterState, setFilterState] = useState<ScreenerFilterState>(() =>
-    createInitialFilterState()
+    initialSession?.filterState
+      ? { ...createInitialFilterState(), ...initialSession.filterState }
+      : createInitialFilterState()
   );
-  const [screenerMode, setScreenerMode] = useState<'corp' | 'bank'>('corp');
-  const [activePreset, setActivePreset] = useState<PresetKey | null>('all');
+  const [screenerMode, setScreenerMode] = useState<'corp' | 'bank'>(
+    () => initialSession?.screenerMode ?? 'corp'
+  );
+  const [activePreset, setActivePreset] = useState<PresetKey | null>(
+    () => (initialSession ? (initialSession.activePreset as PresetKey | null) : 'all')
+  );
   const [showCriteriaPanel, setShowCriteriaPanel] = useState(true);
   const [showValuationStrip, setShowValuationStrip] = useState(true);
   const [showCheatSheet, setShowCheatSheet] = useState(false);
-  const [columnView, setColumnView] = useState<ColumnView>('overview');
+  const [columnView, setColumnView] = useState<ColumnView>(
+    () => (initialSession?.columnView as ColumnView) || 'overview'
+  );
   const [sortKey, setSortKey] = useState<SortKey>('moatScore');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [limit, setLimit] = useState(PAGE_STEP);
@@ -185,6 +201,16 @@ export function ValueScreenerPage({
   );
   const [presetNameInput, setPresetNameInput] = useState('');
   const [showSavePreset, setShowSavePreset] = useState(false);
+
+  // Tự động lưu trạng thái bộ lọc vào sessionStorage để nhảy qua Định giá/BCTC/Biểu đồ rồi quay lại không mất lọc!
+  useEffect(() => {
+    saveScreenerSession({
+      filterState,
+      activePreset,
+      screenerMode,
+      columnView,
+    });
+  }, [filterState, activePreset, screenerMode, columnView]);
 
   const watchlistSet = useMemo(() => new Set(watchlist), [watchlist]);
   const handleToggleWatchlist = (ticker: string) => {
@@ -337,6 +363,41 @@ export function ValueScreenerPage({
       netCashCount,
     };
   }, [filteredStocks]);
+
+  // Đếm live số mã khớp của từng Preset mẫu để hiển thị cấp độ khó -> dễ trực quan
+  const presetCounts = useMemo(() => {
+    const out = {} as Record<PresetKey, number>;
+    if (evaluatedAll.length === 0) return out;
+    const baseState = createInitialFilterState();
+    for (const preset of SCREENER_PRESETS) {
+      const built = preset.build(baseState);
+      let cnt = 0;
+      for (const s of evaluatedAll) {
+        if (matchesScreenerFilters(s, built, watchlistSet)) cnt++;
+      }
+      out[preset.key] = cnt;
+    }
+    return out;
+  }, [evaluatedAll, watchlistSet]);
+
+  const activeQueueLabel = useMemo(() => {
+    if (activePreset) {
+      const found = SCREENER_PRESETS.find((p) => p.key === activePreset);
+      if (found) return `Lọc: ${found.label}`;
+    }
+    return 'Danh sách lọc';
+  }, [activePreset]);
+
+  const jumpToTickerView = (target: 'valuation' | 'bctc' | 'charts', ticker: string) => {
+    const list =
+      screenerMode === 'bank'
+        ? bankItems.map((b) => b.t)
+        : sortedStocks.map((s) => s.raw.t);
+    saveFilteredQueue(screenerMode === 'bank' ? 'Lọc Ngân hàng' : activeQueueLabel, list);
+    if (target === 'valuation') onNavigateValuation(ticker);
+    else if (target === 'charts') onNavigateCharts(ticker);
+    else onSelectTicker(ticker);
+  };
 
   const activeRuleCount = useMemo(() => countActiveRules(filterState), [filterState]);
   const maxYearsAvailable = dataset?.max_years_available ?? 8;
@@ -560,6 +621,14 @@ export function ValueScreenerPage({
               </button>
               <button
                 type="button"
+                onClick={() => onNavigateCharts()}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <LineChart className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                <span>Biểu đồ</span>
+              </button>
+              <button
+                type="button"
                 onClick={onNavigateLearn}
                 className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
@@ -615,7 +684,7 @@ export function ValueScreenerPage({
               </div>
               <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed">
                 Kiểm chứng <strong>13 chỉ tiêu chuẩn TT99/2025 &amp; TT200</strong> xuyên suốt chu kỳ kinh tế
-                <strong> 1–10 năm</strong> (khuyến nghị 7–10 năm, tối thiểu 5 năm cho DN mới niêm yết).
+                <strong> 1-10 năm</strong> (khuyến nghị 7-10 năm, tối thiểu 5 năm cho DN mới niêm yết).
                 {dataset && (
                   <>
                     {' '}
@@ -690,15 +759,15 @@ export function ValueScreenerPage({
           {screenerMode === 'corp' && (
             <>
 
-          {/* Global 1–10 Year Horizon Segmented Selector */}
+          {/* Global 1-10 Year Horizon Segmented Selector */}
           <div className="rounded-xl border bg-muted/35 p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                 <CalendarRange className="h-4 w-4 text-primary shrink-0" />
-                <span>Kỳ hạn soi đồng bộ (1 – 10 năm)</span>
+                <span>Kỳ hạn soi đồng bộ (1 - 10 năm)</span>
               </div>
               <span className="text-[11px] text-muted-foreground">
-                Chỉnh riêng từng tiêu chí 1–10N ở thẻ lọc bên dưới
+                Chỉnh riêng từng tiêu chí 1-10N ở thẻ lọc bên dưới
               </span>
             </div>
 
@@ -713,7 +782,7 @@ export function ValueScreenerPage({
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
-                ★ Chuẩn từng tiêu chí (3–7N)
+                ★ Chuẩn từng tiêu chí (3-7N)
               </button>
 
               <div className="hidden sm:block h-5 w-px bg-border shrink-0" aria-hidden="true" />
@@ -737,9 +806,9 @@ export function ValueScreenerPage({
                       )}
                       title={
                         yr >= 7
-                          ? `${yr} năm — Khung chuẩn kiểm chứng con hào qua 1 chu kỳ kinh tế`
+                          ? `${yr} năm - Khung chuẩn kiểm chứng con hào qua 1 chu kỳ kinh tế`
                           : yr >= 5
-                            ? `${yr} năm — Tối thiểu cho doanh nghiệp mới niêm yết`
+                            ? `${yr} năm - Tối thiểu cho doanh nghiệp mới niêm yết`
                             : `${yr} năm`
                       }
                     >
@@ -755,22 +824,22 @@ export function ValueScreenerPage({
                 <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                 <span>
                   Snapshot hiện có tối đa <strong>{maxYearsAvailable} năm BCTC</strong> (
-                  {dataset.items[0]?.y[dataset.items[0].y.length - 1]}–{dataset.items[0]?.y[0]}).
+                  {dataset.items[0]?.y[dataset.items[0].y.length - 1]}-{dataset.items[0]?.y[0]}).
                   Khi chọn {requestedMaxHorizon} năm, hệ thống tự động tính trên tối đa số năm sẵn có
                   và hiển thị rõ số năm thực tế; chạy{' '}
                   <code className="rounded bg-amber-500/15 px-1">./scripts/update_data.sh --force</code>{' '}
-                  để nạp trọn 10–11 năm từ 2015.
+                  để nạp trọn 10-11 năm từ 2015.
                 </span>
               </div>
             )}
           </div>
 
-          {/* Strategy Presets + Custom Saved Presets */}
-          <div className="space-y-1.5">
+          {/* Strategy Presets: Grouped & Ordered Strictly from Hardest -> Broadest with Live Counts */}
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                <span>Bộ lọc mẫu nhanh (1 chạm)</span>
+                <span>Bộ lọc mẫu xếp theo cấp độ (Khắt khe nhất → Mở rộng dần)</span>
               </div>
               <button
                 type="button"
@@ -781,54 +850,126 @@ export function ValueScreenerPage({
                 <span>Lưu bộ lọc hiện tại</span>
               </button>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {SCREENER_PRESETS.map((preset) => {
-                const active = activePreset === preset.key;
-                return (
-                  <button
-                    key={preset.key}
-                    type="button"
-                    onClick={() => handleApplyPreset(preset.key)}
-                    title={preset.description}
-                    className={cn(
-                      'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-                      active
-                        ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary/30'
-                        : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-accent/50'
-                    )}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
 
-              {savedPresets.map((sp) => (
-                <div
-                  key={sp.id}
-                  className="inline-flex items-center rounded-lg border border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300 overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActivePreset(null);
-                      setFilterState({ ...createInitialFilterState(), ...sp.state });
-                      setLimit(PAGE_STEP);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold hover:bg-violet-500/15 cursor-pointer"
+            {/* Row 1: Thang Con Hào (Khó nhất -> Dễ dần) */}
+            <div className="space-y-1">
+              <div className="text-[10.5px] font-bold text-muted-foreground">
+                Thang chất lượng Con hào (từ Khó nhất → Dễ dần):
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
+                {SCREENER_PRESETS.filter((p) => p.category === 'moat_ladder').map((preset) => {
+                  const active = activePreset === preset.key;
+                  const cnt = presetCounts[preset.key];
+                  return (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => handleApplyPreset(preset.key)}
+                      title={preset.description}
+                      className={cn(
+                        'flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2 text-left transition-all cursor-pointer',
+                        active
+                          ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30 shadow-2xs'
+                          : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-accent/50'
+                      )}
+                    >
+                      <div className="w-full flex items-center justify-between gap-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wide opacity-80">
+                          {preset.tierBadge}
+                        </span>
+                        {cnt !== undefined && (
+                          <span
+                            className={cn(
+                              'rounded-full px-1.5 py-0 text-[10px] font-bold tabular-nums',
+                              active
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-muted text-muted-foreground'
+                            )}
+                          >
+                            {cnt} mã
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-extrabold leading-snug">{preset.label}</div>
+                      <div className="text-[10.5px] text-muted-foreground leading-tight">
+                        {preset.shortHint}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Row 2: Phong cách riêng + Toàn thị trường + Saved Custom Presets */}
+            <div className="space-y-1">
+              <div className="text-[10.5px] font-bold text-muted-foreground">
+                Phong cách riêng (Nội lực Tiền mặt vs. Cổ tức về túi vs. Săn rẻ tài sản):
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {SCREENER_PRESETS.filter((p) => p.category !== 'moat_ladder').map((preset) => {
+                  const active = activePreset === preset.key;
+                  const cnt = presetCounts[preset.key];
+                  return (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => handleApplyPreset(preset.key)}
+                      title={preset.description}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                        active
+                          ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary/30'
+                          : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-accent/50'
+                      )}
+                    >
+                      <span className="text-[10px] font-bold text-muted-foreground">
+                        [{preset.tierBadge}]
+                      </span>
+                      <span>{preset.label}</span>
+                      {cnt !== undefined && (
+                        <span
+                          className={cn(
+                            'rounded-full px-1.5 py-0 text-[10px] font-bold tabular-nums',
+                            active
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-muted-foreground'
+                          )}
+                        >
+                          {cnt}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+
+                {savedPresets.map((sp) => (
+                  <div
+                    key={sp.id}
+                    className="inline-flex items-center rounded-lg border border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300 overflow-hidden"
                   >
-                    <Bookmark className="h-3 w-3" />
-                    <span>{sp.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSavedPresets(deleteCustomScreenerPreset(sp.id))}
-                    className="px-1.5 py-1.5 hover:bg-rose-500/20 hover:text-rose-600 cursor-pointer"
-                    title="Xóa bộ lọc đã lưu"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePreset(null);
+                        setFilterState({ ...createInitialFilterState(), ...sp.state });
+                        setLimit(PAGE_STEP);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold hover:bg-violet-500/15 cursor-pointer"
+                    >
+                      <Bookmark className="h-3 w-3" />
+                      <span>{sp.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSavedPresets(deleteCustomScreenerPreset(sp.id))}
+                      className="px-1.5 py-1.5 hover:bg-rose-500/20 hover:text-rose-600 cursor-pointer"
+                      title="Xóa bộ lọc đã lưu"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {showSavePreset && (
@@ -864,7 +1005,7 @@ export function ValueScreenerPage({
             )}
 
             {activePreset && (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="rounded-lg bg-muted/45 px-2.5 py-1.5 text-[11px] text-muted-foreground leading-relaxed">
                 {SCREENER_PRESETS.find((p) => p.key === activePreset)?.description}
               </p>
             )}
@@ -1180,8 +1321,9 @@ export function ValueScreenerPage({
             banks={bankItems}
             watchlistSet={watchlistSet}
             onToggleWatchlist={handleToggleWatchlist}
-            onOpenValuation={(ticker) => onNavigateValuation(ticker)}
-            onOpenBCTC={onSelectTicker}
+            onOpenValuation={(ticker) => jumpToTickerView('valuation', ticker)}
+            onOpenCharts={(ticker) => jumpToTickerView('charts', ticker)}
+            onOpenBCTC={(ticker) => jumpToTickerView('bctc', ticker)}
           />
         )}
 
@@ -1623,6 +1765,45 @@ export function ValueScreenerPage({
                               >
                                 {raw.n}
                               </div>
+                              {/* 1-click seamless jump: Định giá / BCTC / Biểu đồ */}
+                              <div className="flex items-center gap-1 mt-1 pl-4">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    jumpToTickerView('valuation', raw.t);
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                                  title={`Định giá nhanh ${raw.t}`}
+                                >
+                                  <Calculator className="h-2.5 w-2.5" />
+                                  <span>Định giá</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    jumpToTickerView('bctc', raw.t);
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded border border-border bg-background px-1.5 py-0 text-[9.5px] font-semibold text-muted-foreground hover:border-primary/45 hover:text-primary cursor-pointer"
+                                  title={`Mở BCTC chi tiết ${raw.t}`}
+                                >
+                                  <FileText className="h-2.5 w-2.5" />
+                                  <span>BCTC</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    jumpToTickerView('charts', raw.t);
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0 text-[9.5px] font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 cursor-pointer"
+                                  title={`Biểu đồ 13 tiêu chí & định giá lịch sử ${raw.t}`}
+                                >
+                                  <LineChart className="h-2.5 w-2.5" />
+                                  <span>Biểu đồ</span>
+                                </button>
+                              </div>
                             </td>
 
                             {/* Moat Score Cell */}
@@ -1858,7 +2039,7 @@ export function ValueScreenerPage({
                                 <div className="text-xs font-medium">
                                   {extra.ownerEarningsToNi !== null
                                     ? `${fmtNum(extra.ownerEarningsToNi, 0)}%`
-                                    : '—'}
+                                    : '-'}
                                 </div>
                                 <div className="text-[10px] text-muted-foreground">
                                   {fmtBillionShort(extra.ownerEarningsSumB)}
@@ -1876,7 +2057,7 @@ export function ValueScreenerPage({
                                       : 'text-foreground'
                                   )}
                                 >
-                                  {extra.rontaAvg !== null ? `${fmtNum(extra.rontaAvg, 1)}%` : '—'}
+                                  {extra.rontaAvg !== null ? `${fmtNum(extra.rontaAvg, 1)}%` : '-'}
                                 </td>
                                 <td
                                   className={cn(
@@ -1890,7 +2071,7 @@ export function ValueScreenerPage({
                                 >
                                   {extra.debtToEquityLatest !== null
                                     ? `${fmtNum(extra.debtToEquityLatest, 2)}×`
-                                    : '—'}
+                                    : '-'}
                                 </td>
                               </>
                             )}
@@ -1926,7 +2107,7 @@ export function ValueScreenerPage({
       </main>
 
       <footer className="border-t bg-card/50 py-4 px-4 text-center text-[11px] text-muted-foreground">
-        Bộ lọc Đầu tư Giá trị chuẩn TT200 • Tính toán trực tiếp trên trình duyệt cho mọi kỳ hạn 1–10
+        Bộ lọc Đầu tư Giá trị chuẩn TT200 • Tính toán trực tiếp trên trình duyệt cho mọi kỳ hạn 1-10
         năm • Chỉ phục vụ nghiên cứu &amp; tham khảo.
       </footer>
 
@@ -1936,11 +2117,15 @@ export function ValueScreenerPage({
         onClose={() => setSelectedTicker(null)}
         onOpenBCTC={(ticker) => {
           setSelectedTicker(null);
-          onSelectTicker(ticker);
+          jumpToTickerView('bctc', ticker);
         }}
         onOpenValuation={(ticker) => {
           setSelectedTicker(null);
-          onNavigateValuation(ticker);
+          jumpToTickerView('valuation', ticker);
+        }}
+        onOpenCharts={(ticker) => {
+          setSelectedTicker(null);
+          jumpToTickerView('charts', ticker);
         }}
       />
 

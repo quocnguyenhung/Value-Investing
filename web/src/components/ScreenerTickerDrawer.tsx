@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Info,
+  LineChart,
   ShieldAlert,
   ShieldCheck,
   Table2,
@@ -27,6 +28,7 @@ interface ScreenerTickerDrawerProps {
   onClose: () => void;
   onOpenBCTC: (ticker: string) => void;
   onOpenValuation?: (ticker: string) => void;
+  onOpenCharts?: (ticker: string) => void;
 }
 
 const RATING_STYLE: Record<MetricRating, { label: string; cls: string }> = {
@@ -53,12 +55,12 @@ const RATING_STYLE: Record<MetricRating, { label: string; cls: string }> = {
 };
 
 function fmtBillion(val: number | null): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val)} tỷ`;
 }
 
 function fmtNum(val: number | null, dec = 1): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -104,7 +106,7 @@ function MiniYearBars({
             <div
               key={pt.year}
               className="flex-1 flex flex-col items-center justify-end h-full group/bar"
-              title={`${pt.year}: ${val === null ? '—' : fmtNum(val, 1)}`}
+              title={`${pt.year}: ${val === null ? '-' : fmtNum(val, 1)}`}
             >
               {val === null ? (
                 <div className="w-full h-1 rounded-xs bg-muted" />
@@ -132,6 +134,7 @@ export function ScreenerTickerDrawer({
   onClose,
   onOpenBCTC,
   onOpenValuation,
+  onOpenCharts,
 }: ScreenerTickerDrawerProps) {
   const [showRawTable, setShowRawTable] = useState(false);
 
@@ -168,7 +171,7 @@ export function ScreenerTickerDrawer({
                 {raw.ex}
               </span>
               <Badge variant="outline" className="text-[10px]">
-                {stock.availableYears} năm BCTC ({raw.y[raw.y.length - 1]}–{raw.y[0]})
+                {stock.availableYears} năm BCTC ({raw.y[raw.y.length - 1]}-{raw.y[0]})
               </Badge>
               {exceptionType !== 'none' && (
                 <Badge variant="outline" className={cn('text-[10px]', excMeta.badgeClass)}>
@@ -194,6 +197,18 @@ export function ScreenerTickerDrawer({
               >
                 <Calculator className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Định giá</span>
+              </Button>
+            )}
+            {onOpenCharts && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenCharts(raw.t)}
+                className="h-8 gap-1 text-xs"
+              >
+                <LineChart className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                <span className="hidden sm:inline">Biểu đồ</span>
               </Button>
             )}
             <Button
@@ -598,7 +613,7 @@ export function ScreenerTickerDrawer({
                               v !== null && v < 0 ? 'text-loss' : 'text-foreground'
                             )}
                           >
-                            {v === null ? '—' : fmtNum(v / 1000, 1)}
+                            {v === null ? '-' : fmtNum(v / 1000, 1)}
                           </td>
                         ))}
                       </tr>

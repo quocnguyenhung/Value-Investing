@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   Calculator,
   Landmark,
+  LineChart,
   Search,
   Star,
   X,
@@ -18,6 +19,7 @@ interface BankScreenerPanelProps {
   watchlistSet: Set<string>;
   onToggleWatchlist: (ticker: string) => void;
   onOpenValuation: (ticker: string) => void;
+  onOpenCharts: (ticker: string) => void;
   onOpenBCTC: (ticker: string) => void;
 }
 
@@ -55,6 +57,7 @@ export function BankScreenerPanel({
   watchlistSet,
   onToggleWatchlist,
   onOpenValuation,
+  onOpenCharts,
   onOpenBCTC,
 }: BankScreenerPanelProps) {
   const [search, setSearch] = useState('');
@@ -461,6 +464,14 @@ export function BankScreenerPanel({
                         >
                           <Calculator className="h-3 w-3" />
                           <span>Định giá</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenCharts(raw.t)}
+                          className="inline-flex items-center gap-1 rounded-md border border-sky-500/35 bg-sky-500/10 px-1.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 cursor-pointer"
+                          title={`Biểu đồ & Backtest ${raw.t}`}
+                        >
+                          <LineChart className="h-3 w-3" />
                         </button>
                         <button
                           type="button"

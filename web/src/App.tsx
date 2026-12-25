@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CommandSearch } from '@/components/CommandSearch';
+import { HistoricalChartsPage } from '@/pages/HistoricalChartsPage';
 import { HomePage } from '@/pages/HomePage';
 import { LearnPage } from '@/pages/LearnPage';
 import { TickerDetailPage } from '@/pages/TickerDetailPage';
@@ -11,12 +12,14 @@ import {
   getRecentTickers,
   pushRecentTicker,
 } from '@/lib/dataClient';
+import { loadLastActiveSymbol, saveLastActiveSymbol } from '@/lib/storage';
 import type { CompanyItem, RepoMeta } from '@/types/bctc';
 
 type RouteState =
   | { page: 'home' }
   | { page: 'screener' }
   | { page: 'valuation'; symbol?: string | null }
+  | { page: 'charts'; symbol?: string | null }
   | { page: 'learn' }
   | { page: 'ticker'; symbol: string };
 
@@ -26,6 +29,10 @@ function parseRouteFromPath(pathname: string): RouteState {
   }
   if (/^\/(learn|hoc-vien|khoa-hoc|academy)\/?$/i.test(pathname)) {
     return { page: 'learn' };
+  }
+  const cMatch = pathname.match(/^\/(charts|bieu-do|backtest)(?:\/([A-Za-z0-9]+))?\/?$/i);
+  if (cMatch) {
+    return { page: 'charts', symbol: cMatch[2] ? cMatch[2].toUpperCase() : null };
   }
   const vMatch = pathname.match(/^\/(valuation|dinh-gia)(?:\/([A-Za-z0-9]+))?\/?$/i);
   if (vMatch) {
@@ -86,23 +93,28 @@ export default function App() {
 
   useEffect(() => {
     if (route.page === 'ticker') {
-      document.title = `${route.symbol} — Báo cáo Tài chính | VN BCTC`;
+      document.title = `${route.symbol} - Báo cáo Tài chính | VN BCTC`;
     } else if (route.page === 'screener') {
       document.title = 'Lọc Đầu Tư Giá Trị (13 Tiêu Chí TT99/TT200) | VN BCTC';
     } else if (route.page === 'valuation') {
       document.title = route.symbol
-        ? `${route.symbol} — Định Giá Cổ Phiếu | VN BCTC`
+        ? `${route.symbol} - Định Giá Cổ Phiếu | VN BCTC`
         : 'Định Giá Cổ Phiếu (8 Công Cụ + Reverse DCF) | VN BCTC';
+    } else if (route.page === 'charts') {
+      document.title = route.symbol
+        ? `${route.symbol} - Biểu Đồ 13 Tiêu Chí & Backtest | VN BCTC`
+        : 'Biểu Đồ 13 Tiêu Chí & Định Giá Lịch Sử | VN BCTC';
     } else if (route.page === 'learn') {
       document.title = 'Học Viện Đầu Tư Giá Trị & Tài Chính Cá Nhân | VN BCTC';
     } else {
-      document.title = 'VN BCTC — Tra cứu BCTC, Lọc & Định Giá Cổ Phiếu';
+      document.title = 'VN BCTC - Tra cứu BCTC, Lọc & Định Giá Cổ Phiếu';
     }
   }, [route]);
 
   const navigateTicker = useCallback((symbol: string) => {
     const clean = symbol.toUpperCase().trim();
     if (!clean) return;
+    saveLastActiveSymbol(clean);
     window.history.pushState({}, '', `/ticker/${clean}`);
     setRoute({ page: 'ticker', symbol: clean });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -121,10 +133,20 @@ export default function App() {
   }, []);
 
   const navigateValuation = useCallback((symbol?: string) => {
-    const clean = symbol ? symbol.toUpperCase().trim() : '';
+    const clean = (symbol || loadLastActiveSymbol('')).toUpperCase().trim();
+    if (clean) saveLastActiveSymbol(clean);
     const path = clean ? `/valuation/${clean}` : '/valuation';
     window.history.pushState({}, '', path);
     setRoute({ page: 'valuation', symbol: clean || null });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const navigateCharts = useCallback((symbol?: string) => {
+    const clean = (symbol || loadLastActiveSymbol('')).toUpperCase().trim();
+    if (clean) saveLastActiveSymbol(clean);
+    const path = clean ? `/charts/${clean}` : '/charts';
+    window.history.pushState({}, '', path);
+    setRoute({ page: 'charts', symbol: clean || null });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
@@ -137,13 +159,25 @@ export default function App() {
   const replaceValuationUrl = useCallback((symbol: string) => {
     const clean = symbol.toUpperCase().trim();
     if (!clean) return;
+    saveLastActiveSymbol(clean);
     window.history.replaceState({}, '', `/valuation/${clean}`);
     setRoute((prev) =>
       prev.page === 'valuation' ? { page: 'valuation', symbol: clean } : prev
     );
   }, []);
 
+  const replaceChartsUrl = useCallback((symbol: string) => {
+    const clean = symbol.toUpperCase().trim();
+    if (!clean) return;
+    saveLastActiveSymbol(clean);
+    window.history.replaceState({}, '', `/charts/${clean}`);
+    setRoute((prev) =>
+      prev.page === 'charts' ? { page: 'charts', symbol: clean } : prev
+    );
+  }, []);
+
   const handleLoadedTicker = useCallback((symbol: string) => {
+    saveLastActiveSymbol(symbol);
     setRecentTickers(pushRecentTicker(symbol));
   }, []);
 
@@ -153,8 +187,10 @@ export default function App() {
         <TickerDetailPage
           symbol={route.symbol}
           onBack={navigateHome}
+          onSelectTicker={navigateTicker}
           onNavigateScreener={navigateScreener}
-          onNavigateValuation={() => navigateValuation(route.symbol)}
+          onNavigateValuation={navigateValuation}
+          onNavigateCharts={navigateCharts}
           onNavigateLearn={navigateLearn}
           onOpenCommandSearch={() => setSearchOpen(true)}
           onLoadedTicker={handleLoadedTicker}
@@ -163,6 +199,7 @@ export default function App() {
         <ValueScreenerPage
           onNavigateHome={navigateHome}
           onNavigateValuation={navigateValuation}
+          onNavigateCharts={navigateCharts}
           onNavigateLearn={navigateLearn}
           onSelectTicker={navigateTicker}
           onOpenCommandSearch={() => setSearchOpen(true)}
@@ -172,9 +209,21 @@ export default function App() {
           initialSymbol={route.symbol}
           onNavigateHome={navigateHome}
           onNavigateScreener={navigateScreener}
+          onNavigateCharts={navigateCharts}
           onNavigateLearn={navigateLearn}
           onSelectTicker={navigateTicker}
           onChangeSymbolUrl={replaceValuationUrl}
+          onOpenCommandSearch={() => setSearchOpen(true)}
+        />
+      ) : route.page === 'charts' ? (
+        <HistoricalChartsPage
+          initialSymbol={route.symbol}
+          onNavigateHome={navigateHome}
+          onNavigateScreener={navigateScreener}
+          onNavigateValuation={navigateValuation}
+          onNavigateLearn={navigateLearn}
+          onSelectTicker={navigateTicker}
+          onChangeSymbolUrl={replaceChartsUrl}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       ) : route.page === 'learn' ? (
@@ -182,6 +231,7 @@ export default function App() {
           onNavigateHome={navigateHome}
           onNavigateScreener={navigateScreener}
           onNavigateValuation={navigateValuation}
+          onNavigateCharts={navigateCharts}
           onSelectTicker={navigateTicker}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
@@ -195,6 +245,7 @@ export default function App() {
           onSelectTicker={navigateTicker}
           onNavigateScreener={navigateScreener}
           onNavigateValuation={() => navigateValuation()}
+          onNavigateCharts={() => navigateCharts()}
           onNavigateLearn={navigateLearn}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />

@@ -9,12 +9,14 @@ import {
   FileSpreadsheet,
   Gem,
   GraduationCap,
+  LineChart,
   Search,
   X,
 } from 'lucide-react';
 import { StatementTable } from '@/components/StatementTable';
 import { SummaryCards } from '@/components/SummaryCards';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { TickerContextBar } from '@/components/TickerContextBar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -32,8 +34,10 @@ import type { PeriodType, StatementType, TickerBCTC, UnitMode } from '@/types/bc
 interface TickerDetailPageProps {
   symbol: string;
   onBack: () => void;
+  onSelectTicker: (ticker: string) => void;
   onNavigateScreener: () => void;
-  onNavigateValuation: () => void;
+  onNavigateValuation: (symbol?: string) => void;
+  onNavigateCharts: (symbol?: string) => void;
   onNavigateLearn: () => void;
   onOpenCommandSearch: () => void;
   onLoadedTicker: (symbol: string) => void;
@@ -45,8 +49,10 @@ const TABS: StatementType[] = ['income_statement', 'balance_sheet', 'cash_flow']
 export function TickerDetailPage({
   symbol,
   onBack,
+  onSelectTicker,
   onNavigateScreener,
   onNavigateValuation,
+  onNavigateCharts,
   onNavigateLearn,
   onOpenCommandSearch,
   onLoadedTicker,
@@ -182,12 +188,23 @@ export function TickerDetailPage({
               type="button"
               variant="outline"
               size="sm"
-              onClick={onNavigateValuation}
+              onClick={() => onNavigateValuation(symbol)}
               className="h-8 gap-1.5 px-2.5 text-xs"
               title={`Định giá cổ phiếu ${symbol.toUpperCase()} bằng 8 công cụ`}
             >
               <Calculator className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden sm:inline">Định giá {symbol.toUpperCase()}</span>
+              <span className="hidden sm:inline">Định giá</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateCharts(symbol)}
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              title={`Biểu đồ 13 tiêu chí & định giá lịch sử ${symbol.toUpperCase()}`}
+            >
+              <LineChart className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+              <span className="hidden md:inline">Biểu đồ</span>
             </Button>
             <Button
               type="button"
@@ -198,7 +215,7 @@ export function TickerDetailPage({
               title="Mở trang Lọc Đầu Tư Giá Trị"
             >
               <Gem className="h-3.5 w-3.5 text-primary" />
-              <span className="hidden md:inline">Lọc Giá Trị</span>
+              <span className="hidden lg:inline">Lọc Giá Trị</span>
             </Button>
             <Button
               type="button"
@@ -209,7 +226,7 @@ export function TickerDetailPage({
               title="Mở Học Viện Đầu Tư Giá Trị"
             >
               <GraduationCap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span className="hidden lg:inline">Học Viện</span>
+              <span className="hidden xl:inline">Học Viện</span>
             </Button>
             <Button
               type="button"
@@ -227,6 +244,14 @@ export function TickerDetailPage({
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4">
+        <TickerContextBar
+          symbol={symbol}
+          activeView="bctc"
+          onOpenBCTC={onSelectTicker}
+          onOpenValuation={(sym) => onNavigateValuation(sym)}
+          onOpenCharts={(sym) => onNavigateCharts(sym)}
+          onBackToScreener={onNavigateScreener}
+        />
         {loading && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -412,7 +437,7 @@ export function TickerDetailPage({
                   <TabsTrigger key={t} value={t} className="text-xs sm:text-sm">
                     <span>{STATEMENT_TAB_LABELS[t].short}</span>
                     <span className="hidden md:inline ml-1.5 font-normal opacity-75">
-                      — {STATEMENT_TAB_LABELS[t].full}
+                      - {STATEMENT_TAB_LABELS[t].full}
                     </span>
                   </TabsTrigger>
                 ))}

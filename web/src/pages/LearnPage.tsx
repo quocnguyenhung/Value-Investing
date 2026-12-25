@@ -18,6 +18,7 @@ import {
   Globe,
   GraduationCap,
   Lightbulb,
+  LineChart,
   Menu,
   Quote,
   Search,
@@ -45,6 +46,7 @@ interface LearnPageProps {
   onNavigateHome: () => void;
   onNavigateScreener: () => void;
   onNavigateValuation: (symbol?: string) => void;
+  onNavigateCharts: (symbol?: string) => void;
   onSelectTicker: (ticker: string) => void;
   onOpenCommandSearch: () => void;
 }
@@ -175,6 +177,7 @@ export function LearnPage({
   onNavigateHome,
   onNavigateScreener,
   onNavigateValuation,
+  onNavigateCharts,
   onSelectTicker,
   onOpenCommandSearch,
 }: LearnPageProps) {
@@ -309,7 +312,7 @@ export function LearnPage({
               {renderRichParagraphs(block.text)}
               {block.author && (
                 <div className="pt-1 text-xs font-semibold text-muted-foreground italic">
-                  — {block.author}
+                  - {block.author}
                 </div>
               )}
             </div>
@@ -613,6 +616,14 @@ export function LearnPage({
               </button>
               <button
                 type="button"
+                onClick={() => onNavigateCharts()}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <LineChart className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
+                <span>Biểu đồ</span>
+              </button>
+              <button
+                type="button"
                 className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md bg-card px-2 sm:px-2.5 text-primary shadow-2xs cursor-default"
               >
                 <GraduationCap className="h-3.5 w-3.5 shrink-0 hidden sm:block" />
@@ -842,7 +853,7 @@ export function LearnPage({
                     )}
                   >
                     <strong>
-                      {chosenOpt === activeQuiz.correctIndex ? 'Chính xác! ' : 'Chưa đúng lắm — '}
+                      {chosenOpt === activeQuiz.correctIndex ? 'Chính xác! ' : 'Chưa đúng lắm - '}
                     </strong>
                     {renderBoldText(activeQuiz.explanation)}
                   </div>

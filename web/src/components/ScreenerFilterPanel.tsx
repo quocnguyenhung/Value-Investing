@@ -106,7 +106,7 @@ export function ScreenerFilterPanel({
                 onUpdateRule(meta.id, { horizon: Number(e.target.value) as HorizonYears })
               }
               aria-label={`Kỳ hạn cho ${meta.name}`}
-              title={`Chọn kỳ hạn soi 1–10 năm (Khuyến nghị: ${meta.recommendedHorizonLabel})`}
+              title={`Chọn kỳ hạn soi 1-10 năm (Khuyến nghị: ${meta.recommendedHorizonLabel})`}
               wrapperClassName={cn(
                 'w-[96px]',
                 exceedsAvailable &&

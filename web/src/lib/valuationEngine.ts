@@ -26,13 +26,13 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     primaryLabel: 'DCF (FCF / Owner Earnings), P/E & PEG',
     crossCheckLabel: 'FCF Yield, EV/EBIT',
     whyPrimary:
-      'Đây là nhóm "nhẹ tài sản, giàu dòng tiền" — lợi nhuận ít bị méo bởi chu kỳ máy móc hay định giá đất đai. Giá trị thật nằm ở khả năng tạo dòng tiền đều đặn (DCF) và tốc độ tăng trưởng lợi nhuận (P/E gắn với tăng trưởng qua PEG).',
+      'Đây là nhóm "nhẹ tài sản, giàu dòng tiền" - lợi nhuận ít bị méo bởi chu kỳ máy móc hay định giá đất đai. Giá trị thật nằm ở khả năng tạo dòng tiền đều đặn (DCF) và tốc độ tăng trưởng lợi nhuận (P/E gắn với tăng trưởng qua PEG).',
     whyCrossCheck:
       'FCF Yield giúp kiểm tra nhanh tỷ suất tiền mặt thật so với lãi suất tiết kiệm 12T (phát hiện lợi nhuận trên giấy). EV/EBIT loại bỏ ảnh hưởng đòn bẩy và tiền mặt dư thừa rất lớn của các công ty công nghệ/tiêu dùng.',
     whyNotOthers:
       'P/B không phản ánh giá trị thương hiệu, phần mềm hay mạng lưới cửa hàng (tài sản vô hình không nằm trên sổ sách). NCAV gần như vô nghĩa vì tài sản cốt lõi là con hào kinh doanh. RNAV không áp dụng vì không phải doanh nghiệp tích trữ đất.',
     checklist: [
-      'Không ngoại suy tăng trưởng > 15–20%/năm quá 5 năm',
+      'Không ngoại suy tăng trưởng > 15-20%/năm quá 5 năm',
       'Kiểm tra tỷ trọng lợi nhuận lõi (loại lãi tài chính/thanh lý bất thường)',
       'Với bán lẻ đang mở chuỗi mạnh, so sánh cả FCF và Owner Earnings (Khấu hao)',
     ],
@@ -53,7 +53,7 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     whyCrossCheck:
       'P/B gắn ROE là mỏ neo rất hữu ích ở đáy chu kỳ khi lợi nhuận tạm sụt giảm nhưng tài sản nhà máy vẫn còn nguyên. DCF (ưu tiên FCFF hoặc Owner Earnings nếu đang xây nhà máy mới) giúp kiểm chứng giá trị qua cả chu kỳ.',
     whyNotOthers:
-      'P/E rất dễ đánh lừa ở nhóm chu kỳ (thép, hóa chất, xi măng): khi ngành ở đỉnh lãi kỷ lục, P/E thấp nhất (3–5×) lại thường là lúc đắt nhất; khi ngành ở đáy lỗ, P/E nhảy vọt lên 40× nhưng có thể lại là vùng mua tốt.',
+      'P/E rất dễ đánh lừa ở nhóm chu kỳ (thép, hóa chất, xi măng): khi ngành ở đỉnh lãi kỷ lục, P/E thấp nhất (3-5×) lại thường là lúc đắt nhất; khi ngành ở đáy lỗ, P/E nhảy vọt lên 40× nhưng có thể lại là vùng mua tốt.',
     checklist: [
       'Xác định doanh nghiệp đang ở pha nào của chu kỳ giá bán đầu ra & công suất',
       'Ưu tiên EV/EBIT (Buffett) hơn EV/EBITDA vì khấu hao là chi phí tiền thật dài hạn',
@@ -77,7 +77,7 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     whyCrossCheck:
       'EV/EBITDA hữu ích để so sánh các nhà máy điện/cảng biển có quy mô vốn vay và khấu hao ban đầu lớn. FCF Yield cho biết lợi suất tiền thật ngay lập tức so với gửi tiết kiệm hay trái phiếu chính phủ.',
     whyNotOthers:
-      'P/B ít phản ánh quyền khai thác hạ tầng độc quyền. Với các nhà máy thủy điện/điện khí sắp hết khấu hao, lợi nhuận sổ sách sẽ nhảy vọt ảo dù dòng tiền không đổi — cần soi CFO/FCF thay vì chỉ nhìn P/E.',
+      'P/B ít phản ánh quyền khai thác hạ tầng độc quyền. Với các nhà máy thủy điện/điện khí sắp hết khấu hao, lợi nhuận sổ sách sẽ nhảy vọt ảo dù dòng tiền không đổi - cần soi CFO/FCF thay vì chỉ nhìn P/E.',
     checklist: [
       'Kiểm tra lịch trả nợ vay ngoại tệ (rủi ro tỷ giá USD/JPY/EUR)',
       'Xem thời điểm nhà máy/tài sản hết khấu hao và nhu cầu CapEx đại tu kế tiếp',
@@ -100,7 +100,7 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     whyCrossCheck:
       'P/E giúp kiểm tra nhanh khả năng sinh lời 12T tới so với lịch sử chính ngân hàng đó. DDM áp dụng cho các ngân hàng/công ty bảo hiểm trả cổ tức tiền mặt đều.',
     whyNotOthers:
-      'TUYỆT ĐỐI KHÔNG dùng DCF (FCF/FCFF), EV/EBITDA hay NCAV! Tiền gửi khách hàng và nợ vay nằm ở bên Nợ nhưng lại chính là nguyên liệu kinh doanh — không thể tách biệt "nợ tài chính" với "dòng tiền hoạt động" hay tính Enterprise Value như DN phi tài chính.',
+      'TUYỆT ĐỐI KHÔNG dùng DCF (FCF/FCFF), EV/EBITDA hay NCAV! Tiền gửi khách hàng và nợ vay nằm ở bên Nợ nhưng lại chính là nguyên liệu kinh doanh - không thể tách biệt "nợ tài chính" với "dòng tiền hoạt động" hay tính Enterprise Value như DN phi tài chính.',
     checklist: [
       'Kiểm tra chất lượng tài sản: NPL (nợ xấu), LLR (bao phủ nợ xấu), nợ nhóm 2',
       'Đánh giá khả năng sinh lời lõi: NIM, CIR, CASA và hệ số an toàn vốn CAR',
@@ -120,18 +120,18 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     primaryLabel: 'RNAV (Định giá lại tài sản ròng)',
     crossCheckLabel: 'P/B, P/E chu kỳ',
     whyPrimary:
-      'Theo kế toán Việt Nam (TT99/TT200), quỹ đất tồn kho (Mã 140), chi phí XDCB dở dang (Mã 242) và khoản đầu tư công ty liên kết (Mã 252) đều ghi nhận theo GIÁ GỐC LỊCH SỬ — có thể thấp hơn giá thị trường rất nhiều. RNAV định giá lại từng dự án/cổ phần theo giá trị thị trường hiện tại (trừ thuế TNDN 20%).',
+      'Theo kế toán Việt Nam (TT99/TT200), quỹ đất tồn kho (Mã 140), chi phí XDCB dở dang (Mã 242) và khoản đầu tư công ty liên kết (Mã 252) đều ghi nhận theo GIÁ GỐC LỊCH SỬ - có thể thấp hơn giá thị trường rất nhiều. RNAV định giá lại từng dự án/cổ phần theo giá trị thị trường hiện tại (trừ thuế TNDN 20%).',
     whyCrossCheck:
       'P/B là chốt chặn an toàn nhanh khi chưa có đủ thông tin từng dự án. P/E chỉ nên xem trên chu kỳ trung bình 5 năm (hoặc kèm Người mua trả tiền trước ngắn hạn Mã 312) để tránh bẫy bàn giao cục bộ.',
     whyNotOthers:
       'DCF 1 năm (TTM) rất dễ méo cực đoan: năm bàn giao dự án lớn, CFO/FCF nhảy vọt làm giá DCF phồng ảo; năm chưa bàn giao, FCF âm sâu làm định giá sai lệch hoàn toàn.',
     checklist: [
       'Kiểm tra pháp lý quỹ đất (1/500, sổ đỏ, tiền sử dụng đất đã nộp chưa)',
-      'Soi Người mua trả tiền trước (Mã 312) — "của để dành" sắp ghi nhận doanh thu',
-      'Luôn chiết khấu thêm 20%–30% trên RNAV cho rủi ro chậm tiến độ & nợ trái phiếu',
+      'Soi Người mua trả tiền trước (Mã 312) - "của để dành" sắp ghi nhận doanh thu',
+      'Luôn chiết khấu thêm 20%-30% trên RNAV cho rủi ro chậm tiến độ & nợ trái phiếu',
     ],
     trapNote:
-      'Kiểm tra pháp lý dự án, nợ trái phiếu đáo hạn và chiết khấu thêm 20%–30% cho rủi ro chậm tiến độ.',
+      'Kiểm tra pháp lý dự án, nợ trái phiếu đáo hạn và chiết khấu thêm 20%-30% cho rủi ro chậm tiến độ.',
     defaultMosPct: 40,
     badgeClass: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
   },
@@ -575,7 +575,7 @@ function solveReverseDcf(
   if (cf0B === null || cf0B <= 0) {
     return {
       valid: false,
-      reason: 'Dòng tiền gốc (CF₀) âm hoặc thiếu dữ liệu LCTT — không giải ngược được DCF.',
+      reason: 'Dòng tiền gốc (CF₀) âm hoặc thiếu dữ liệu LCTT - không giải ngược được DCF.',
       cf0B,
       targetValueB: targetTotalB,
       impliedGrowthPct: null,
@@ -587,7 +587,7 @@ function solveReverseDcf(
     return {
       valid: false,
       reason:
-        'EV ≤ 0: Tiền & tiền gửi đã lớn hơn toàn bộ Vốn hóa + Nợ vay + NCI — cổ phiếu đang giao dịch dưới lượng tiền mặt ròng.',
+        'EV ≤ 0: Tiền & tiền gửi đã lớn hơn toàn bộ Vốn hóa + Nợ vay + NCI - cổ phiếu đang giao dịch dưới lượng tiền mặt ròng.',
       cf0B,
       targetValueB: targetTotalB,
       impliedGrowthPct: null,
@@ -636,7 +636,7 @@ function solveReverseDcf(
   const histLabel = histYrs ? `CAGR ${histYrs}N` : 'CAGR 5N';
   if (gRounded <= 5) {
     status = 'attractive';
-    verdict = `Kỳ vọng thị trường rất thấp (${gRounded}%/năm trong ${years}N) — chỉ cần đi ngang hoặc tăng nhẹ là đã đạt sinh lời ${rPct}%/năm.`;
+    verdict = `Kỳ vọng thị trường rất thấp (${gRounded}%/năm trong ${years}N) - chỉ cần đi ngang hoặc tăng nhẹ là đã đạt sinh lời ${rPct}%/năm.`;
   } else if (gRounded <= 12) {
     status = 'reasonable';
     verdict = `Thị trường đang kỳ vọng tăng trưởng hợp lý (${gRounded}%/năm trong ${years}N)${
@@ -644,7 +644,7 @@ function solveReverseDcf(
     }`;
   } else if (gRounded <= 20) {
     status = 'demanding';
-    verdict = `Kỳ vọng khá cao (${gRounded}%/năm suốt ${years}N) — chỉ hợp lý nếu doanh nghiệp có con hào rộng & dư địa mở rộng lớn.`;
+    verdict = `Kỳ vọng khá cao (${gRounded}%/năm suốt ${years}N) - chỉ hợp lý nếu doanh nghiệp có con hào rộng & dư địa mở rộng lớn.`;
   } else {
     status = 'extreme';
     verdict = `Rất đắt theo dòng tiền hiện tại: thị giá đang đòi hỏi tăng trưởng ${gRounded}%/năm liên tục suốt ${years} năm mới hòa vốn kỳ vọng ${rPct}%/năm!`;
@@ -837,7 +837,7 @@ export function runFullValuation(
   }
 
   // =========================================================================
-  // 2. DDM — Gordon Growth (+ Expected Return = D1/P0 + g)
+  // 2. DDM - Gordon Growth (+ Expected Return = D1/P0 + g)
   // =========================================================================
   let d0 = 0;
   if (assumptions.ddmMode === 'custom') {
@@ -939,13 +939,13 @@ export function runFullValuation(
     pbFairPrice = Math.round(base.bvps * fairPB);
     if (assumptions.pbCostOfEquity - assumptions.pbGrowth < 4) {
       pbWarning =
-        'Khoảng cách (r − g) < 4% khiến P/B hợp lý nhạy cảm mạnh — nên kiểm tra bảo thủ hơn.';
+        'Khoảng cách (r − g) < 4% khiến P/B hợp lý nhạy cảm mạnh - nên kiểm tra bảo thủ hơn.';
     } else if (
       raw.h.roe5y !== null &&
       base.roeTtmPct !== null &&
       Math.abs(raw.h.roe5y - base.roeTtmPct) > 10
     ) {
-      pbWarning = `ROE TTM (${r1(base.roeTtmPct)}%) lệch >10 đ% so với TB 5N (${raw.h.roe5y}%) — cẩn trọng rủi ro chu kỳ.`;
+      pbWarning = `ROE TTM (${r1(base.roeTtmPct)}%) lệch >10 đ% so với TB 5N (${raw.h.roe5y}%) - cẩn trọng rủi ro chu kỳ.`;
     }
   }
   const pbExpectedReturn = annualizedReturn(P0, pbFairPrice, holdYrs, divYieldPctSafe);
@@ -1064,7 +1064,7 @@ export function runFullValuation(
           : 'low';
 
   // =========================================================================
-  // 7. RNAV — Revalued Net Asset Value
+  // 7. RNAV - Revalued Net Asset Value
   // =========================================================================
   const totalBookSelectedB = assumptions.rnavItems.reduce((s, it) => s + (it.bookValueB || 0), 0);
   const totalMarketSelectedB = assumptions.rnavItems.reduce((s, it) => s + (it.marketValueB || 0), 0);
@@ -1182,7 +1182,7 @@ export function runFullValuation(
       applicable: true,
       isPrimary: isPrim('pe'),
       isCrossCheck: isCross('pe'),
-      detail: `P/E mục tiêu ${assumptions.peTargetMultiple}× • PEG ${peg !== null ? r2(peg) : '—'}`,
+      detail: `P/E mục tiêu ${assumptions.peTargetMultiple}× • PEG ${peg !== null ? r2(peg) : '-'}`,
     },
     {
       id: 'pb_roe',
@@ -1224,7 +1224,7 @@ export function runFullValuation(
       applicable: !isFinancial,
       isPrimary: isPrim('ev_ebit'),
       isCrossCheck: isCross('ev_ebit'),
-      detail: `Mục tiêu ${assumptions.targetEvEbit}× (Hiện ${base.currentEvEbit ? `${r1(base.currentEvEbit)}×` : '—'})${assumptions.evExcludeFinIncome ? ' • Lõi' : ''}`,
+      detail: `Mục tiêu ${assumptions.targetEvEbit}× (Hiện ${base.currentEvEbit ? `${r1(base.currentEvEbit)}×` : '-'})${assumptions.evExcludeFinIncome ? ' • Lõi' : ''}`,
     },
     {
       id: 'ev_ebitda',
@@ -1238,7 +1238,7 @@ export function runFullValuation(
       applicable: !isFinancial,
       isPrimary: isPrim('ev_ebitda'),
       isCrossCheck: isCross('ev_ebitda'),
-      detail: `Mục tiêu ${assumptions.targetEvEbitda}× (Hiện ${base.currentEvEbitda ? `${r1(base.currentEvEbitda)}×` : '—'})${assumptions.evExcludeFinIncome ? ' • Lõi' : ''}`,
+      detail: `Mục tiêu ${assumptions.targetEvEbitda}× (Hiện ${base.currentEvEbitda ? `${r1(base.currentEvEbitda)}×` : '-'})${assumptions.evExcludeFinIncome ? ' • Lõi' : ''}`,
     },
     {
       id: 'fcf_yield',
@@ -1252,7 +1252,7 @@ export function runFullValuation(
       applicable: !isFinancial,
       isPrimary: isPrim('fcf_yield'),
       isCrossCheck: isCross('fcf_yield'),
-      detail: `Yield hiện ${yieldMcPct !== null ? `${r1(yieldMcPct)}%` : '—'} • Mục tiêu ${assumptions.targetFcfYieldPct}%`,
+      detail: `Yield hiện ${yieldMcPct !== null ? `${r1(yieldMcPct)}%` : '-'} • Mục tiêu ${assumptions.targetFcfYieldPct}%`,
     },
     {
       id: 'rnav',

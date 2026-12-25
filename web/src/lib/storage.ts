@@ -4,6 +4,82 @@ import type { ValuationAssumptions } from '@/types/valuation';
 const WATCHLIST_KEY = 'vn-bctc-watchlist-v1';
 const SAVED_PRESETS_KEY = 'vn-bctc-screener-presets-v1';
 const VAL_ASSUMPTIONS_PREFIX = 'vn-bctc-val-assump-v1:';
+const SCREENER_SESSION_KEY = 'vn-bctc-screener-session-v1';
+const ACTIVE_QUEUE_KEY = 'vn-bctc-filtered-queue-v1';
+const LAST_SYMBOL_KEY = 'vn-bctc-last-symbol-v1';
+
+export interface ScreenerSessionSnapshot {
+  filterState: ScreenerFilterState;
+  activePreset: string | null;
+  screenerMode: 'corp' | 'bank';
+  columnView: string;
+}
+
+export interface FilteredQueueState {
+  sourceLabel: string;
+  tickers: string[];
+}
+
+export function saveScreenerSession(snap: ScreenerSessionSnapshot): void {
+  try {
+    sessionStorage.setItem(SCREENER_SESSION_KEY, JSON.stringify(snap));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadScreenerSession(): ScreenerSessionSnapshot | null {
+  try {
+    const raw = sessionStorage.getItem(SCREENER_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && parsed.filterState ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFilteredQueue(sourceLabel: string, tickers: string[]): void {
+  try {
+    const payload: FilteredQueueState = {
+      sourceLabel,
+      tickers: tickers.slice(0, 200),
+    };
+    sessionStorage.setItem(ACTIVE_QUEUE_KEY, JSON.stringify(payload));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadFilteredQueue(): FilteredQueueState | null {
+  try {
+    const raw = sessionStorage.getItem(ACTIVE_QUEUE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.tickers) || parsed.tickers.length === 0) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastActiveSymbol(symbol: string): void {
+  const clean = symbol.toUpperCase().trim();
+  if (!clean) return;
+  try {
+    sessionStorage.setItem(LAST_SYMBOL_KEY, clean);
+  } catch {
+    // ignore
+  }
+}
+
+export function loadLastActiveSymbol(fallback = 'BMP'): string {
+  try {
+    return sessionStorage.getItem(LAST_SYMBOL_KEY) || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export interface SavedScreenerPreset {
   id: string;

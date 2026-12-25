@@ -198,7 +198,7 @@ export const NativeSelect = React.forwardRef<HTMLButtonElement, NativeSelectProp
           )}
           {...props}
         >
-          <span className="min-w-0 flex-1 truncate text-left">{selectedOption?.label ?? '—'}</span>
+          <span className="min-w-0 flex-1 truncate text-left">{selectedOption?.label ?? '-'}</span>
           <ChevronDown
             aria-hidden="true"
             className={cn(

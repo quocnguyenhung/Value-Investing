@@ -20,7 +20,7 @@ interface AcademyLabProps {
 }
 
 function fmtTri(val: number): string {
-  if (!Number.isFinite(val)) return '—';
+  if (!Number.isFinite(val)) return '-';
   if (val >= 1000) {
     return `${(val / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} tỷ`;
   }
@@ -353,7 +353,7 @@ function AccountingFlowLab({ onNavigateTicker }: { onNavigateTicker?: (sym: stri
       sub: 'Nguyên tắc dồn tích (chưa chắc là tiền!)',
       formula: 'DT (10) − Giá vốn = LNG (20) → LNST mẹ (61)',
       keyItems: 'DTTC 21 • Chi phí đi vay 24 (cũ 23) • SG&A 25+26 • LN khác 40 • Thuế 51+52',
-      redFlag: 'Biên gộp < 20% giảm dần 3–4 năm, SG&A/LNG > 80%, hoặc lợi nhuận tăng đột biến nhờ Mã 40 (bán đất/thanh lý).',
+      redFlag: 'Biên gộp < 20% giảm dần 3-4 năm, SG&A/LNG > 80%, hoặc lợi nhuận tăng đột biến nhờ Mã 40 (bán đất/thanh lý).',
       sample: 'FPT',
       color: 'border-emerald-500/45 bg-emerald-500/[0.07]',
     },
@@ -363,7 +363,7 @@ function AccountingFlowLab({ onNavigateTicker }: { onNavigateTicker?: (sym: stri
       sub: 'Nói sự thật về tiền mặt vào/ra két',
       formula: 'FCF = CFO (20) − |CapEx (21)|',
       keyItems: 'Khấu hao (02) • ΔVốn lưu động • Cổ tức tiền mặt đã trả (36) • Lãi tiền gửi nằm ở CFI Mã 27 (32700)!',
-      redFlag: 'CFO / LNST < 0,7–0,8 liên tiếp 3–5 năm (lãi trên giấy); FCF âm kéo dài phải sống bằng phát hành thêm cổ phiếu/vay nợ.',
+      redFlag: 'CFO / LNST < 0,7-0,8 liên tiếp 3-5 năm (lãi trên giấy); FCF âm kéo dài phải sống bằng phát hành thêm cổ phiếu/vay nợ.',
       sample: 'MWG',
       color: 'border-amber-500/45 bg-amber-500/[0.07]',
     },
@@ -533,10 +533,10 @@ function MungerPremortemLab() {
   const count = checked.filter(Boolean).length;
   const status =
     count >= 9
-      ? { label: 'Rất tỉnh táo — Đủ kỷ luật cân nhắc giải ngân', cls: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', Icon: ShieldCheck }
+      ? { label: 'Rất tỉnh táo - Đủ kỷ luật cân nhắc giải ngân', cls: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', Icon: ShieldCheck }
       : count >= 6
-        ? { label: 'Cẩn trọng — Còn vài điểm mù cần kiểm chứng thêm', cls: 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300', Icon: AlertTriangle }
-        : { label: 'DỪNG LẠI — Rủi ro dính bẫy cảm xúc / thiên kiến rất cao!', cls: 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300', Icon: ShieldAlert };
+        ? { label: 'Cẩn trọng - Còn vài điểm mù cần kiểm chứng thêm', cls: 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300', Icon: AlertTriangle }
+        : { label: 'DỪNG LẠI - Rủi ro dính bẫy cảm xúc / thiên kiến rất cao!', cls: 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300', Icon: ShieldAlert };
 
   return (
     <div className="space-y-3 rounded-xl border bg-card p-3.5">
@@ -632,7 +632,7 @@ function DalioCycleLab() {
               inflation: 'Hạ nhiệt nhanh',
               credit: 'Đóng băng, xảy ra ép bán tháo',
               winners: 'Trái phiếu dài hạn, Tiền mặt sẵn có để GOM cổ phiếu con hào giá hời',
-              action: 'Thời điểm vàng của người cầm tiền mặt! Áp dụng Biên an toàn 30–40% mua dần.',
+              action: 'Thời điểm vàng của người cầm tiền mặt! Áp dụng Biên an toàn 30-40% mua dần.',
               badge: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/30',
             };
 
@@ -653,7 +653,7 @@ function DalioCycleLab() {
   return (
     <div className="space-y-3 rounded-xl border bg-card p-3.5">
       <SliderRow
-        label="Vị trí hiện tại trên Chu kỳ nợ ngắn hạn (5–8 năm)"
+        label="Vị trí hiện tại trên Chu kỳ nợ ngắn hạn (5-8 năm)"
         value={pos}
         display={phase.name}
         min={0}
@@ -728,7 +728,7 @@ function MarksPendulumLab() {
           title: 'Sợ hãi tột độ ("Không có giá nào quá thấp!")',
           lvl1: 'Kinh tế sụp rồi, bán sạch đi giữ mạng!',
           lvl2: 'Mọi tin xấu nhất đã phản ánh quá đà vào giá; biên an toàn rất lớn và xuất hiện người buộc phải bán.',
-          stance: 'TẤN CÔNG MẠNH (75%–85% cổ phiếu con hào)',
+          stance: 'TẤN CÔNG MẠNH (75%-85% cổ phiếu con hào)',
           cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
           ballColor: '#10b981',
         }
@@ -736,8 +736,8 @@ function MarksPendulumLab() {
         ? {
             title: 'Vùng cân bằng tương đối (Tâm lý bình thường)',
             lvl1: 'Thị trường đi ngang nhàm chán.',
-            lvl2: 'Phân hóa cao — cơ hội nằm ở chọn đúng doanh nghiệp có con hào & định giá ngược hợp lý.',
-            stance: 'CÂN BẰNG (50%–65% cổ phiếu chất lượng + tiền mặt dự phòng)',
+            lvl2: 'Phân hóa cao - cơ hội nằm ở chọn đúng doanh nghiệp có con hào & định giá ngược hợp lý.',
+            stance: 'CÂN BẰNG (50%-65% cổ phiếu chất lượng + tiền mặt dự phòng)',
             cls: 'border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300',
             ballColor: '#0ea5e9',
           }
@@ -745,7 +745,7 @@ function MarksPendulumLab() {
             title: 'Tham lam tột độ ("Lần này sẽ khác!")',
             lvl1: 'Ai cũng khoe lãi, không mua ngay sẽ lỡ cơ hội!',
             lvl2: 'Rủi ro đạt ĐỈNH dù bề ngoài trông an toàn nhất! Giá không còn biên an toàn, margin căng cứng.',
-            stance: 'PHÒNG THỦ MẠNH (Giữ 40%–60% tiền mặt/tiền gửi, hạ đòn bẩy về 0)',
+            stance: 'PHÒNG THỦ MẠNH (Giữ 40%-60% tiền mặt/tiền gửi, hạ đòn bẩy về 0)',
             cls: 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300',
             ballColor: '#ef4444',
           };
@@ -802,7 +802,7 @@ function MarksPendulumLab() {
 }
 
 // ============================================================================
-// 8. LAB: SETH KLARMAN — TOÁN HỌC THUA LỖ & BIÊN AN TOÀN
+// 8. LAB: SETH KLARMAN - TOÁN HỌC THUA LỖ & BIÊN AN TOÀN
 // ============================================================================
 function KlarmanMosLab() {
   const [lossPct, setLossPct] = useState(50);
@@ -900,8 +900,8 @@ function KlarmanMosLab() {
             <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
             <span>
               {mosPct >= 25
-                ? `Với biên an toàn ${mosPct}%, ngay cả khi bạn định giá HỚ −25% (giá trị thực chỉ còn 75k), kết quả vẫn là ${downsideIfWrong25 >= 0 ? 'LÃI' : 'LỖ RẤT NHẸ'} (${downsideIfWrong25.toFixed(1)}%) — còn đúng thì ăn +${upsideToFair.toFixed(1)}%!`
-                : 'Biên an toàn mỏng khiến sai số định giá nhỏ cũng biến thành lỗ nặng. Tăng lên ≥ 25–35% để thấy sức mạnh bất đối xứng!'}
+                ? `Với biên an toàn ${mosPct}%, ngay cả khi bạn định giá HỚ −25% (giá trị thực chỉ còn 75k), kết quả vẫn là ${downsideIfWrong25 >= 0 ? 'LÃI' : 'LỖ RẤT NHẸ'} (${downsideIfWrong25.toFixed(1)}%) - còn đúng thì ăn +${upsideToFair.toFixed(1)}%!`
+                : 'Biên an toàn mỏng khiến sai số định giá nhỏ cũng biến thành lỗ nặng. Tăng lên ≥ 25-35% để thấy sức mạnh bất đối xứng!'}
             </span>
           </div>
         </div>

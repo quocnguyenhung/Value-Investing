@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search, ShieldCheck, Sparkles, Star, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/select';
+import { saveFilteredQueue } from '@/lib/storage';
 import { computeBaseMetrics, detectValuationArchetype } from '@/lib/valuationEngine';
 import { cn, EXCHANGE_BADGE_CLASS, stripAccents } from '@/lib/utils';
 import type { ValuationBaseMetrics, ValuationTickerRaw } from '@/types/valuation';
@@ -83,12 +84,12 @@ const PRESETS: Array<{ id: QuickScanPreset; label: string; desc: string }> = [
 ];
 
 function fmtVnd(v: number | null): string {
-  if (v === null || !Number.isFinite(v) || v <= 0) return '—';
+  if (v === null || !Number.isFinite(v) || v <= 0) return '-';
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.round(v))}đ`;
 }
 
 function fmtN(v: number | null, dec = 1): string {
-  if (v === null || !Number.isFinite(v)) return '—';
+  if (v === null || !Number.isFinite(v)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -96,7 +97,7 @@ function fmtN(v: number | null, dec = 1): string {
 }
 
 function fmtMc(v: number): string {
-  if (!Number.isFinite(v) || v <= 0) return '—';
+  if (!Number.isFinite(v) || v <= 0) return '-';
   if (v >= 1000) return `${fmtN(v / 1000, 1)}N tỷ`;
   return `${fmtN(v, 0)} tỷ`;
 }
@@ -530,7 +531,13 @@ export function ValuationMarketScanner({
                 return (
                   <tr
                     key={raw.t}
-                    onClick={() => onSelectForValuation(raw.t)}
+                    onClick={() => {
+                      saveFilteredQueue(
+                        `Quét: ${PRESETS.find((p) => p.id === preset)?.label || 'Thị trường'}`,
+                        sorted.map((s) => s.raw.t)
+                      );
+                      onSelectForValuation(raw.t);
+                    }}
                     className={cn(
                       'group cursor-pointer transition-colors hover:bg-accent/60',
                       isSelected

@@ -52,12 +52,12 @@ interface ValuationModelsPanelProps {
 }
 
 function fmtVnd(v: number | null | undefined): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.round(v))}đ`;
 }
 
 function fmtB(v: number | null | undefined, dec = 1): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return `${new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -65,7 +65,7 @@ function fmtB(v: number | null | undefined, dec = 1): string {
 }
 
 function fmtN(v: number | null | undefined, dec = 1): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  if (v === null || v === undefined || !Number.isFinite(v)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: dec,
     maximumFractionDigits: dec,
@@ -330,7 +330,7 @@ export function ValuationModelsPanel({
                           {fmtN(m.upsidePct, 1)}%
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </div>
                     <div className="flex justify-end">
@@ -350,7 +350,7 @@ export function ValuationModelsPanel({
                           {fmtN(er, 1)}%
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </div>
                   </div>
@@ -403,7 +403,7 @@ export function ValuationModelsPanel({
               <RefreshCw className="h-4.5 w-4.5 text-primary" />
               <div>
                 <h2 className="text-sm sm:text-base font-bold tracking-tight">
-                  Định giá ngược (Reverse DCF) — Thị trường đang kỳ vọng gì?
+                  Định giá ngược (Reverse DCF) - Thị trường đang kỳ vọng gì?
                 </h2>
                 <p className="text-xs text-muted-foreground">
                   Đặt thẳng thị giá hiện tại làm kết quả để giải ngược tốc độ tăng trưởng dòng tiền
@@ -451,9 +451,9 @@ export function ValuationModelsPanel({
                   <strong>{fmtB(reverseDcf.cf0B)}</strong>
                 </div>
                 <div>
-                  {raw.h.gYrs ? `CAGR ${raw.h.gYrs}N` : 'CAGR 5N'} — DT:{' '}
-                  <strong>{raw.h.revG5 !== null ? `${fmtN(raw.h.revG5, 1)}%` : '—'}</strong> • LNST:{' '}
-                  <strong>{raw.h.npmG5 !== null ? `${fmtN(raw.h.npmG5, 1)}%` : '—'}</strong>
+                  {raw.h.gYrs ? `CAGR ${raw.h.gYrs}N` : 'CAGR 5N'} - DT:{' '}
+                  <strong>{raw.h.revG5 !== null ? `${fmtN(raw.h.revG5, 1)}%` : '-'}</strong> • LNST:{' '}
+                  <strong>{raw.h.npmG5 !== null ? `${fmtN(raw.h.npmG5, 1)}%` : '-'}</strong>
                 </div>
               </div>
             </div>
@@ -575,7 +575,7 @@ export function ValuationModelsPanel({
   }
 
   // =========================================================================
-  // TAB 2: NHÓM 1 — ĐỊNH GIÁ NỘI TẠI (DCF 2 GIAI ĐOẠN & DDM GORDON)
+  // TAB 2: NHÓM 1 - ĐỊNH GIÁ NỘI TẠI (DCF 2 GIAI ĐOẠN & DDM GORDON)
   // =========================================================================
   if (tab === 'intrinsic') {
     return (
@@ -589,12 +589,12 @@ export function ValuationModelsPanel({
                   Công cụ 1
                 </Badge>
                 <h2 className="text-sm sm:text-base font-bold tracking-tight">
-                  DCF — Chiết khấu Dòng tiền Tự do (2 giai đoạn: 5 năm + Terminal Value)
+                  DCF - Chiết khấu Dòng tiền Tự do (2 giai đoạn: 5 năm + Terminal Value)
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground">
                 Chọn <strong>FCF</strong> (nợ thấp), <strong>Owner Earnings</strong> (khi đang xây
-                nhà máy lớn — thay CapEx bằng Khấu hao Mã 02), hoặc <strong>FCFF</strong> (khi nợ vay lớn).
+                nhà máy lớn - thay CapEx bằng Khấu hao Mã 02), hoặc <strong>FCFF</strong> (khi nợ vay lớn).
               </p>
             </div>
 
@@ -829,7 +829,7 @@ export function ValuationModelsPanel({
                       ))}
                       <tr className="border-b bg-muted/30">
                         <td className="px-3 py-1.5 font-semibold">
-                          Giá trị kết thúc (TV — {fmtN(dcf.tvSharePct, 0)}%)
+                          Giá trị kết thúc (TV - {fmtN(dcf.tvSharePct, 0)}%)
                         </td>
                         <td className="px-3 py-1.5 text-right">{fmtN(dcf.terminalValueB, 1)}</td>
                         <td className="px-3 py-1.5 text-right font-bold">{fmtN(dcf.pvTerminalB, 1)}</td>
@@ -910,7 +910,7 @@ export function ValuationModelsPanel({
                               >
                                 {cellPrice !== null
                                   ? new Intl.NumberFormat('vi-VN').format(cellPrice)
-                                  : '—'}
+                                  : '-'}
                               </td>
                             );
                           })}
@@ -936,7 +936,7 @@ export function ValuationModelsPanel({
                   Công cụ 2
                 </Badge>
                 <h2 className="text-sm sm:text-base font-bold tracking-tight">
-                  DDM — Chiết khấu Cổ tức (Mô hình tăng trưởng Gordon)
+                  DDM - Chiết khấu Cổ tức (Mô hình tăng trưởng Gordon)
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -956,7 +956,7 @@ export function ValuationModelsPanel({
                   <strong>
                     {P0 > 0
                       ? `+${fmtN(((ddm.d0 * (1 + assumptions.ddmGrowth / 100)) / P0) * 100 + assumptions.ddmGrowth, 1)}%/N`
-                      : '—'}
+                      : '-'}
                   </strong>
                 </div>
               )}
@@ -1041,14 +1041,14 @@ export function ValuationModelsPanel({
   }
 
   // =========================================================================
-  // TAB 3: NHÓM 2 — ĐỊNH GIÁ SO SÁNH (P/E-PEG, P/B-ROE, EV/EBITDA-EBIT, FCF YIELD)
+  // TAB 3: NHÓM 2 - ĐỊNH GIÁ SO SÁNH (P/E-PEG, P/B-ROE, EV/EBITDA-EBIT, FCF YIELD)
   // =========================================================================
   if (tab === 'relative') {
     const pegBadge = {
-      attractive: { label: 'PEG < 1,0 — Hấp dẫn (Lynch)', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35' },
-      fair: { label: 'PEG 1,0–2,0 — Hợp lý', cls: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/35' },
-      expensive: { label: 'PEG > 2,0 — Đắt', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35' },
-      na: { label: 'PEG —', cls: 'bg-muted text-muted-foreground border-border' },
+      attractive: { label: 'PEG < 1,0 - Hấp dẫn (Lynch)', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35' },
+      fair: { label: 'PEG 1,0-2,0 - Hợp lý', cls: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/35' },
+      expensive: { label: 'PEG > 2,0 - Đắt', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35' },
+      na: { label: 'PEG -', cls: 'bg-muted text-muted-foreground border-border' },
     }[pePeg.pegZone];
 
     return (
@@ -1066,7 +1066,7 @@ export function ValuationModelsPanel({
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">
                   EPS TTM: <strong>{fmtVnd(pePeg.adjustedEps)}</strong> • P/E hiện tại:{' '}
-                  <strong>{pePeg.currentPE ? `${fmtN(pePeg.currentPE, 1)}×` : '—'}</strong>
+                  <strong>{pePeg.currentPE ? `${fmtN(pePeg.currentPE, 1)}×` : '-'}</strong>
                 </p>
               </div>
               <div className="text-right">
@@ -1195,12 +1195,12 @@ export function ValuationModelsPanel({
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">
                   BVPS: <strong>{fmtVnd(pbRoe.bvps)}</strong> • P/B hiện tại:{' '}
-                  <strong>{pbRoe.currentPB ? `${fmtN(pbRoe.currentPB, 2)}×` : '—'}</strong> • P/B hợp
-                  lý: <strong className="text-primary">{pbRoe.fairPB ? `${fmtN(pbRoe.fairPB, 2)}×` : '—'}</strong>
+                  <strong>{pbRoe.currentPB ? `${fmtN(pbRoe.currentPB, 2)}×` : '-'}</strong> • P/B hợp
+                  lý: <strong className="text-primary">{pbRoe.fairPB ? `${fmtN(pbRoe.fairPB, 2)}×` : '-'}</strong>
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-[11px] text-muted-foreground">Giá hợp lý P/B–ROE</div>
+                <div className="text-[11px] text-muted-foreground">Giá hợp lý P/B-ROE</div>
                 <div className="text-lg sm:text-xl font-extrabold tabular-nums text-primary">
                   {fmtVnd(pbRoe.fairPrice)}
                 </div>
@@ -1409,7 +1409,7 @@ export function ValuationModelsPanel({
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">EV/EBIT hiện tại</span>
                       <strong>
-                        {evMultiples.currentEvEbit ? `${fmtN(evMultiples.currentEvEbit, 1)}×` : '—'}
+                        {evMultiples.currentEvEbit ? `${fmtN(evMultiples.currentEvEbit, 1)}×` : '-'}
                       </strong>
                     </div>
                     <div className="flex flex-wrap gap-1 text-[10px]">
@@ -1452,7 +1452,7 @@ export function ValuationModelsPanel({
                       <strong>
                         {evMultiples.currentEvEbitda
                           ? `${fmtN(evMultiples.currentEvEbitda, 1)}×`
-                          : '—'}
+                          : '-'}
                       </strong>
                     </div>
                     <div className="flex flex-wrap gap-1 text-[10px]">
@@ -1502,7 +1502,7 @@ export function ValuationModelsPanel({
                     />
                     <span>
                       <strong>Loại DTTC (Mã 21 = {fmtB(evMultiples.finIncomeB)})</strong> khỏi
-                      EBIT/EBITDA — tránh đếm trùng lãi tiền gửi khi đã trừ Tiền &amp; HTM khỏi EV
+                      EBIT/EBITDA - tránh đếm trùng lãi tiền gửi khi đã trừ Tiền &amp; HTM khỏi EV
                       (rất quan trọng với DN ôm tiền lớn như DGC, MWG, BMP, DVP).
                     </span>
                   </label>
@@ -1584,19 +1584,19 @@ export function ValuationModelsPanel({
                             : 'text-foreground'
                       )}
                     >
-                      {fcfYield.yieldMcPct !== null ? `${fmtN(fcfYield.yieldMcPct, 1)}%` : '—'}
+                      {fcfYield.yieldMcPct !== null ? `${fmtN(fcfYield.yieldMcPct, 1)}%` : '-'}
                     </div>
                   </div>
                   <div className="rounded-xl border bg-background/70 p-2.5">
                     <div className="text-[10px] text-muted-foreground">Yield / EV</div>
                     <div className="text-base font-extrabold mt-0.5">
-                      {fcfYield.yieldEvPct !== null ? `${fmtN(fcfYield.yieldEvPct, 1)}%` : '—'}
+                      {fcfYield.yieldEvPct !== null ? `${fmtN(fcfYield.yieldEvPct, 1)}%` : '-'}
                     </div>
                   </div>
                   <div className="rounded-xl border bg-background/70 p-2.5">
                     <div className="text-[10px] text-muted-foreground">P / FCF</div>
                     <div className="text-base font-extrabold mt-0.5">
-                      {fcfYield.pToFcf !== null ? `${fmtN(fcfYield.pToFcf, 1)}×` : '—'}
+                      {fcfYield.pToFcf !== null ? `${fmtN(fcfYield.pToFcf, 1)}×` : '-'}
                     </div>
                   </div>
                 </div>
@@ -1615,7 +1615,7 @@ export function ValuationModelsPanel({
                     }}
                   />
                   <NumField
-                    label="FCF Yield mục tiêu (Chuẩn 7–10%)"
+                    label="FCF Yield mục tiêu (Chuẩn 7-10%)"
                     value={assumptions.targetFcfYieldPct}
                     step={0.5}
                     min={2}
@@ -1636,10 +1636,10 @@ export function ValuationModelsPanel({
               <strong>
                 {fcfYield.spreadVsDepositPp !== null
                   ? `${fcfYield.spreadVsDepositPp >= 0 ? '+' : ''}${fmtN(fcfYield.spreadVsDepositPp, 1)} đ%`
-                  : '—'}
+                  : '-'}
               </strong>
             </span>
-            <span>Hấp dẫn: ≥ 7%–10%</span>
+            <span>Hấp dẫn: ≥ 7%-10%</span>
           </div>
         </section>
       </div>
@@ -1647,7 +1647,7 @@ export function ValuationModelsPanel({
   }
 
   // =========================================================================
-  // TAB 4: NHÓM 3 — ĐỊNH GIÁ TÀI SẢN (RNAV & NCAV GRAHAM)
+  // TAB 4: NHÓM 3 - ĐỊNH GIÁ TÀI SẢN (RNAV & NCAV GRAHAM)
   // =========================================================================
   const updateRnavItem = (id: string, patch: Partial<RnavAdjustmentItem>) => {
     onUpdateAssumptions({
@@ -1687,7 +1687,7 @@ export function ValuationModelsPanel({
                 Công cụ 7
               </Badge>
               <h2 className="text-sm sm:text-base font-bold tracking-tight">
-                RNAV — Giá trị Tài sản Ròng Định giá lại (BĐS, KCN &amp; Holding)
+                RNAV - Giá trị Tài sản Ròng Định giá lại (BĐS, KCN &amp; Holding)
               </h2>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -1831,7 +1831,7 @@ export function ValuationModelsPanel({
               }}
             />
             <NumField
-              label="CK chậm tiến độ (0–30%)"
+              label="CK chậm tiến độ (0-30%)"
               value={assumptions.rnavDelayDiscountPct}
               step={5}
               min={0}
@@ -1880,7 +1880,7 @@ export function ValuationModelsPanel({
                 Công cụ 8
               </Badge>
               <h2 className="text-sm sm:text-base font-bold tracking-tight">
-                NCAV — Giá trị Tài sản Lưu động Ròng (&ldquo;Điếu xì gà&rdquo; Benjamin Graham)
+                NCAV - Giá trị Tài sản Lưu động Ròng (&ldquo;Điếu xì gà&rdquo; Benjamin Graham)
               </h2>
               {ncav.isCigarButt && (
                 <Badge variant="gain" className="text-[10px]">
@@ -1951,7 +1951,7 @@ export function ValuationModelsPanel({
             <span>
               {ncav.ncavPerShare && ncav.ncavPerShare > 0
                 ? `NCAV dương (${fmtVnd(ncav.ncavPerShare)}/cp) nhưng thị giá hiện cao hơn ngưỡng 2/3 NCAV (${fmtVnd(ncav.grahamBuyPrice)}).`
-                : 'Doanh nghiệp có tổng nợ lớn hơn tài sản ngắn hạn (NCAV âm) — không phải dạng "Điếu xì gà" Graham.'}
+                : 'Doanh nghiệp có tổng nợ lớn hơn tài sản ngắn hạn (NCAV âm) - không phải dạng "Điếu xì gà" Graham.'}
             </span>
           </div>
         )}
@@ -2155,7 +2155,7 @@ export function ValuationGuideModal({ open, onClose }: { open: boolean; onClose:
               </div>
               <p className="text-muted-foreground leading-relaxed">
                 Luôn định giá ra một khoảng giá trị từ ít nhất 2 phương pháp độc lập, rồi chiết khấu
-                thêm <strong>20%–30%</strong> (con hào mạnh) hoặc <strong>40%–50%</strong> (chu kỳ /
+                thêm <strong>20%-30%</strong> (con hào mạnh) hoặc <strong>40%-50%</strong> (chu kỳ /
                 BĐS / rủi ro cao) để tìm vùng giải ngân.
               </p>
             </div>

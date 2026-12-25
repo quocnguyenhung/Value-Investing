@@ -57,7 +57,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'lower_better',
     unit: 'năm',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '5–10 năm',
+    recommendedHorizonLabel: '5-10 năm',
     excellentLabel: '< 0 (Net Cash)',
     passLabel: '≤ 4 năm',
     redFlagLabel: '> 5 năm',
@@ -76,10 +76,10 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'lower_better',
     unit: '×',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '3–5 năm',
+    recommendedHorizonLabel: '3-5 năm',
     excellentLabel: '≤ 1,0× (Giảm tỷ trọng)',
     passLabel: '≤ 1,15×',
-    redFlagLabel: '≥ 1,5× (2–3N liên tiếp)',
+    redFlagLabel: '≥ 1,5× (2-3N liên tiếp)',
     excellentThreshold: 1.0,
     passThreshold: 1.15,
     redFlagThreshold: 1.5,
@@ -115,9 +115,9 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 7,
-    recommendedHorizonLabel: '7–10 năm',
+    recommendedHorizonLabel: '7-10 năm',
     excellentLabel: '≥ 40% (ổn định)',
-    passLabel: '25% – 40%',
+    passLabel: '25% - 40%',
     redFlagLabel: '< 20% hoặc giảm đều',
     excellentThreshold: 40,
     passThreshold: 25,
@@ -134,9 +134,9 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'lower_better',
     unit: '%',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '5–10 năm',
+    recommendedHorizonLabel: '5-10 năm',
     excellentLabel: '< 30%',
-    passLabel: '30% – 60%',
+    passLabel: '30% - 60%',
     redFlagLabel: '> 80% hoặc tăng dần',
     excellentThreshold: 30,
     passThreshold: 60,
@@ -153,7 +153,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'lower_better',
     unit: '%',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '5–10 năm',
+    recommendedHorizonLabel: '5-10 năm',
     excellentLabel: '< 10% (ICR > 10×)',
     passLabel: '< 15% (ICR > 6,7×)',
     redFlagLabel: '> 30%',
@@ -172,9 +172,9 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 7,
-    recommendedHorizonLabel: '7–10 năm',
+    recommendedHorizonLabel: '7-10 năm',
     excellentLabel: '≥ 20% (Lõi ≥ 85%)',
-    passLabel: '10% – 20%',
+    passLabel: '10% - 20%',
     redFlagLabel: '< 7% hoặc nhờ lãi khác',
     excellentThreshold: 20,
     passThreshold: 10,
@@ -192,7 +192,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '×',
     defaultHorizon: 5,
-    recommendedHorizonLabel: 'Cộng dồn 3–5 năm',
+    recommendedHorizonLabel: 'Cộng dồn 3-5 năm',
     excellentLabel: '≥ 1,1×',
     passLabel: '≥ 1,0×',
     redFlagLabel: '< 0,8×',
@@ -211,7 +211,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'lower_better',
     unit: '%',
     defaultHorizon: 5,
-    recommendedHorizonLabel: 'Cộng dồn 5–10 năm',
+    recommendedHorizonLabel: 'Cộng dồn 5-10 năm',
     excellentLabel: '< 25%',
     passLabel: '< 50%',
     redFlagLabel: '> 80%',
@@ -230,7 +230,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '5–10 năm',
+    recommendedHorizonLabel: '5-10 năm',
     excellentLabel: '≥ 90%',
     passLabel: '≥ 70%',
     redFlagLabel: 'FCF âm nhiều năm',
@@ -250,7 +250,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 7,
-    recommendedHorizonLabel: '7–10 năm',
+    recommendedHorizonLabel: '7-10 năm',
     excellentLabel: '≥ 20%',
     passLabel: '≥ 15%',
     redFlagLabel: '< 10% hoặc giảm dần',
@@ -269,7 +269,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 7,
-    recommendedHorizonLabel: '7–10 năm',
+    recommendedHorizonLabel: '7-10 năm',
     excellentLabel: '≥ 20% (Nợ/VCSH ≤ 0,5×)',
     passLabel: '≥ 15% (Nợ/VCSH ≤ 0,8×)',
     redFlagLabel: '< 10% hoặc nợ quá cao',
@@ -288,7 +288,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     direction: 'higher_better',
     unit: '×',
     defaultHorizon: 5,
-    recommendedHorizonLabel: '5–10 năm',
+    recommendedHorizonLabel: '5-10 năm',
     excellentLabel: '≥ 1,5×',
     passLabel: '≥ 1,0×',
     redFlagLabel: '< 1,0×',
@@ -343,7 +343,7 @@ export const EXCEPTION_LABELS: Record<
     label: 'Ngoại lệ: Ngân hàng / Chứng khoán / Bảo hiểm',
     badgeClass: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/30',
     guidance:
-      'Cấu trúc BCTC đặc thù (không có giá vốn, tiền gửi là nguyên liệu kinh doanh). Không áp dụng máy móc bộ TT200 — cần soi NIM, CIR, NPL, LLR, CAR và ROE.',
+      'Cấu trúc BCTC đặc thù (không có giá vốn, tiền gửi là nguyên liệu kinh doanh). Không áp dụng máy móc bộ TT200 - cần soi NIM, CIR, NPL, LLR, CAR và ROE.',
   },
   real_estate_construction: {
     short: 'BĐS / XD',
@@ -357,14 +357,14 @@ export const EXCEPTION_LABELS: Record<
     label: 'Ngoại lệ: Bán lẻ quy mô lớn & Phân phối',
     badgeClass: 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
     guidance:
-      'Biên lợi nhuận gộp tự nhiên thấp (10%–20%), không nên vội loại vì ngưỡng 20%–40%. Ưu tiên soi Vòng quay hàng tồn kho nhanh, chiếm dụng vốn nhà cung cấp, ROIC và CFO.',
+      'Biên lợi nhuận gộp tự nhiên thấp (10%-20%), không nên vội loại vì ngưỡng 20%-40%. Ưu tiên soi Vòng quay hàng tồn kho nhanh, chiếm dụng vốn nhà cung cấp, ROIC và CFO.',
   },
 };
 
 // ---------------- Numeric formatting helpers ----------------
 
 function fmtNum(val: number | null, decimals = 1): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return new Intl.NumberFormat('vi-VN', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -372,12 +372,12 @@ function fmtNum(val: number | null, decimals = 1): string {
 }
 
 function fmtPct(val: number | null, decimals = 1): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return `${fmtNum(val, decimals)}%`;
 }
 
 function fmtX(val: number | null, decimals = 2): string {
-  if (val === null || !Number.isFinite(val)) return '—';
+  if (val === null || !Number.isFinite(val)) return '-';
   return `${fmtNum(val, decimals)}×`;
 }
 
@@ -392,11 +392,11 @@ function nz(val: number | null): number {
 }
 
 function yearRangeLabel(years: number[], count: number): string {
-  if (count <= 0 || years.length === 0) return '—';
+  if (count <= 0 || years.length === 0) return '-';
   const slice = years.slice(0, Math.min(count, years.length));
   const newest = slice[0];
   const oldest = slice[slice.length - 1];
-  return newest === oldest ? `${newest}` : `${oldest}–${newest}`;
+  return newest === oldest ? `${newest}` : `${oldest}-${newest}`;
 }
 
 function countRecentConsecutiveDeclines(chronologicalValues: Array<number | null>): number {
@@ -476,7 +476,7 @@ export function evaluateStock(
     const c110 = nz(numAt(f.c, i));
     const htm123 = nz(numAt(f.htm, i));
     const rev = Math.max(0, nz(numAt(f.rev, i)));
-    // Tiền mặt vận hành thận trọng: 3% doanh thu (giữa khoảng 2%–5% theo chuẩn bài)
+    // Tiền mặt vận hành thận trọng: 3% doanh thu (giữa khoảng 2%-5% theo chuẩn bài)
     const opCash = Math.min(c110, 0.03 * rev);
     const excessCash = htm123 + Math.max(0, c110 - opCash);
     return eq + td - excessCash;
@@ -534,7 +534,7 @@ export function evaluateStock(
   }
 
   let val1: number | null = null;
-  let disp1 = '—';
+  let disp1 = '-';
   let rating1: MetricRating = 'na';
   let sub1: string | undefined;
   let red1: string | undefined;
@@ -647,7 +647,7 @@ export function evaluateStock(
     combEnd !== null && combStart !== null ? combEnd - combStart : null;
 
   let val2: number | null = null;
-  let disp2 = '—';
+  let disp2 = '-';
   let rating2: MetricRating = 'na';
   let sub2: string | undefined;
   let red2: string | undefined;
@@ -740,7 +740,7 @@ export function evaluateStock(
       : null;
 
   let val3: number | null = null;
-  let disp3 = '—';
+  let disp3 = '-';
   let rating3: MetricRating = 'na';
   let sub3: string | undefined;
   let red3: string | undefined;
@@ -796,7 +796,7 @@ export function evaluateStock(
   const grossMarginDeclineStreak = countRecentConsecutiveDeclines(series4.map((s) => s.value));
 
   let val4: number | null = null;
-  let disp4 = '—';
+  let disp4 = '-';
   let rating4: MetricRating = 'na';
   let sub4: string | undefined;
   let red4: string | undefined;
@@ -866,7 +866,7 @@ export function evaluateStock(
   const sgaIncreaseStreak = countRecentConsecutiveIncreases(series5.map((s) => s.value));
   const sgaLatestVal = series5.length > 0 ? series5[series5.length - 1].value : null;
   let val5: number | null = null;
-  let disp5 = '—';
+  let disp5 = '-';
   let rating5: MetricRating = 'na';
   let red5: string | undefined;
   if (cnt5 > 0) {
@@ -926,7 +926,7 @@ export function evaluateStock(
     series6.push({ year: years[i], value: yrRatio !== null ? Number(yrRatio.toFixed(1)) : null });
   }
   let val6: number | null = null;
-  let disp6 = '—';
+  let disp6 = '-';
   let sub6: string | undefined;
   let rating6: MetricRating = 'na';
   let red6: string | undefined;
@@ -1011,7 +1011,7 @@ export function evaluateStock(
   const finIncomeToEbt = sumEbt7 > 0 ? (sumFin7 / sumEbt7) * 100 : null;
 
   let val7: number | null = null;
-  let disp7 = '—';
+  let disp7 = '-';
   let sub7: string | undefined;
   let rating7: MetricRating = 'na';
   let red7: string | undefined;
@@ -1069,7 +1069,7 @@ export function evaluateStock(
     series8.push({ year: years[i], value: yrR !== null ? Number(yrR.toFixed(2)) : null });
   }
   let val8: number | null = null;
-  let disp8 = '—';
+  let disp8 = '-';
   let rating8: MetricRating = 'na';
   let red8: string | undefined;
   if (cnt8 > 0) {
@@ -1123,7 +1123,7 @@ export function evaluateStock(
     series9.push({ year: years[i], value: yrR !== null ? Number(yrR.toFixed(1)) : null });
   }
   let val9: number | null = null;
-  let disp9 = '—';
+  let disp9 = '-';
   let rating9: MetricRating = 'na';
   let red9: string | undefined;
   if (cnt9 > 0) {
@@ -1203,7 +1203,7 @@ export function evaluateStock(
     oeCnt10 > 0 && sumNp10 > 0 ? (sumOe10 / sumNp10) * 100 : null;
 
   let val10: number | null = null;
-  let disp10 = '—';
+  let disp10 = '-';
   let sub10: string | undefined;
   let rating10: MetricRating = 'na';
   let red10: string | undefined;
@@ -1287,7 +1287,7 @@ export function evaluateStock(
   }
 
   let val11: number | null = null;
-  let disp11 = '—';
+  let disp11 = '-';
   let sub11: string | undefined;
   let rating11: MetricRating = 'na';
   let red11: string | undefined;
@@ -1397,7 +1397,7 @@ export function evaluateStock(
   const rontaAvg = cntNta12 > 0 && sumNtaAvg12 > 0 ? (sumNopatOrNp12 / sumNtaAvg12) * 100 : null;
 
   let val12: number | null = null;
-  let disp12 = '—';
+  let disp12 = '-';
   let sub12: string | undefined;
   let rating12: MetricRating = 'na';
   let red12: string | undefined;
@@ -1448,7 +1448,7 @@ export function evaluateStock(
   }
 
   let val13: number | null = null;
-  let disp13 = '—';
+  let disp13 = '-';
   let sub13: string | undefined;
   let rating13: MetricRating = 'na';
   let red13: string | undefined;
@@ -1833,33 +1833,104 @@ export function createInitialFilterState(): ScreenerFilterState {
 }
 
 export type PresetKey =
-  | 'all'
-  | 'standard_moat'
   | 'moat_x_cheap'
   | 'buffett_elite'
+  | 'standard_moat'
+  | 'growth_5y'
   | 'cash_cow'
-  | 'div_sustainable'
   | 'klarman_net_net'
-  | 'growth_5y';
+  | 'div_sustainable'
+  | 'all';
+
+export type PresetCategory = 'moat_ladder' | 'style' | 'broad';
 
 export interface ScreenerPreset {
   key: PresetKey;
+  category: PresetCategory;
+  tierBadge: string;
   label: string;
+  shortHint: string;
   description: string;
   build: (current: ScreenerFilterState) => ScreenerFilterState;
 }
 
+/** Sắp xếp chuẩn từ KHẮT KHE NHẤT -> MỞ RỘNG DẦN để dễ hình dung cấp độ lọc */
 export const SCREENER_PRESETS: ScreenerPreset[] = [
+  // === NHÓM 1: THANG CON HÀO (TỪ KHÓ NHẤT -> DỄ DẦN) ===
   {
-    key: 'all',
-    label: 'Khám phá toàn thị trường',
-    description: 'Tắt hết điều kiện lọc cứng — xếp hạng toàn bộ DN phi tài chính theo Điểm Con Hào',
-    build: () => createInitialFilterState(),
+    key: 'moat_x_cheap',
+    category: 'moat_ladder',
+    tierBadge: '1. Khó nhất',
+    label: 'Con hào × Giá rẻ',
+    shortHint: 'Vừa mạnh + vừa rẻ',
+    description:
+      '[Cấp 1 - Khắt khe nhất] Vừa có Con hào (ROIC >= 15%, ROE >= 15%, CFO/LN >= 1x, Nợ <= 4N, <= 1 cờ đỏ, không lỗ 5N) VỪA đang rẻ (P/E <= 14x, FCF Yield >= 6%) và có thanh khoản (>= 0,5 tỷ/phiên).',
+    build: (curr) => {
+      const rules = createDefaultRules(
+        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
+        false
+      );
+      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 4 };
+      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 1.0 };
+      rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
+      rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 15, maxDebtToEquity: 0.8 };
+      return {
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
+        minYearsRequired: 5,
+        excludeFinancials: true,
+        maxRedFlagsAllowed: 1,
+        maxPE: 14,
+        minFcfYieldPct: 6,
+        minAdtv20B: 0.5,
+        onlyProfitable5Y: true,
+        rules,
+      };
+    },
+  },
+  {
+    key: 'buffett_elite',
+    category: 'moat_ladder',
+    tierBadge: '2. Rất khó',
+    label: 'Siêu phẩm Buffett',
+    shortHint: 'Xuất sắc, 0 cờ đỏ',
+    description:
+      '[Cấp 2 - Rất khắt khe về chất lượng] Chỉ chọn tinh hoa: Nợ <= 2N, Biên gộp >= 35%, Biên ròng >= 15%, ROIC >= 20%, ROE >= 20% (D/E <= 0,5x), RONTA >= 20%, CapEx <= 40%, FCF >= 80%, 0 Cờ đỏ (chưa giới hạn P/E).',
+    build: (curr) => {
+      const rules = createDefaultRules(
+        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
+        false
+      );
+      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 2 };
+      rules.goodwill_pct = { ...rules.goodwill_pct, enabled: true, threshold: 10 };
+      rules.gross_margin = { ...rules.gross_margin, enabled: true, threshold: 35 };
+      rules.interest_to_ebit = { ...rules.interest_to_ebit, enabled: true, threshold: 10 };
+      rules.net_margin = { ...rules.net_margin, enabled: true, threshold: 15, minCoreProfitPct: 85 };
+      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 1.0 };
+      rules.capex_to_ni = { ...rules.capex_to_ni, enabled: true, threshold: 40 };
+      rules.fcf_to_ni = { ...rules.fcf_to_ni, enabled: true, threshold: 80 };
+      rules.roic = { ...rules.roic, enabled: true, threshold: 20 };
+      rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 20, maxDebtToEquity: 0.5, minRontaPct: 20 };
+      rules.one_dollar = { ...rules.one_dollar, enabled: true, threshold: 1.0, excludeNA: false };
+      return {
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
+        minYearsRequired: 5,
+        excludeFinancials: true,
+        excludeRealEstate: true,
+        maxRedFlagsAllowed: 0,
+        rules,
+      };
+    },
   },
   {
     key: 'standard_moat',
+    category: 'moat_ladder',
+    tierBadge: '3. Chuẩn',
     label: 'Đạt chuẩn Con Hào',
-    description: 'Nợ ≤ 4N • Goodwill ≤ 15% • Biên gộp ≥ 25% • Lãi vay ≤ 15% • CFO/LN ≥ 1× • ROIC ≥ 15% • ROE ≥ 15% (D/E ≤ 0,8×)',
+    shortHint: 'Đủ 10 chỉ tiêu chuẩn',
+    description:
+      '[Cấp 3 - Chuẩn cơ bản] Nới hơn Siêu phẩm Buffett: Nợ <= 4N, Goodwill <= 15%, Biên gộp >= 25%, SG&A <= 60%, Lãi vay <= 15%, Biên ròng >= 10%, CFO/LN >= 1x, FCF >= 70%, ROIC >= 15%, ROE >= 15% (D/E <= 0,8x).',
     build: (curr) => {
       const rules = createDefaultRules(
         curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
@@ -1886,67 +1957,41 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
     },
   },
   {
-    key: 'moat_x_cheap',
-    label: 'Con hào × Giá rẻ ★',
+    key: 'growth_5y',
+    category: 'moat_ladder',
+    tierBadge: '4. Mở rộng',
+    label: 'Chất lượng 5 năm',
+    shortHint: 'Nới biên gộp / DN mới',
     description:
-      'Hợp nhất Bộ lọc + Định giá: ROIC ≥ 15% • CFO/LN ≥ 1× • Nợ ≤ 4N • 0-1 Cờ đỏ • P/E ≤ 14× • FCF Yield ≥ 6% • Thanh khoản ≥ 0,5 tỷ/phiên',
-    build: (curr) => {
-      const rules = createDefaultRules(
-        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
-        false
-      );
-      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 4 };
-      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 1.0 };
+      '[Cấp 4 - Mở rộng cho DN mới niêm yết hoặc bán lẻ/SX] Khung 5 năm đồng bộ: Nợ <= 3N, Phải thu/HTK kiểm soát, CFO/LN >= 0,9x, ROIC >= 15%, ROE >= 15% (không ép cứng Biên gộp >= 25%).',
+    build: () => {
+      const rules = createDefaultRules(5, false);
+      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 3 };
+      rules.ar_inv_vs_rev = { ...rules.ar_inv_vs_rev, enabled: true, threshold: 1.15 };
+      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 0.9 };
       rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
       rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 15, maxDebtToEquity: 0.8 };
-      return {
-        ...createInitialFilterState(),
-        globalHorizonMode: curr.globalHorizonMode,
-        minYearsRequired: 5,
-        excludeFinancials: true,
-        maxRedFlagsAllowed: 1,
-        maxPE: 14,
-        minFcfYieldPct: 6,
-        minAdtv20B: 0.5,
-        onlyProfitable5Y: true,
-        rules,
-      };
-    },
-  },
-  {
-    key: 'buffett_elite',
-    label: 'Siêu phẩm Buffett',
-    description: 'Xuất sắc: Nợ ≤ 2N • Biên gộp ≥ 35% • Biên ròng ≥ 15% • ROIC ≥ 20% • ROE ≥ 20% (D/E ≤ 0,5×) • FCF ≥ 80% • 0 Cờ đỏ',
-    build: (curr) => {
-      const rules = createDefaultRules(
-        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
-        false
-      );
-      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 2 };
-      rules.goodwill_pct = { ...rules.goodwill_pct, enabled: true, threshold: 10 };
-      rules.gross_margin = { ...rules.gross_margin, enabled: true, threshold: 35 };
-      rules.interest_to_ebit = { ...rules.interest_to_ebit, enabled: true, threshold: 10 };
-      rules.net_margin = { ...rules.net_margin, enabled: true, threshold: 15, minCoreProfitPct: 85 };
-      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 1.0 };
-      rules.capex_to_ni = { ...rules.capex_to_ni, enabled: true, threshold: 40 };
-      rules.fcf_to_ni = { ...rules.fcf_to_ni, enabled: true, threshold: 80 };
-      rules.roic = { ...rules.roic, enabled: true, threshold: 20 };
-      rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 20, maxDebtToEquity: 0.5, minRontaPct: 20 };
       rules.one_dollar = { ...rules.one_dollar, enabled: true, threshold: 1.0, excludeNA: false };
       return {
-        ...curr,
+        ...createInitialFilterState(),
+        globalHorizonMode: 5,
         minYearsRequired: 5,
         excludeFinancials: true,
-        excludeRealEstate: true,
-        maxRedFlagsAllowed: 0,
+        maxRedFlagsAllowed: null,
         rules,
       };
     },
   },
+
+  // === NHÓM 2: PHONG CÁCH ĐẦU TƯ RIÊNG (TỪ HẸP -> RỘNG) ===
   {
     key: 'cash_cow',
-    label: 'Cỗ máy Tiền mặt',
-    description: 'Net Cash (Nợ < 0N) • CFO/LN ≥ 1,0× • CapEx/LN ≤ 35% • FCF/LN ≥ 80% • Lãi vay ≤ 10%',
+    category: 'style',
+    tierBadge: 'Nội lực tiền',
+    label: 'Cỗ máy Tiền mặt (Net Cash)',
+    shortHint: 'Tiền > Nợ, FCF cao',
+    description:
+      '[Khác Cổ tức bền vững!] Đo nội lực tự tạo & giữ tiền mặt: Net Cash (Tiền > Tổng nợ), CapEx <= 35%, CFO/LN >= 1x, FCF/LN >= 80%, ROIC >= 15%. Công ty có thể giữ tiền tái đầu tư mà KHÔNG cần chia cổ tức.',
     build: (curr) => {
       const rules = createDefaultRules(
         curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
@@ -1969,10 +2014,32 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
     },
   },
   {
-    key: 'div_sustainable',
-    label: 'Cổ tức bền vững',
+    key: 'klarman_net_net',
+    category: 'style',
+    tierBadge: 'Săn rẻ tài sản',
+    label: 'Klarman Net-Net (NNWC)',
+    shortHint: 'Giá <= 1x thanh lý',
     description:
-      'Cổ tức tiền mặt ≥ 5,5% • Chia liên tiếp ≥ 3 năm • Tổng cổ tức ≤ 95% FCF • Nợ ≤ 3N • Không lỗ 5 năm',
+      '[Tình huống đặc biệt Seth Klarman] Thị giá <= 1,0x NNWC (100% Tiền + 75% Phải thu + 50% HTK - Tổng nợ). Tập trung mua tài sản chiết khấu sâu, không yêu cầu ROIC hay tăng trưởng cao.',
+    build: () => {
+      const base = createInitialFilterState();
+      return {
+        ...base,
+        minYearsRequired: 3,
+        excludeFinancials: true,
+        maxPriceToNnwc: 1.0,
+        onlyProfitable5Y: false,
+      };
+    },
+  },
+  {
+    key: 'div_sustainable',
+    category: 'style',
+    tierBadge: 'Tiền về túi',
+    label: 'Cổ tức Bền vững (Income)',
+    shortHint: 'Chia đều >= 5,5%/N',
+    description:
+      '[Khác Cỗ máy Tiền mặt!] Tập trung tiền chảy thực sự về tài khoản cổ đông: Cổ tức tiền mặt >= 5,5%/năm, chia liên tiếp >= 3 năm, tổng cổ tức <= 95% FCF (không vay để chia), không lỗ 5N. Cho phép nợ nhẹ <= 3N (như điện/nước/cảng).',
     build: (curr) => {
       const rules = createDefaultRules(
         curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
@@ -1993,43 +2060,16 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
       };
     },
   },
+
+  // === NHÓM 3: TOÀN THỊ TRƯỜNG ===
   {
-    key: 'klarman_net_net',
-    label: 'Klarman Net-Net (NNWC)',
-    description:
-      'Tình huống đặc biệt Seth Klarman: Thị giá ≤ 1,0× NNWC (Tiền + 75% Phải thu + 50% HTK - Tổng nợ) & không lỗ liên tiếp',
-    build: () => {
-      const base = createInitialFilterState();
-      return {
-        ...base,
-        minYearsRequired: 3,
-        excludeFinancials: true,
-        maxPriceToNnwc: 1.0,
-        onlyProfitable5Y: false,
-      };
-    },
-  },
-  {
-    key: 'growth_5y',
-    label: 'Chất lượng 5 năm (Mới niêm yết)',
-    description: 'Khung 5 năm đồng bộ • Phải thu/HTK kiểm soát • ROIC ≥ 15% • Quy tắc 1$ ≥ 1,0× • CFO/LN ≥ 0,9×',
-    build: (curr) => {
-      const rules = createDefaultRules(5, false);
-      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 3 };
-      rules.ar_inv_vs_rev = { ...rules.ar_inv_vs_rev, enabled: true, threshold: 1.15 };
-      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 0.9 };
-      rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
-      rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 15, maxDebtToEquity: 0.8 };
-      rules.one_dollar = { ...rules.one_dollar, enabled: true, threshold: 1.0, excludeNA: false };
-      return {
-        ...curr,
-        globalHorizonMode: 5,
-        minYearsRequired: 5,
-        excludeFinancials: true,
-        maxRedFlagsAllowed: null,
-        rules,
-      };
-    },
+    key: 'all',
+    category: 'broad',
+    tierBadge: 'Mở hết',
+    label: 'Toàn thị trường',
+    shortHint: 'Không lọc cứng',
+    description: 'Tắt hết điều kiện lọc cứng - xếp hạng toàn bộ DN phi tài chính theo Điểm Con Hào.',
+    build: () => createInitialFilterState(),
   },
 ];
 
