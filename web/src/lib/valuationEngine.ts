@@ -1,8 +1,11 @@
 import type {
   FullValuationResult,
   IndustryBenchmark,
+  PeerComparisonRow,
+  ResidualIncomeResult,
   ReverseDcfResult,
   RnavAdjustmentItem,
+  ScenarioValuationSummary,
   SectorArchetypeProfile,
   ValuationAssumptions,
   ValuationBaseMetrics,
@@ -10,6 +13,7 @@ import type {
   ValuationMethodSummary,
   ValuationSectorArchetype,
   ValuationTickerRaw,
+  WaccBreakdown,
 } from '@/types/valuation';
 
 export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetypeProfile> = {
@@ -87,9 +91,9 @@ export const SECTOR_ARCHETYPES: Record<ValuationSectorArchetype, SectorArchetype
     id: 'financial',
     title: 'Ngân hàng, Chứng khoán & Bảo hiểm',
     examples: 'VCB, TCB, MBB, ACB, SSI, BVH',
-    primaryMethods: ['pb_roe'],
+    primaryMethods: ['pb_roe', 'rim'],
     crossCheckMethods: ['pe', 'ddm'],
-    primaryLabel: 'P/B kết hợp ROE',
+    primaryLabel: 'P/B gắn ROE & Residual Income (RIM)',
     crossCheckLabel: 'P/E, DDM (Cổ tức)',
     whyPrimary:
       'Với ngân hàng/tài chính, bảng cân đối được ghi gần sát giá trị thị trường hơn DN sản xuất và Vốn chủ sở hữu chính là "nguyên liệu" quyết định dư địa tăng trưởng tín dụng/cho vay margin. Công thức P/B hợp lý = (ROE − g)/(r − g) gắn chặt mức giá trả thêm với hiệu quả sinh lời trên vốn.',
@@ -190,7 +194,8 @@ export function computeBaseMetrics(
   raw: ValuationTickerRaw,
   priceOverride?: number,
   sharesOverride?: number,
-  evExcludeFinIncome = false
+  evExcludeFinIncome = false,
+  useNormalizedMidCycle = false
 ): ValuationBaseMetrics {
   const priceVnd = priceOverride ?? raw.p ?? 0;
   const shares = sharesOverride ?? raw.sh ?? 0;
@@ -198,7 +203,9 @@ export function computeBaseMetrics(
 
   const bs = raw.bs;
   const ttm = raw.ttm;
+  const norm = raw.norm;
   const isFinancial = raw.ct !== 'corp';
+  const isNormalizedActive = Boolean(useNormalizedMidCycle && norm && norm.yrs >= 2);
 
   const totalDebtB = ((bs.sd ?? 0) + (bs.ld ?? 0)) / 1000;
   const cashAndHtmB = ((bs.c ?? 0) + (bs.htm ?? 0)) / 1000;
@@ -215,8 +222,12 @@ export function computeBaseMetrics(
   }
 
   const finIncomeB = Math.max(0, (ttm.fin ?? 0) / 1000);
-  const rawEbitB =
+  const rawEbitTtmB =
     ttm.ebt !== null ? (ttm.ebt + Math.max(0, ttm.int ?? 0)) / 1000 : null;
+  const rawEbitB =
+    isNormalizedActive && norm?.ebit !== null && norm?.ebit !== undefined
+      ? norm.ebit / 1000
+      : rawEbitTtmB;
   // Tùy chọn loại DTTC (Mã 21) khỏi EBIT để tránh đếm trùng với Tiền & HTM đã trừ ra khỏi EV
   const ebitB =
     rawEbitB !== null
@@ -225,20 +236,34 @@ export function computeBaseMetrics(
         : rawEbitB
       : null;
   const depB = ttm.dep !== null ? Math.max(0, ttm.dep) / 1000 : 0;
-  const ebitdaB = ebitB !== null ? ebitB + depB : null;
+  const ebitdaTtmB = rawEbitTtmB !== null ? (evExcludeFinIncome ? rawEbitTtmB - finIncomeB : rawEbitTtmB) + depB : null;
+  const ebitdaB =
+    isNormalizedActive && norm?.ebitda !== null && norm?.ebitda !== undefined
+      ? norm.ebitda / 1000 - (evExcludeFinIncome ? finIncomeB : 0)
+      : ebitdaTtmB;
 
   const cfoB = ttm.cfo !== null ? ttm.cfo / 1000 : null;
   const capB = ttm.cap !== null ? Math.max(0, ttm.cap) / 1000 : 0;
-  const fcfB = cfoB !== null ? cfoB - capB : null;
+  const fcfTtmB = cfoB !== null ? cfoB - capB : null;
+  const fcfB =
+    isNormalizedActive && norm?.fcf !== null && norm?.fcf !== undefined ? norm.fcf / 1000 : fcfTtmB;
   // Owner Earnings (thay CapEx mở rộng bằng Maintenance CapEx ≈ Khấu hao Mã 02)
-  const ownerEarningsB = cfoB !== null ? cfoB - depB : null;
+  const oeTtmB = cfoB !== null ? cfoB - depB : null;
+  const ownerEarningsB =
+    isNormalizedActive && norm?.oe !== null && norm?.oe !== undefined ? norm.oe / 1000 : oeTtmB;
   // FCFF chuẩn CFA/Damodaran từ LCTT: FCFF = CFO + Chi phí đi vay × (1 − t) − |CapEx|
-  // Tránh triệt để lỗi đếm trùng lãi tiền gửi (Mã 21500) và chạy chính xác cho cả 124 DN dùng LCTT trực tiếp!
   const intB = Math.max(0, (ttm.int ?? 0) / 1000);
-  const fcffB =
+  const fcffTtmB =
     cfoB !== null ? cfoB + intB * (1 - effectiveTaxRate) - capB : null;
+  const fcffB =
+    isNormalizedActive && norm?.fcff !== null && norm?.fcff !== undefined ? norm.fcff / 1000 : fcffTtmB;
 
-  const npmB = ttm.npm !== null ? ttm.npm / 1000 : null;
+  const npmB =
+    isNormalizedActive && norm?.npm !== null && norm?.npm !== undefined
+      ? norm.npm / 1000
+      : ttm.npm !== null
+        ? ttm.npm / 1000
+        : null;
   const epsTtm = shares > 0 && npmB !== null ? (npmB * 1e9) / shares : null;
   const currentPE =
     priceVnd > 0 && epsTtm !== null && epsTtm > 0 ? priceVnd / epsTtm : null;
@@ -262,7 +287,7 @@ export function computeBaseMetrics(
   const dividendYieldPct =
     marketCapB > 0 && divRefB > 0 ? (divRefB / marketCapB) * 100 : null;
 
-  // NCAV = TSNH (100) - Tổng nợ phải trả (300) - CP ưu đãi (411b) - NCI (429) (chỉ DN phi tài chính)
+  // NCAV = TSNH (100) - Tổng nợ phải trả (300) - CP ưu đãi (411b) - NCI (429)
   const ncavB =
     !isFinancial && bs.ca !== null && bs.tl !== null
       ? (bs.ca - bs.tl - Math.max(0, bs.pref ?? 0) - Math.max(0, bs.nci ?? 0)) / 1000
@@ -271,6 +296,23 @@ export function computeBaseMetrics(
   const grahamBuyPrice = ncavPerShare !== null && ncavPerShare > 0 ? (ncavPerShare * 2) / 3 : null;
   const priceToNcav =
     priceVnd > 0 && ncavPerShare !== null && ncavPerShare > 0 ? priceVnd / ncavPerShare : null;
+
+  // Klarman NNWC (Net-Net Working Capital): Tiền 100% + HTM 100% + Phải thu 75% + HTK 50% - Tổng nợ - CP ưu đãi - NCI
+  const nnwcB =
+    !isFinancial && bs.tl !== null
+      ? ((bs.c ?? 0) +
+          (bs.htm ?? 0) +
+          0.75 * Math.max(0, bs.ar ?? 0) +
+          0.5 * Math.max(0, bs.inv ?? 0) -
+          bs.tl -
+          Math.max(0, bs.pref ?? 0) -
+          Math.max(0, bs.nci ?? 0)) /
+        1000
+      : null;
+  const nnwcPerShare = shares > 0 && nnwcB !== null ? (nnwcB * 1e9) / shares : null;
+  const priceToNnwc =
+    priceVnd > 0 && nnwcPerShare !== null && nnwcPerShare > 0 ? priceVnd / nnwcPerShare : null;
+  const adtv20B = raw.adtv !== undefined && raw.adtv !== null ? r2(raw.adtv / 1000) : null;
 
   return {
     priceVnd,
@@ -303,6 +345,11 @@ export function computeBaseMetrics(
     ncavPerShare,
     grahamBuyPrice,
     priceToNcav,
+    nnwcB,
+    nnwcPerShare,
+    priceToNnwc,
+    adtv20B,
+    isNormalizedActive,
   };
 }
 
@@ -400,22 +447,32 @@ export function createDefaultAssumptions(
   return {
     priceVnd: base.priceVnd,
     shares: base.shares,
+    useNormalizedMidCycle: false,
     dcfMode,
+    dcfTerminalMode: 'gordon',
+    dcfExitMultiple: r1(clamp(raw.h.evEbitdaMed ?? benchmark?.evEbitda ?? 10.0, 5, 20)),
     dcfGrowth5Y: conservativeG,
     dcfTerminalG,
     dcfDiscountR,
     dcfCustomCf0B: null,
+    waccRiskFreePct: 3.0,
+    waccErpPct: 8.5,
+    waccBeta: r2(clamp(raw.beta ?? 1.0, 0.3, 2.2)),
+    waccCostOfDebtPct: 8.5,
     ddmMode,
     ddmCustomD0: div3yPerShare,
     ddmGrowth: 4.0,
     ddmDiscountR: 12.0,
     peStripExtraordinary: true,
+    peExtraFinGainB: 0,
     peBonusFundPct: 0,
     peExpectedGrowth: conservativeG,
     peTargetMultiple: targetPE,
     pbSustainableRoe: sustainableRoe,
     pbGrowth,
     pbCostOfEquity: 13.0,
+    rimFadeYears: 7,
+    rimTerminalRoe: 13.0,
     targetEvEbitda,
     targetEvEbit,
     evExcludeFinIncome: false,
@@ -425,6 +482,11 @@ export function createDefaultAssumptions(
     rnavItems,
     rnavTaxPct: 20,
     rnavDelayDiscountPct: archetype.id === 'real_estate_holding' ? 20 : 0,
+    scenarioBearProb: 25,
+    scenarioBaseProb: 50,
+    scenarioBullProb: 25,
+    scenarioBearHaircutPct: 30,
+    scenarioBullBoostPct: 25,
     reverseDcfYears: 5,
     expectedReturnHorizon: 5,
     marginOfSafetyPct: archetype.defaultMosPct,
@@ -432,13 +494,15 @@ export function createDefaultAssumptions(
   };
 }
 
-/** Hàm lõi chiết khấu dòng tiền 2 giai đoạn (N năm + Terminal Value Gordon) */
+/** Hàm lõi chiết khấu dòng tiền 2 giai đoạn (Gordon Growth hoặc Exit Multiple) */
 function twoStageDcfTotal(
   cf0B: number,
   gRate: number,
   gTerm: number,
   rRate: number,
-  years = 5
+  years = 5,
+  terminalMode: 'gordon' | 'exit_multiple' = 'gordon',
+  exitMultiple = 10
 ): {
   pvExplicitB: number;
   terminalValueB: number;
@@ -456,7 +520,10 @@ function twoStageDcfTotal(
     projections.push({ year: t, cfB: cf, pvB: pv });
   }
   const cfFinal = cf;
-  const terminalValueB = (cfFinal * (1 + gTerm)) / (rRate - gTerm);
+  const terminalValueB =
+    terminalMode === 'exit_multiple'
+      ? cfFinal * Math.max(1, exitMultiple)
+      : (cfFinal * (1 + gTerm)) / (rRate - gTerm);
   const pvTerminalB = terminalValueB / Math.pow(1 + rRate, years);
   return {
     pvExplicitB,
@@ -473,21 +540,23 @@ function solveDcfImpliedIrr(
   targetTotalB: number,
   g5Pct: number,
   gTermPct: number,
-  years = 5
+  years = 5,
+  terminalMode: 'gordon' | 'exit_multiple' = 'gordon',
+  exitMultiple = 10
 ): number | null {
   if (cf0B === null || cf0B <= 0 || targetTotalB <= 0) return null;
   const g5 = g5Pct / 100;
   const gTerm = gTermPct / 100;
-  let lo = gTerm + 0.002;
+  let lo = terminalMode === 'exit_multiple' ? 0.005 : gTerm + 0.002;
   let hi = 0.8; // tối đa 80%/năm
-  const fLo = twoStageDcfTotal(cf0B, g5, gTerm, lo, years).totalB;
-  const fHi = twoStageDcfTotal(cf0B, g5, gTerm, hi, years).totalB;
+  const fLo = twoStageDcfTotal(cf0B, g5, gTerm, lo, years, terminalMode, exitMultiple).totalB;
+  const fHi = twoStageDcfTotal(cf0B, g5, gTerm, hi, years, terminalMode, exitMultiple).totalB;
   if (targetTotalB >= fLo) return r1(lo * 100);
   if (targetTotalB <= fHi) return r1(hi * 100);
   for (let iter = 0; iter < 60; iter++) {
     const mid = (lo + hi) / 2;
-    const val = twoStageDcfTotal(cf0B, g5, gTerm, mid, years).totalB;
-    if (val > targetTotalB) lo = mid; // r lớn hơn làm PV giảm xuống
+    const val = twoStageDcfTotal(cf0B, g5, gTerm, mid, years, terminalMode, exitMultiple).totalB;
+    if (val > targetTotalB) lo = mid;
     else hi = mid;
   }
   return r1(((lo + hi) / 2) * 100);
@@ -603,7 +672,7 @@ function annualizedReturn(
   return r1(clamp(priceCagr + divYieldPct, -80, 120));
 }
 
-/** Chạy toàn bộ 8 phương pháp định giá + Reverse DCF + Lợi nhuận kỳ vọng %/năm + Biên an toàn */
+/** Chạy toàn bộ các phương pháp định giá + WACC + Residual Income + NNWC + 3 Kịch bản + Reverse DCF */
 export function runFullValuation(
   raw: ValuationTickerRaw,
   assumptions: ValuationAssumptions
@@ -613,7 +682,8 @@ export function runFullValuation(
     raw,
     assumptions.priceVnd,
     assumptions.shares,
-    assumptions.evExcludeFinIncome
+    assumptions.evExcludeFinIncome,
+    assumptions.useNormalizedMidCycle
   );
   const isFinancial = raw.ct !== 'corp';
   const N = base.shares;
@@ -621,6 +691,20 @@ export function runFullValuation(
   const finIncomeB = Math.max(0, (raw.ttm.fin ?? 0) / 1000);
   const divYieldPctSafe = Math.max(0, Math.min(20, base.dividendYieldPct ?? 0));
   const holdYrs = assumptions.expectedReturnHorizon;
+
+  // WACC Builder (CAPM + Chi phí nợ sau thuế)
+  const kePct = assumptions.waccRiskFreePct + assumptions.waccBeta * assumptions.waccErpPct;
+  const kdAfterTaxPct = assumptions.waccCostOfDebtPct * (1 - base.effectiveTaxRate);
+  const totalCapB = base.marketCapB + (isFinancial ? 0 : base.totalDebtB);
+  const eqW = totalCapB > 0 ? base.marketCapB / totalCapB : 1;
+  const debtW = 1 - eqW;
+  const wacc: WaccBreakdown = {
+    costOfEquityPct: r2(kePct),
+    afterTaxCostOfDebtPct: r2(kdAfterTaxPct),
+    equityWeightPct: r1(eqW * 100),
+    debtWeightPct: r1(debtW * 100),
+    waccPct: r2(clamp(eqW * kePct + debtW * kdAfterTaxPct, 5, 25)),
+  };
 
   // =========================================================================
   // 1. DCF (2 giai đoạn 5 năm + Terminal Value) & Implied IRR
@@ -673,7 +757,7 @@ export function runFullValuation(
       impliedIrrPct: null,
       sensitivity: { gValues: [], rValues: [], matrix: [] },
     };
-  } else if (rDcf <= gTerm + 0.005) {
+  } else if (assumptions.dcfTerminalMode === 'gordon' && rDcf <= gTerm + 0.005) {
     dcf = {
       valid: false,
       reason: 'Tỷ suất chiết khấu (r) phải lớn hơn tốc độ tăng trưởng vĩnh viễn (g∞).',
@@ -690,7 +774,15 @@ export function runFullValuation(
       sensitivity: { gValues: [], rValues: [], matrix: [] },
     };
   } else {
-    const core = twoStageDcfTotal(cf0B, g5, gTerm, rDcf, 5);
+    const core = twoStageDcfTotal(
+      cf0B,
+      g5,
+      gTerm,
+      rDcf,
+      5,
+      assumptions.dcfTerminalMode,
+      assumptions.dcfExitMultiple
+    );
     const toEquity = (totalB: number) =>
       assumptions.dcfMode === 'fcff'
         ? totalB + base.cashAndHtmB - base.totalDebtB - base.nciB
@@ -702,7 +794,9 @@ export function runFullValuation(
       reverseTargetB,
       assumptions.dcfGrowth5Y,
       assumptions.dcfTerminalG,
-      5
+      5,
+      assumptions.dcfTerminalMode,
+      assumptions.dcfExitMultiple
     );
 
     const gValues = [-4, -2, 0, 2, 4].map((d) => r1(assumptions.dcfGrowth5Y + d));
@@ -710,8 +804,17 @@ export function runFullValuation(
     const matrix = gValues.map((gv) =>
       rValues.map((rv) => {
         const rr = rv / 100;
-        if (rr <= gTerm + 0.005 || N <= 0) return null;
-        const tVal = twoStageDcfTotal(cf0B, gv / 100, gTerm, rr, 5).totalB;
+        if (assumptions.dcfTerminalMode === 'gordon' && rr <= gTerm + 0.005) return null;
+        if (rr <= 0.01 || N <= 0) return null;
+        const tVal = twoStageDcfTotal(
+          cf0B,
+          gv / 100,
+          gTerm,
+          rr,
+          5,
+          assumptions.dcfTerminalMode,
+          assumptions.dcfExitMultiple
+        ).totalB;
         const eq = toEquity(tVal);
         return eq > 0 ? Math.round((eq * 1e9) / N) : null;
       })
@@ -772,11 +875,17 @@ export function runFullValuation(
   };
 
   // =========================================================================
-  // 3. P/E & PEG
+  // 3. P/E & PEG (hỗ trợ Chuẩn hóa chu kỳ 5-7N + loại Mã 40 & Lãi tài chính bất thường)
   // =========================================================================
-  let adjNpmM = raw.ttm.npm;
-  if (adjNpmM !== null && assumptions.peStripExtraordinary && raw.ttm.oth !== null) {
+  let adjNpmM =
+    base.isNormalizedActive && raw.norm?.npm !== null && raw.norm?.npm !== undefined
+      ? raw.norm.npm
+      : raw.ttm.npm;
+  if (!base.isNormalizedActive && adjNpmM !== null && assumptions.peStripExtraordinary && raw.ttm.oth !== null) {
     adjNpmM = adjNpmM - raw.ttm.oth * (1 - base.effectiveTaxRate);
+  }
+  if (adjNpmM !== null && assumptions.peExtraFinGainB > 0) {
+    adjNpmM = adjNpmM - assumptions.peExtraFinGainB * 1000 * (1 - base.effectiveTaxRate);
   }
   if (adjNpmM !== null && assumptions.peBonusFundPct > 0) {
     adjNpmM = adjNpmM * (1 - clamp(assumptions.peBonusFundPct, 0, 30) / 100);
@@ -840,6 +949,59 @@ export function runFullValuation(
     }
   }
   const pbExpectedReturn = annualizedReturn(P0, pbFairPrice, holdYrs, divYieldPctSafe);
+
+  // =========================================================================
+  // 4b. Residual Income Model (RIM - Thu nhập thặng dư cho Ngân hàng & DN ổn định)
+  // =========================================================================
+  let rim: ResidualIncomeResult;
+  if (base.bvps === null || base.bvps <= 0 || base.parentEquityB <= 0 || N <= 0) {
+    rim = {
+      valid: false,
+      reason: 'Thiếu dữ liệu Vốn chủ sở hữu hoặc BVPS âm.',
+      bvps0: base.bvps,
+      pvResidualB: 0,
+      pvTerminalResidualB: 0,
+      fairPrice: null,
+      impliedPB: null,
+    };
+  } else if (pbR <= pbG + 0.005) {
+    rim = {
+      valid: false,
+      reason: 'Chi phí vốn (r) phải lớn hơn tăng trưởng dài hạn (g).',
+      bvps0: base.bvps,
+      pvResidualB: 0,
+      pvTerminalResidualB: 0,
+      fairPrice: null,
+      impliedPB: null,
+    };
+  } else {
+    const fadeN = clamp(Math.round(assumptions.rimFadeYears), 3, 10);
+    const termRoeDec = assumptions.rimTerminalRoe / 100;
+    let bv = base.parentEquityB;
+    let pvRi = 0;
+    for (let t = 1; t <= fadeN; t++) {
+      // ROE hội tụ tuyến tính từ ROE bền vững về ROE dài hạn trong fadeN năm
+      const roeT = roeDec + ((termRoeDec - roeDec) * (t - 1)) / Math.max(1, fadeN);
+      const riT = (roeT - pbR) * bv;
+      pvRi += riT / Math.pow(1 + pbR, t);
+      // Tích lũy vốn chủ sở hữu theo tốc độ giữ lại ước tính (kẹp hợp lý)
+      const retainG = clamp(roeT * 0.65, pbG, 0.22);
+      bv = bv * (1 + retainG);
+    }
+    const termRi = (termRoeDec - pbR) * bv;
+    const pvTermRi = termRi / ((pbR - pbG) * Math.pow(1 + pbR, fadeN));
+    const totalRimEqB = base.parentEquityB + pvRi + pvTermRi;
+    const rimFair = totalRimEqB > 0 ? Math.round((totalRimEqB * 1e9) / N) : null;
+    rim = {
+      valid: rimFair !== null && rimFair > 0,
+      bvps0: base.bvps,
+      pvResidualB: r1(pvRi),
+      pvTerminalResidualB: r1(pvTermRi),
+      fairPrice: rimFair,
+      impliedPB: rimFair && base.bvps > 0 ? r2(rimFair / base.bvps) : null,
+    };
+  }
+  const rimExpectedReturn = annualizedReturn(P0, rim.fairPrice, holdYrs, divYieldPctSafe);
 
   // =========================================================================
   // 5. EV/EBITDA & EV/EBIT
@@ -917,20 +1079,26 @@ export function runFullValuation(
       : null;
 
   // =========================================================================
-  // 8. NCAV — "Điếu xì gà" Benjamin Graham
+  // 8. NCAV Benjamin Graham & NNWC Seth Klarman
   // =========================================================================
   const isCigarButt =
     !isFinancial &&
     P0 > 0 &&
     base.grahamBuyPrice !== null &&
     P0 <= base.grahamBuyPrice;
+  const isKlarmanNetNet =
+    !isFinancial &&
+    P0 > 0 &&
+    base.nnwcPerShare !== null &&
+    base.nnwcPerShare > 0 &&
+    P0 <= base.nnwcPerShare;
   let ncavWarning: string | null = null;
   if (isFinancial) {
-    ncavWarning = 'Không áp dụng NCAV cho nhóm Tài chính (Ngân hàng / CK / BH).';
+    ncavWarning = 'Không áp dụng NCAV / NNWC cho nhóm Tài chính (Ngân hàng / CK / BH).';
   } else if (raw.h.loss3 >= 2) {
     ncavWarning = `Cảnh báo bẫy giá trị: lỗ ${raw.h.loss3}/3 năm gần nhất, có nguy cơ bào mòn tiền mặt.`;
   } else if ((base.fcfB ?? 0) < 0 && (raw.ttm.cfo ?? 0) < 0) {
-    ncavWarning = 'Cảnh báo: CFO TTM âm — cần kiểm tra chất lượng khoản phải thu và hàng tồn kho.';
+    ncavWarning = 'Cảnh báo: CFO TTM âm - cần kiểm tra chất lượng khoản phải thu và hàng tồn kho.';
   }
 
   // =========================================================================
@@ -983,7 +1151,10 @@ export function runFullValuation(
       applicable: !isFinancial,
       isPrimary: isPrim('dcf'),
       isCrossCheck: isCross('dcf'),
-      detail: `g=${assumptions.dcfGrowth5Y}%, r=${assumptions.dcfDiscountR}%, g∞=${assumptions.dcfTerminalG}%`,
+      detail:
+        assumptions.dcfTerminalMode === 'exit_multiple'
+          ? `g=${assumptions.dcfGrowth5Y}%, r=${assumptions.dcfDiscountR}%, Exit ${assumptions.dcfExitMultiple}×`
+          : `g=${assumptions.dcfGrowth5Y}%, r=${assumptions.dcfDiscountR}%, g∞=${assumptions.dcfTerminalG}%`,
     },
     {
       id: 'ddm',
@@ -1017,7 +1188,7 @@ export function runFullValuation(
       id: 'pb_roe',
       group: 'relative',
       label: 'P/B gắn với ROE',
-      shortLabel: 'P/B–ROE',
+      shortLabel: 'P/B-ROE',
       fairPrice: pbFairPrice,
       upsidePct: upsideOf(pbFairPrice),
       expectedAnnualReturnPct: pbExpectedReturn,
@@ -1025,7 +1196,21 @@ export function runFullValuation(
       applicable: true,
       isPrimary: isPrim('pb_roe'),
       isCrossCheck: isCross('pb_roe'),
-      detail: `P/B hợp lý ${fairPB !== null ? `${r2(fairPB)}×` : '—'} (ROE ${assumptions.pbSustainableRoe}%)`,
+      detail: `P/B hợp lý ${fairPB !== null ? `${r2(fairPB)}×` : '-'} (ROE ${assumptions.pbSustainableRoe}%)`,
+    },
+    {
+      id: 'rim',
+      group: 'relative',
+      label: 'Residual Income (Thu nhập thặng dư)',
+      shortLabel: 'RIM',
+      fairPrice: rim.fairPrice,
+      upsidePct: upsideOf(rim.fairPrice),
+      expectedAnnualReturnPct: rimExpectedReturn,
+      expectedReturnNote: `Hội tụ giá trị RIM sau ${holdYrs}N + cổ tức`,
+      applicable: rim.valid,
+      isPrimary: isPrim('rim'),
+      isCrossCheck: isCross('rim'),
+      detail: `BVPS + PV Thặng dư ${assumptions.rimFadeYears}N (P/B ngầm ${rim.impliedPB ?? '-'}×)`,
     },
     {
       id: 'ev_ebit',
@@ -1095,7 +1280,21 @@ export function runFullValuation(
       applicable: !isFinancial && base.ncavPerShare !== null && base.ncavPerShare > 0,
       isPrimary: false,
       isCrossCheck: false,
-      detail: `NCAV/cp ${base.ncavPerShare !== null ? Math.round(base.ncavPerShare).toLocaleString('vi-VN') : '—'}đ`,
+      detail: `NCAV/cp ${base.ncavPerShare !== null ? Math.round(base.ncavPerShare).toLocaleString('vi-VN') : '-'}đ`,
+    },
+    {
+      id: 'nnwc',
+      group: 'asset',
+      label: 'NNWC Klarman (Thanh lý bảo thủ)',
+      shortLabel: 'NNWC',
+      fairPrice: base.nnwcPerShare !== null && base.nnwcPerShare > 0 ? Math.round(base.nnwcPerShare) : null,
+      upsidePct: upsideOf(base.nnwcPerShare),
+      expectedAnnualReturnPct: annualizedReturn(P0, base.nnwcPerShare, holdYrs, 0),
+      expectedReturnNote: `Giá trị thanh lý ròng 100% Tiền + 75% PT + 50% HTK`,
+      applicable: !isFinancial && base.nnwcPerShare !== null && base.nnwcPerShare > 0,
+      isPrimary: false,
+      isCrossCheck: false,
+      detail: `Giá/NNWC ${base.priceToNnwc !== null ? `${r2(base.priceToNnwc)}×` : 'NNWC ≤ 0'}`,
     },
   ];
 
@@ -1106,7 +1305,9 @@ export function runFullValuation(
   const pool =
     activeSelected.length > 0
       ? activeSelected
-      : methods.filter((m) => m.applicable && m.id !== 'ncav' && m.fairPrice !== null && m.fairPrice > 0);
+      : methods.filter(
+          (m) => m.applicable && m.id !== 'ncav' && m.id !== 'nnwc' && m.fairPrice !== null && m.fairPrice > 0
+        );
 
   const sortedPrices = pool.map((m) => m.fairPrice as number).sort((a, b) => a - b);
   const sortedReturns = pool
@@ -1153,6 +1354,48 @@ export function runFullValuation(
     }
   }
 
+  // 3 Kịch bản Bear / Base / Bull gắn xác suất (Klarman & Howard Marks)
+  const probSum = Math.max(
+    1,
+    Math.max(0, assumptions.scenarioBearProb) +
+      Math.max(0, assumptions.scenarioBaseProb) +
+      Math.max(0, assumptions.scenarioBullProb)
+  );
+  const wBear = Math.max(0, assumptions.scenarioBearProb) / probSum;
+  const wBase = Math.max(0, assumptions.scenarioBaseProb) / probSum;
+  const wBull = Math.max(0, assumptions.scenarioBullProb) / probSum;
+  const baseScen = medianPrice;
+  const bearScen =
+    baseScen !== null
+      ? Math.round(baseScen * (1 - clamp(assumptions.scenarioBearHaircutPct, 5, 70) / 100))
+      : null;
+  const bullScen =
+    baseScen !== null
+      ? Math.round(baseScen * (1 + clamp(assumptions.scenarioBullBoostPct, 5, 100) / 100))
+      : null;
+  const expectedScen =
+    bearScen !== null && baseScen !== null && bullScen !== null
+      ? Math.round(bearScen * wBear + baseScen * wBase + bullScen * wBull)
+      : null;
+  const bearDownsidePct = P0 > 0 && bearScen !== null ? r1(((bearScen - P0) / P0) * 100) : null;
+  const bullUpsidePct = P0 > 0 && bullScen !== null ? r1(((bullScen - P0) / P0) * 100) : null;
+  const expectedUpsidePct = P0 > 0 && expectedScen !== null ? r1(((expectedScen - P0) / P0) * 100) : null;
+  const asymmetryRatio =
+    bearDownsidePct !== null && bullUpsidePct !== null && bullUpsidePct > 0
+      ? bearDownsidePct < 0
+        ? r2(bullUpsidePct / Math.abs(bearDownsidePct))
+        : 9.9
+      : null;
+  const scenarios: ScenarioValuationSummary = {
+    bearPrice: bearScen,
+    basePrice: baseScen,
+    bullPrice: bullScen,
+    expectedPrice: expectedScen,
+    bearDownsidePct,
+    expectedUpsidePct,
+    asymmetryRatio,
+  };
+
   return {
     base,
     archetype,
@@ -1174,6 +1417,9 @@ export function runFullValuation(
       reason: pbReason,
       warning: pbWarning,
     },
+    wacc,
+    rim,
+    scenarios,
     evMultiples: {
       evB: base.evB,
       finIncomeB,
@@ -1212,6 +1458,10 @@ export function runFullValuation(
       grahamBuyPrice: base.grahamBuyPrice,
       priceToNcav: base.priceToNcav,
       isCigarButt,
+      nnwcB: base.nnwcB,
+      nnwcPerShare: base.nnwcPerShare,
+      priceToNnwc: base.priceToNnwc,
+      isKlarmanNetNet,
       qualityWarning: ncavWarning,
     },
     reverseDcf,
@@ -1231,4 +1481,38 @@ export function runFullValuation(
       verdictLabel,
     },
   };
+}
+
+/** Xây bảng so sánh đối thủ cùng ngành (Peer Table): top 8 DN lớn nhất cùng ngành ICB + mã đang xem */
+export function buildPeerComparison(
+  targetRaw: ValuationTickerRaw,
+  allItems: ValuationTickerRaw[],
+  maxPeers = 8
+): PeerComparisonRow[] {
+  const sameInd = allItems.filter((it) => it.ind === targetRaw.ind && (it.mc ?? 0) > 0);
+  sameInd.sort((a, b) => (b.mc ?? 0) - (a.mc ?? 0));
+  const picked = sameInd.slice(0, maxPeers);
+  if (!picked.some((p) => p.t === targetRaw.t)) {
+    picked.pop();
+    picked.unshift(targetRaw);
+  }
+  return picked.map((it) => {
+    const m = computeBaseMetrics(it);
+    return {
+      ticker: it.t,
+      name: it.n,
+      exchange: it.ex,
+      isTarget: it.t === targetRaw.t,
+      marketCapB: m.marketCapB,
+      pe: m.currentPE,
+      pb: m.currentPB,
+      evEbit: m.currentEvEbit,
+      roe: m.roeTtmPct,
+      fcfYield: m.fcfYieldMcPct,
+      netDebtToEq:
+        it.ct === 'corp' && m.parentEquityB > 0 ? r2(m.netDebtB / m.parentEquityB) : null,
+      moatScore: it.moat?.score ?? null,
+      adtv20B: m.adtv20B,
+    };
+  });
 }

@@ -24,34 +24,69 @@ export type CriterionId =
   | 'one_dollar';
 
 export interface ScreenerFieldArrays {
-  c: Array<number | null>;    // Mã 110: Tiền & TĐT
-  htm: Array<number | null>;  // Mã 123: ĐT nắm giữ đến ngày đáo hạn ngắn hạn
-  ar: Array<number | null>;   // Mã 131: Phải thu KH ngắn hạn
-  inv: Array<number | null>;  // Mã 140: Hàng tồn kho
-  intg: Array<number | null>; // Mã 227: TSCĐ vô hình
-  gw: Array<number | null>;   // Mã 269: Lợi thế thương mại
-  sd: Array<number | null>;   // Mã 320: Vay ngắn hạn
-  ld: Array<number | null>;   // Mã 338: Vay dài hạn
-  adv: Array<number | null>;  // Mã 312: Người mua trả tiền trước ngắn hạn
-  eq: Array<number | null>;   // Mã 400: Vốn chủ sở hữu
-  nci?: Array<number | null>; // Mã 429: Lợi ích cổ đông không kiểm soát
-  ta: Array<number | null>;   // Mã 270: Tổng tài sản
-  rev: Array<number | null>;  // Mã 10: Doanh thu thuần
-  cogs: Array<number | null>; // Mã 11: Giá vốn hàng bán
-  gp: Array<number | null>;   // Mã 20: Lợi nhuận gộp
-  fin: Array<number | null>;  // Mã 21: Doanh thu tài chính
-  int: Array<number | null>;  // Mã 23: Chi phí lãi vay
-  sga: Array<number | null>;  // Mã 25+26: CP bán hàng + QLDN
-  oth: Array<number | null>;  // Mã 40: Lợi nhuận khác
-  ebt: Array<number | null>;  // Mã 50: LNTT
-  tax: Array<number | null>;  // Mã 51+52: Chi phí thuế TNDN
-  np: Array<number | null>;   // Mã 60: LNST
-  npm: Array<number | null>;  // Mã 61: LNST cổ đông công ty mẹ
-  dep: Array<number | null>;  // Mã 02 LCTT: Khấu hao TSCĐ
-  wc: Array<number | null>;   // Thay đổi vốn lưu động trên LCTT
-  cfo: Array<number | null>;  // Mã 20 LCTT: CFO
-  cap: Array<number | null>;  // |Mã 21 LCTT|: CapEx (dương)
-  div: Array<number | null>;  // |Mã 36 LCTT|: Cổ tức tiền mặt (dương)
+  c: Array<number | null>;     // Mã 110: Tiền & TĐT
+  htm: Array<number | null>;   // Mã 123: ĐT nắm giữ đến ngày đáo hạn ngắn hạn
+  ca?: Array<number | null>;   // Mã 100: Tài sản ngắn hạn (NCAV)
+  ar: Array<number | null>;    // Mã 131: Phải thu KH ngắn hạn
+  inv: Array<number | null>;   // Mã 140: Hàng tồn kho
+  ap?: Array<number | null>;   // Mã 311: Phải trả người bán (CCC = DSO + DIO - DPO)
+  intg: Array<number | null>;  // Mã 227: TSCĐ vô hình
+  gw: Array<number | null>;    // Mã 269: Lợi thế thương mại
+  tl?: Array<number | null>;   // Mã 300: Tổng nợ phải trả (NCAV & NNWC)
+  sd: Array<number | null>;    // Mã 321 (TT99) / 320 (TT200): Vay ngắn hạn
+  ld: Array<number | null>;    // Mã 339 (TT99) / 338 (TT200): Vay dài hạn
+  adv: Array<number | null>;   // Mã 312: Người mua trả tiền trước ngắn hạn
+  eq: Array<number | null>;    // Mã 400: Vốn chủ sở hữu
+  cc?: Array<number | null>;   // Mã 411a: Vốn góp chủ sở hữu (đo pha loãng CP)
+  pref?: Array<number | null>; // Mã 411b: Cổ phiếu ưu đãi
+  nci?: Array<number | null>;  // Mã 429: Lợi ích cổ đông không kiểm soát
+  ta: Array<number | null>;    // Mã 270: Tổng tài sản
+  rev: Array<number | null>;   // Mã 10: Doanh thu thuần
+  cogs: Array<number | null>;  // Mã 11: Giá vốn hàng bán
+  gp: Array<number | null>;    // Mã 20: Lợi nhuận gộp
+  fin: Array<number | null>;   // Mã 21: Doanh thu tài chính
+  int: Array<number | null>;   // Mã 24 (TT99) / 23 (TT200): Chi phí lãi vay
+  sga: Array<number | null>;   // Mã 25+26: CP bán hàng + QLDN
+  oth: Array<number | null>;   // Mã 40: Lợi nhuận khác
+  ebt: Array<number | null>;   // Mã 50: LNTT
+  tax: Array<number | null>;   // Mã 51+52: Chi phí thuế TNDN
+  np: Array<number | null>;    // Mã 60: LNST
+  npm: Array<number | null>;   // Mã 61: LNST cổ đông công ty mẹ
+  dep: Array<number | null>;   // Mã 02 LCTT: Khấu hao TSCĐ
+  wc: Array<number | null>;    // Thay đổi vốn lưu động trên LCTT
+  cfo: Array<number | null>;   // Mã 20 LCTT: CFO
+  cap: Array<number | null>;   // |Mã 21 LCTT|: CapEx (dương)
+  iss?: Array<number | null>;  // Mã 31 LCTT: Tiền thu phát hành CP / tăng vốn
+  buy?: Array<number | null>;  // |Mã 32 LCTT|: Mua lại CP quỹ / trả vốn góp
+  div: Array<number | null>;   // |Mã 36 LCTT|: Cổ tức tiền mặt (dương)
+}
+
+export interface ScreenerQuickValuation {
+  pe: number | null;
+  pb: number | null;
+  evEbit: number | null;
+  fcfY: number | null;
+  divY: number | null;
+  pNcav: number | null;
+  pNnwc: number | null;
+  evNeg: boolean;
+}
+
+export interface BankMetricsRaw {
+  nim: number | null;
+  cir: number | null;
+  npl: number | null;
+  llr: number | null;
+  overdue: number | null;
+  ldr: number | null;
+  eqToTa: number | null;
+  roa: number | null;
+  roe: number | null;
+  creditCost: number | null;
+  loanGrowth: number | null;
+  niiShare: number | null;
+  pe?: number | null;
+  pb?: number | null;
 }
 
 export interface ScreenerTickerRaw {
@@ -66,6 +101,11 @@ export interface ScreenerTickerRaw {
   y: number[];          // descending fiscal years e.g. [2025, 2024, ..., 2018]
   f: ScreenerFieldArrays;
   mc: Record<string, number>; // year -> market cap in million VND, plus "latest"
+  p?: number | null;          // Thị giá đóng cửa mới nhất (VNĐ)
+  sh?: number | null;         // Số CP đang lưu hành
+  adtv?: number | null;       // Thanh khoản khớp lệnh TB 20 phiên (triệu VNĐ/phiên)
+  qv?: ScreenerQuickValuation;
+  bk?: BankMetricsRaw;
 }
 
 export interface ScreenerDataset {
@@ -128,10 +168,30 @@ export interface ExtraDetails {
   oneDollarFullPayout: boolean;
   oneDollarStartYear: number | null;
   oneDollarEndYear: number | null;
+  oneDollarEquityIssuedB: number | null; // Tổng tiền thu phát hành CP (Mã 31) đã trừ khỏi ΔVốn hóa
+  // Tăng trưởng, Pha loãng, Cổ tức & Định giá nhanh (nối /screener <-> /valuation)
+  revCagrPct: number | null;             // CAGR Doanh thu 5N (hoặc max sẵn có)
+  npmCagrPct: number | null;             // CAGR LNST mẹ 5N
+  shareDilutionCagrPct: number | null;   // CAGR Vốn góp (14110) 5N - phát hiện in giấy/ESOP
+  profitableYearsCount: number;          // Số năm LNST mẹ > 0 trong khung 5N gần nhất
+  profitableYearsTotal: number;
+  divConsecutiveYears: number;           // Số năm trả cổ tức tiền mặt liên tục gần nhất
+  divPayoutToFcfPct: number | null;      // ΣCổ tức / ΣFCF (5N) - kiểm tra cổ tức bền vững
+  adtv20B: number | null;                // Thanh khoản khớp lệnh TB 20 phiên (tỷ VNĐ/phiên)
+  peTtm: number | null;
+  pbLatest: number | null;
+  evEbitTtm: number | null;
+  fcfYieldPct: number | null;
+  divYieldPct: number | null;
+  priceToNcav: number | null;
+  priceToNnwc: number | null;            // Klarman NNWC (Tiền + HTM + 75% PT + 50% HTK - Tổng nợ)
+  isEvNegative: boolean;                 // EV <= 0 (Tiền mặt ròng > Vốn hóa)
   // Ngoại lệ ngành
   buyerPrepaymentB: number | null;       // Mã 312 (BĐS & Xây dựng)
   buyerPrepaymentToRev: number | null;   // Mã 312 / Doanh thu
+  shortDebtToCash: number | null;        // Nợ vay ngắn hạn / Tiền mặt (BĐS)
   inventoryTurnover: number | null;      // Vòng quay HTK (Bán lẻ & Phân phối)
+  cccDays: number | null;                // Chu kỳ chuyển đổi tiền mặt DSO + DIO - DPO (ngày)
 }
 
 export interface EvaluatedStock {
@@ -177,6 +237,24 @@ export interface ScreenerFilterState {
   applyRetailGrossMarginException: boolean; // Mặc định true (không loại bán lẻ vì biên gộp < 20%)
   maxRedFlagsAllowed: number | null; // VD: 0 = loại mọi mã có cờ đỏ
   minExcellentCount: number | null;
+  // Bộ lọc nâng cao: Con hào x Định giá, Thanh khoản, Tăng trưởng, Cổ tức, Klarman Special Situations & Watchlist
+  onlyWatchlist: boolean;
+  minAdtv20B: number | null;         // Thanh khoản tối thiểu (tỷ VNĐ/phiên)
+  maxPE: number | null;
+  maxPB: number | null;
+  maxEvEbit: number | null;
+  minFcfYieldPct: number | null;
+  minDivYieldPct: number | null;
+  maxPriceToNnwc: number | null;     // VD: 1.0 hoặc 0.8 (Net-Net Klarman)
+  onlyEvNegative: boolean;           // Tiền ròng > Vốn hóa (EV <= 0)
+  minRevCagrPct: number | null;
+  minNpmCagrPct: number | null;
+  maxShareDilutionPct: number | null; // Chặn pha loãng quá X%/năm
+  onlyProfitable5Y: boolean;          // Không lỗ năm nào trong 5 năm gần nhất
+  minDivConsecutiveYears: number | null;
+  maxDivPayoutToFcfPct: number | null; // Cổ tức <= X% FCF
+  minBuyerPrepaymentToRev: number | null; // Ngoại lệ BĐS: Mã 312 / DT >= X%
+  maxCccDays: number | null;              // Ngoại lệ Bán lẻ: CCC <= X ngày
   rules: Record<CriterionId, CriterionFilterRule>;
 }
 

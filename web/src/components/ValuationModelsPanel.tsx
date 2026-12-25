@@ -15,13 +15,22 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  BankDeepDiveCard,
+  HistoricalValuationBandChart,
+  PeerComparisonTable,
+  ScenarioValuationCard,
+  WaccBuilderCard,
+} from '@/components/ValuationCharts';
 import { SECTOR_ARCHETYPES } from '@/lib/valuationEngine';
 import { cn } from '@/lib/utils';
 import type {
   DcfCashFlowMode,
+  DcfTerminalMode,
   DdmBaseMode,
   FullValuationResult,
   IndustryBenchmark,
+  PeerComparisonRow,
   RnavAdjustmentItem,
   ValuationAssumptions,
   ValuationMethodId,
@@ -34,10 +43,12 @@ interface ValuationModelsPanelProps {
   tab: ValuationWorkbenchTab;
   raw: ValuationTickerRaw;
   benchmark?: IndustryBenchmark;
+  peers?: PeerComparisonRow[];
   assumptions: ValuationAssumptions;
   result: FullValuationResult;
   onUpdateAssumptions: (patch: Partial<ValuationAssumptions>) => void;
   onToggleMethod: (id: ValuationMethodId) => void;
+  onSelectPeerTicker?: (ticker: string) => void;
 }
 
 function fmtVnd(v: number | null | undefined): string {
@@ -110,13 +121,28 @@ export function ValuationModelsPanel({
   tab,
   raw,
   benchmark,
+  peers = [],
   assumptions,
   result,
   onUpdateAssumptions,
   onToggleMethod,
+  onSelectPeerTicker,
 }: ValuationModelsPanelProps) {
-  const { base, dcf, ddm, pePeg, pbRoe, evMultiples, fcfYield, rnav, ncav, reverseDcf, methods, composite } =
-    result;
+  const {
+    base,
+    dcf,
+    ddm,
+    pePeg,
+    pbRoe,
+    rim,
+    evMultiples,
+    fcfYield,
+    rnav,
+    ncav,
+    reverseDcf,
+    methods,
+    composite,
+  } = result;
   const P0 = base.priceVnd;
   const isFinancial = raw.ct !== 'corp';
 
@@ -345,7 +371,32 @@ export function ValuationModelsPanel({
           </div>
         </section>
 
-        {/* 2. Reverse DCF (Định giá ngược) */}
+        {/* Bank Deep-Dive Card (chỉ hiển thị cho Ngân hàng) */}
+        {raw.ct === 'bank' && raw.bk && (
+          <BankDeepDiveCard ticker={raw.t} bk={raw.bk} roeTtmPct={base.roeTtmPct} />
+        )}
+
+        {/* 2. Định giá 3 Kịch bản Bear / Base / Bull */}
+        <ScenarioValuationCard
+          priceVnd={P0}
+          assumptions={assumptions}
+          result={result}
+          onUpdateAssumptions={onUpdateAssumptions}
+        />
+
+        {/* 3. Biểu đồ Dải định giá lịch sử 5-10 năm (P/E, P/B, EV/EBIT Band) */}
+        {raw.ser && raw.ser.length > 0 && (
+          <HistoricalValuationBandChart
+            ticker={raw.t}
+            isFinancial={isFinancial}
+            series={raw.ser}
+            currentPE={base.currentPE}
+            currentPB={base.currentPB}
+            currentEvEbit={base.currentEvEbit}
+          />
+        )}
+
+        {/* 4. Reverse DCF (Định giá ngược) */}
         <section className="rounded-2xl border bg-card p-4 sm:p-5 shadow-xs space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -510,6 +561,15 @@ export function ValuationModelsPanel({
             </div>
           )}
         </section>
+
+        {/* 6. Bảng so sánh đối thủ cùng ngành (Peer Table) */}
+        {peers.length > 1 && onSelectPeerTicker && (
+          <PeerComparisonTable
+            industry={raw.ind}
+            peers={peers}
+            onSelectTicker={onSelectPeerTicker}
+          />
+        )}
       </div>
     );
   }
@@ -626,6 +686,40 @@ export function ValuationModelsPanel({
               </div>
             )}
 
+          {/* Terminal Value Mode Toggle: Gordon Growth vs Exit Multiple */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="inline-flex items-center gap-1 rounded-xl border bg-muted/45 p-0.5 font-semibold">
+              <span className="px-2 text-[11px] text-muted-foreground font-medium">
+                Giá trị kết thúc (TV):
+              </span>
+              {(
+                [
+                  { id: 'gordon', label: 'Tăng trưởng vĩnh viễn (g∞)' },
+                  { id: 'exit_multiple', label: 'Bội số thoát (Exit Multiple)' },
+                ] as Array<{ id: DcfTerminalMode; label: string }>
+              ).map((tm) => (
+                <button
+                  key={tm.id}
+                  type="button"
+                  onClick={() => onUpdateAssumptions({ dcfTerminalMode: tm.id })}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 transition-all cursor-pointer whitespace-nowrap',
+                    assumptions.dcfTerminalMode === tm.id
+                      ? 'bg-card text-primary shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {tm.label}
+                </button>
+              ))}
+            </div>
+            {base.isNormalizedActive && (
+              <Badge variant="outline" className="text-[10px] border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                Đang dùng dòng tiền chuẩn hóa TB {raw.norm?.yrs} năm
+              </Badge>
+            )}
+          </div>
+
           {/* Inputs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <NumField
@@ -655,18 +749,33 @@ export function ValuationModelsPanel({
                 if (!Number.isNaN(n)) onUpdateAssumptions({ dcfGrowth5Y: n });
               }}
             />
-            <NumField
-              label="Tăng trưởng vĩnh viễn (g∞)"
-              value={assumptions.dcfTerminalG}
-              step={0.5}
-              min={0}
-              max={8}
-              suffix="%/N"
-              onChange={(v) => {
-                const n = parseFloat(v);
-                if (!Number.isNaN(n)) onUpdateAssumptions({ dcfTerminalG: n });
-              }}
-            />
+            {assumptions.dcfTerminalMode === 'gordon' ? (
+              <NumField
+                label="Tăng trưởng vĩnh viễn (g∞)"
+                value={assumptions.dcfTerminalG}
+                step={0.5}
+                min={0}
+                max={8}
+                suffix="%/N"
+                onChange={(v) => {
+                  const n = parseFloat(v);
+                  if (!Number.isNaN(n)) onUpdateAssumptions({ dcfTerminalG: n });
+                }}
+              />
+            ) : (
+              <NumField
+                label="Bội số thoát cuối Năm 5"
+                value={assumptions.dcfExitMultiple}
+                step={0.5}
+                min={2}
+                max={35}
+                suffix="× CF₅"
+                onChange={(v) => {
+                  const n = parseFloat(v);
+                  if (!Number.isNaN(n)) onUpdateAssumptions({ dcfExitMultiple: n });
+                }}
+              />
+            )}
             <NumField
               label={assumptions.dcfMode === 'fcff' ? 'WACC (r)' : 'Chiết khấu kỳ vọng (r)'}
               value={assumptions.dcfDiscountR}
@@ -680,6 +789,14 @@ export function ValuationModelsPanel({
               }}
             />
           </div>
+
+          {/* WACC Builder Card */}
+          <WaccBuilderCard
+            raw={raw}
+            assumptions={assumptions}
+            result={result}
+            onUpdateAssumptions={onUpdateAssumptions}
+          />
 
           {!dcf.valid ? (
             <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
@@ -1025,17 +1142,39 @@ export function ValuationModelsPanel({
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={assumptions.peStripExtraordinary}
-                onChange={(e) => onUpdateAssumptions({ peStripExtraordinary: e.target.checked })}
-                className="accent-primary h-3.5 w-3.5"
-              />
-              <span>
-                Loại lợi nhuận bất thường (Mã 40 = {fmtB((raw.ttm.oth ?? 0) / 1000)}) khỏi EPS
-              </span>
-            </label>
+            <div className="space-y-2">
+              <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={assumptions.peStripExtraordinary}
+                  onChange={(e) => onUpdateAssumptions({ peStripExtraordinary: e.target.checked })}
+                  className="accent-primary h-3.5 w-3.5"
+                />
+                <span>
+                  Loại lợi nhuận bất thường (Mã 40 = {fmtB((raw.ttm.oth ?? 0) / 1000)}) khỏi EPS
+                </span>
+              </label>
+
+              {evMultiples.finIncomeB > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                  <span>Trừ thêm lãi TC bất thường (bán cty con/CP trong Mã 21 = {fmtB(evMultiples.finIncomeB)}):</span>
+                  <div className="inline-flex h-7 items-center rounded-md border border-input bg-background px-2">
+                    <input
+                      type="number"
+                      step={10}
+                      min={0}
+                      value={assumptions.peExtraFinGainB}
+                      onChange={(e) => {
+                        const n = parseFloat(e.target.value);
+                        if (!Number.isNaN(n) && n >= 0) onUpdateAssumptions({ peExtraFinGainB: n });
+                      }}
+                      className="no-spinner h-full w-16 bg-transparent text-xs font-semibold tabular-nums text-foreground outline-none text-right"
+                    />
+                    <span className="ml-1 text-[10px]">tỷ</span>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
           <div className="border-t pt-2 text-[11px] text-muted-foreground flex justify-between">
             <span>EPS dự phóng 12T tới: {fmtVnd(pePeg.forwardEps)}</span>
@@ -1149,9 +1288,85 @@ export function ValuationModelsPanel({
             )}
           </div>
           <div className="border-t pt-2 text-[11px] text-muted-foreground flex justify-between">
-            <span>BVPS = (Mã 400 − NCI 429) / N</span>
-            <span>P/B hợp lý = (ROE − g) / (r − g)</span>
+            <span>BVPS = (Mã 400 - NCI 429) / N</span>
+            <span>P/B hợp lý = (ROE - g) / (r - g)</span>
           </div>
+        </section>
+
+        {/* 4b. Residual Income Model (RIM - Chuyên sâu cho Ngân hàng & Tài chính) */}
+        <section className="lg:col-span-2 rounded-2xl border border-violet-500/30 bg-card p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="outline" className="text-[10px] border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                  Công cụ 4b (Chuyên sâu Ngân hàng)
+                </Badge>
+                <h2 className="text-sm font-bold">
+                  Residual Income Model (RIM - Định giá Thu nhập Thặng dư)
+                </h2>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Công thức chuẩn CFA cho Ngân hàng &amp; DN tài chính: Giá trị = VCSH hiện tại (BV₀) + Hiện giá phần lợi nhuận vượt chi phí vốn (ROE - Ke) trong giai đoạn giữ lợi thế.
+              </p>
+            </div>
+            <div className="text-right tabular-nums">
+              <div className="text-[11px] text-muted-foreground">Giá hợp lý RIM</div>
+              <div className="text-lg sm:text-xl font-extrabold text-violet-600 dark:text-violet-400">
+                {fmtVnd(rim.fairPrice)}
+              </div>
+              {rim.impliedPB !== null && (
+                <div className="text-[11px] text-muted-foreground">
+                  P/B ngầm định: <strong>{fmtN(rim.impliedPB, 2)}×</strong>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <NumField
+              label="Số năm duy trì lợi thế"
+              value={assumptions.rimFadeYears}
+              step={1}
+              min={3}
+              max={10}
+              suffix="năm"
+              onChange={(v) => {
+                const n = parseFloat(v);
+                if (!Number.isNaN(n)) onUpdateAssumptions({ rimFadeYears: n });
+              }}
+            />
+            <NumField
+              label="ROE dài hạn sau giai đoạn"
+              value={assumptions.rimTerminalRoe}
+              step={0.5}
+              min={4}
+              max={25}
+              suffix="%"
+              onChange={(v) => {
+                const n = parseFloat(v);
+                if (!Number.isNaN(n)) onUpdateAssumptions({ rimTerminalRoe: n });
+              }}
+            />
+            <div className="rounded-xl border bg-background/70 p-2.5 tabular-nums">
+              <div className="text-[10px] text-muted-foreground">VCSH mẹ hiện tại (BV₀)</div>
+              <div className="font-bold mt-0.5">{fmtB(base.parentEquityB)}</div>
+            </div>
+            <div className="rounded-xl border bg-background/70 p-2.5 tabular-nums">
+              <div className="text-[10px] text-muted-foreground">PV Thặng dư {assumptions.rimFadeYears}N</div>
+              <div className="font-bold mt-0.5 text-emerald-600 dark:text-emerald-400">
+                {rim.pvResidualB >= 0 ? '+' : ''}
+                {fmtB(rim.pvResidualB)}
+              </div>
+            </div>
+            <div className="rounded-xl border bg-background/70 p-2.5 tabular-nums">
+              <div className="text-[10px] text-muted-foreground">PV Thặng dư kết thúc</div>
+              <div className="font-bold mt-0.5">
+                {rim.pvTerminalResidualB >= 0 ? '+' : ''}
+                {fmtB(rim.pvTerminalResidualB)}
+              </div>
+            </div>
+          </div>
+          {rim.reason && <p className="text-xs text-amber-700 dark:text-amber-300">{rim.reason}</p>}
         </section>
 
         {/* 5. EV/EBITDA & EV/EBIT */}
@@ -1740,6 +1955,63 @@ export function ValuationModelsPanel({
             </span>
           </div>
         )}
+      </section>
+
+      {/* 8b. NNWC Seth Klarman (Net-Net Working Capital - Chặt hơn NCAV) */}
+      <section className="rounded-2xl border border-purple-500/30 bg-card p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge variant="outline" className="text-[10px] border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                Công cụ 8b (Seth Klarman)
+              </Badge>
+              <h2 className="text-sm sm:text-base font-bold tracking-tight">
+                NNWC - Giá trị Thanh lý Vốn lưu động Ròng (Margin of Safety, Ch.8)
+              </h2>
+              {ncav.isKlarmanNetNet && (
+                <Badge variant="gain" className="text-[10px]">
+                  Thị giá ≤ NNWC (Siêu rẻ!)
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              <code>NNWC = 100% Tiền &amp; HTM + 75% Phải thu (131) + 50% HTK (140) - Tổng nợ (300) - CP ưu đãi - NCI</code>.
+              Khắt khe hơn NCAV vì chiết khấu rủi ro thu hồi nợ &amp; thanh lý hàng tồn kho.
+            </p>
+          </div>
+
+          <div className="text-right tabular-nums">
+            <div className="text-[11px] text-muted-foreground">NNWC / cổ phiếu</div>
+            <div className="text-xl sm:text-2xl font-extrabold text-purple-600 dark:text-purple-400">
+              {fmtVnd(ncav.nnwcPerShare)}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs tabular-nums">
+          <div className="rounded-xl border bg-background/60 p-3">
+            <div className="text-[10px] text-muted-foreground">100% Tiền &amp; HTM</div>
+            <div className="font-bold mt-0.5">{fmtB(base.cashAndHtmB)}</div>
+          </div>
+          <div className="rounded-xl border bg-background/60 p-3">
+            <div className="text-[10px] text-muted-foreground">75% Phải thu KH (131)</div>
+            <div className="font-bold mt-0.5">
+              {fmtB(raw.bs.ar !== null && raw.bs.ar !== undefined ? (raw.bs.ar * 0.75) / 1000 : null)}
+            </div>
+          </div>
+          <div className="rounded-xl border bg-background/60 p-3">
+            <div className="text-[10px] text-muted-foreground">50% Hàng tồn kho (140)</div>
+            <div className="font-bold mt-0.5">
+              {fmtB(raw.bs.inv !== null ? (raw.bs.inv * 0.5) / 1000 : null)}
+            </div>
+          </div>
+          <div className="rounded-xl border bg-background/60 p-3">
+            <div className="text-[10px] text-muted-foreground">Thị giá / NNWC</div>
+            <div className="font-extrabold mt-0.5">
+              {ncav.priceToNnwc !== null ? `${fmtN(ncav.priceToNnwc, 2)}×` : 'NNWC ≤ 0'}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

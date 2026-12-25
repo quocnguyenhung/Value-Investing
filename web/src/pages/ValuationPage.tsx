@@ -11,10 +11,12 @@ import {
   FileSpreadsheet,
   Gem,
   GraduationCap,
+  Link2,
   RotateCcw,
   Scale,
   Search,
   ShieldCheck,
+  Star,
   Table2,
   X,
 } from 'lucide-react';
@@ -30,7 +32,20 @@ import {
 } from '@/components/ValuationModelsPanel';
 import { fetchValuationData } from '@/lib/dataClient';
 import { exportValuationToExcel } from '@/lib/exportExcel';
-import { createDefaultAssumptions, runFullValuation } from '@/lib/valuationEngine';
+import {
+  buildShareableValuationUrl,
+  clearSavedValuationAssumptions,
+  loadSavedValuationAssumptions,
+  loadWatchlist,
+  parseValuationUrlOverrides,
+  saveValuationAssumptions,
+  toggleWatchlistTicker,
+} from '@/lib/storage';
+import {
+  buildPeerComparison,
+  createDefaultAssumptions,
+  runFullValuation,
+} from '@/lib/valuationEngine';
 import { cn, EXCHANGE_BADGE_CLASS, stripAccents } from '@/lib/utils';
 import type {
   ValuationAssumptions,
@@ -110,6 +125,14 @@ export function ValuationPage({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showRationale, setShowRationale] = useState(false);
+  const [watchlist, setWatchlist] = useState<string[]>(() => loadWatchlist());
+  const [isSavedCustom, setIsSavedCustom] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const watchlistSet = useMemo(() => new Set(watchlist), [watchlist]);
+  const handleToggleWatchlist = (ticker: string) => {
+    setWatchlist((prev) => toggleWatchlistTicker(prev, ticker));
+  };
 
   useEffect(() => {
     let active = true;
@@ -152,16 +175,30 @@ export function ValuationPage({
 
   const activeBenchmark = activeRaw ? dataset?.indBenchmarks[activeRaw.ind] : undefined;
 
-  // Khởi tạo giả định mặc định mỗi khi đổi mã cổ phiếu
+  // Khởi tạo giả định từ URL share (?cfg=...) hoặc localStorage đã lưu hoặc mặc định thông minh
   useEffect(() => {
     if (!activeRaw) return;
-    setAssumptions(createDefaultAssumptions(activeRaw, activeBenchmark));
+    const defaults = createDefaultAssumptions(activeRaw, activeBenchmark);
+    const fromUrl = parseValuationUrlOverrides(defaults);
+    if (fromUrl) {
+      setAssumptions({ ...defaults, ...fromUrl });
+      setIsSavedCustom(true);
+      return;
+    }
+    const loaded = loadSavedValuationAssumptions(activeRaw.t, defaults);
+    setAssumptions(loaded.assumptions);
+    setIsSavedCustom(loaded.isSaved);
   }, [activeRaw, activeBenchmark]);
 
   const valuationResult = useMemo(() => {
     if (!activeRaw || !assumptions) return null;
     return runFullValuation(activeRaw, assumptions);
   }, [activeRaw, assumptions]);
+
+  const peers = useMemo(() => {
+    if (!activeRaw || !dataset) return [];
+    return buildPeerComparison(activeRaw, dataset.items, 8);
+  }, [activeRaw, dataset]);
 
   const pickerMatches = useMemo(() => {
     if (!dataset) return [];
@@ -192,25 +229,55 @@ export function ValuationPage({
   };
 
   const handleUpdateAssumptions = (patch: Partial<ValuationAssumptions>) => {
-    setAssumptions((prev) => (prev ? { ...prev, ...patch } : prev));
+    setAssumptions((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      if (activeRaw) {
+        saveValuationAssumptions(activeRaw.t, next);
+        setIsSavedCustom(true);
+      }
+      return next;
+    });
   };
 
   const handleToggleMethod = (id: ValuationMethodId) => {
     setAssumptions((prev) => {
       if (!prev) return prev;
       const exists = prev.selectedMethods.includes(id);
-      return {
+      const next = {
         ...prev,
         selectedMethods: exists
           ? prev.selectedMethods.filter((x) => x !== id)
           : [...prev.selectedMethods, id],
       };
+      if (activeRaw) {
+        saveValuationAssumptions(activeRaw.t, next);
+        setIsSavedCustom(true);
+      }
+      return next;
     });
   };
 
   const handleResetAssumptions = () => {
     if (!activeRaw) return;
+    clearSavedValuationAssumptions(activeRaw.t);
     setAssumptions(createDefaultAssumptions(activeRaw, activeBenchmark));
+    setIsSavedCustom(false);
+    if (window.location.search.includes('cfg=')) {
+      window.history.replaceState({}, '', `/valuation/${activeRaw.t}`);
+    }
+  };
+
+  const handleCopyShareUrl = async () => {
+    if (!activeRaw || !assumptions) return;
+    const shareUrl = buildShareableValuationUrl(activeRaw.t, assumptions);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2200);
+    } catch {
+      window.prompt('Sao chép liên kết chia sẻ giả định định giá:', shareUrl);
+    }
   };
 
   const verdictStyle = valuationResult
@@ -480,6 +547,8 @@ export function ValuationPage({
           <ValuationMarketScanner
             items={dataset.items}
             activeTicker={activeRaw?.t || activeTicker}
+            watchlistSet={watchlistSet}
+            onToggleWatchlist={handleToggleWatchlist}
             onSelectForValuation={handleChooseTicker}
           />
         )}
@@ -498,6 +567,25 @@ export function ValuationPage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleWatchlist(activeRaw.t)}
+                        className="p-1 rounded-lg border border-border/70 bg-background hover:border-amber-500/60 cursor-pointer"
+                        title={
+                          watchlistSet.has(activeRaw.t)
+                            ? 'Bỏ khỏi Watchlist'
+                            : 'Lưu vào Watchlist (đồng bộ với /screener)'
+                        }
+                      >
+                        <Star
+                          className={cn(
+                            'h-4 w-4',
+                            watchlistSet.has(activeRaw.t)
+                              ? 'fill-amber-400 text-amber-500'
+                              : 'text-muted-foreground'
+                          )}
+                        />
+                      </button>
                       <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                         {activeRaw.t}
                       </h2>
@@ -520,13 +608,74 @@ export function ValuationPage({
                           BCTC {activeRaw.bs.p} • TT99/2025
                         </Badge>
                       )}
+                      {activeRaw.moat?.score !== null && activeRaw.moat?.score !== undefined && (
+                        <Badge variant="outline" className="text-[10px] border-primary/35 text-primary">
+                          Con Hào: {activeRaw.moat.score}/100
+                        </Badge>
+                      )}
+                      {isSavedCustom && (
+                        <Badge variant="outline" className="text-[10px] border-emerald-500/35 text-emerald-700 dark:text-emerald-300">
+                          Đã lưu giả định
+                        </Badge>
+                      )}
                     </div>
                     <p className="text-xs sm:text-sm text-muted-foreground truncate">
                       {activeRaw.fn} • {activeRaw.ind}
+                      {valuationResult.base.adtv20B !== null
+                        ? ` • Thanh khoản TB 20P: ${fmtN(valuationResult.base.adtv20B, 2)} tỷ/phiên`
+                        : ''}
                     </p>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {valuationResult.base.adtv20B !== null && valuationResult.base.adtv20B < 0.2 && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300">
+                          <AlertTriangle className="h-3 w-3 shrink-0" />
+                          Thanh khoản rất thấp ({fmtN(valuationResult.base.adtv20B, 2)} tỷ/phiên) - cẩn trọng khi giải ngân
+                        </span>
+                      )}
+                      {activeRaw.h.dilG5 !== null &&
+                        activeRaw.h.dilG5 !== undefined &&
+                        activeRaw.h.dilG5 > 12 && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/35 bg-rose-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
+                            <AlertTriangle className="h-3 w-3 shrink-0" />
+                            Pha loãng vốn góp 5N cao (+{fmtN(activeRaw.h.dilG5, 1)}%/năm) - kiểm tra tăng vốn/ESOP
+                          </span>
+                        )}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                    {activeRaw.ct === 'corp' && activeRaw.norm && activeRaw.norm.yrs >= 3 && (
+                      <Button
+                        type="button"
+                        variant={assumptions.useNormalizedMidCycle ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() =>
+                          handleUpdateAssumptions({
+                            useNormalizedMidCycle: !assumptions.useNormalizedMidCycle,
+                            dcfCustomCf0B: null,
+                          })
+                        }
+                        className="h-8 px-2.5 text-xs"
+                        title={`Dùng trung bình ${activeRaw.norm.yrs} năm (Mid-Cycle) cho EBIT, EBITDA, FCF, Owner Earnings & EPS - rất hữu ích cho cổ phiếu chu kỳ`}
+                      >
+                        <span>
+                          {assumptions.useNormalizedMidCycle
+                            ? `Đang chuẩn hóa ${activeRaw.norm.yrs}N`
+                            : `Chuẩn hóa ${activeRaw.norm.yrs}N (Chu kỳ)`}
+                        </span>
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleCopyShareUrl}
+                      className="h-8 px-2.5 text-xs"
+                      title="Sao chép link mang theo toàn bộ giả định hiện tại"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span>{copiedShare ? 'Đã chép link!' : 'Chia sẻ'}</span>
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -823,10 +972,12 @@ export function ValuationPage({
                 tab={workbenchTab}
                 raw={activeRaw}
                 benchmark={activeBenchmark}
+                peers={peers}
                 assumptions={assumptions}
                 result={valuationResult}
                 onUpdateAssumptions={handleUpdateAssumptions}
                 onToggleMethod={handleToggleMethod}
+                onSelectPeerTicker={handleChooseTicker}
               />
             </>
           )}

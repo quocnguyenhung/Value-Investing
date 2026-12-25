@@ -129,6 +129,9 @@ def _extract_valuation_entry(
     mc_tickers: dict[str, dict[str, int]],
     prices_map: dict[str, int],
     shares_map: dict[str, int],
+    adtv_map: dict[str, int],
+    betas_map: dict[str, float],
+    bank_ratios_map: dict[str, dict[str, float]],
 ) -> dict[str, Any] | None:
     meta = payload.get("meta") or {}
     ticker = str(meta.get("ticker") or "").upper().strip()
@@ -199,6 +202,7 @@ def _extract_valuation_entry(
         "htm": _to_million(htm_net),
         "htmProv": _to_million(htm_prov) if (htm_prov is not None and htm_prov < 0) else None,
         "ca": _to_million(_pick(bs_map, bs_period, ("11000",))),
+        "ar": _to_million(_pick(bs_map, bs_period, ("11310",))),
         "inv": _to_million(_pick(bs_map, bs_period, ("11400",))),
         "ip": _to_million(_pick(bs_map, bs_period, ("12400",))),
         "cip": _to_million(_pick(bs_map, bs_period, ("12460",))),
@@ -294,7 +298,7 @@ def _extract_valuation_entry(
         "div": _to_million(div_ttm),
     }
 
-    # 3. Các mốc lịch sử (5–8 năm) phục vụ so sánh P/E, P/B, EV/EBITDA, EV/EBIT lịch sử, ROE 5N, Cổ tức TB 3N
+    # 3. Các mốc lịch sử (5-10 năm) phục vụ so sánh bội số, biểu đồ Dải Định Giá (Band), Normalized Mid-Cycle & Con hào
     mc_hist = mc_tickers.get(ticker) or {}
     pe_hist: list[float] = []
     pb_hist: list[float] = []
@@ -303,12 +307,40 @@ def _extract_valuation_entry(
     roe_vals_5y: list[float] = []
     div_vals_3y: list[float] = []
     loss_yrs_3 = 0
+    val_series_rev: list[dict[str, Any]] = []
 
-    for idx, yr in enumerate(y_periods[:8]):
+    # Mid-Cycle Normalized 5-7Y accumulators
+    norm_ebit: list[float] = []
+    norm_ebitda: list[float] = []
+    norm_npm: list[float] = []
+    norm_fcf: list[float] = []
+    norm_oe: list[float] = []
+    norm_fcff: list[float] = []
+
+    # Moat quick-check 5Y accumulators (cho Scanner lọc Con hào x Giá rẻ)
+    moat_cfo_5y = 0.0
+    moat_np_5y = 0.0
+    moat_nopat_5y = 0.0
+    moat_ic_5y = 0.0
+    moat_gm_5y: list[float] = []
+    moat_cnt_5y = 0
+
+    for idx, yr in enumerate(y_periods[:10]):
         npm_y = _pick(y_is, yr, ("23000", "23003"))
+        np_y = _pick(y_is, yr, ("23003", "23000"))
         eq_y = _pick(y_bs, yr, ("14000",))
         nci_y = _pick(y_bs, yr, ("14240", "15000")) or 0.0
         eq_p_y = (eq_y - nci_y) if eq_y is not None else None
+        ebt_y = _pick(y_is, yr, ("23800",))
+        int_y = _pick(y_is, yr, ("22510",)) or 0.0
+        tax_y = _pick(y_is, yr, ("22070",))
+        if tax_y is None:
+            tax_y = _sum_opt([_pick(y_is, yr, ("22051",)), _pick(y_is, yr, ("22052",))])
+        dep_y = _pick(y_cf, yr, ("22230",)) or 0.0
+        cfo_y = _pick(y_cf, yr, ("32000",))
+        cap_raw_y = _pick(y_cf, yr, ("32100",))
+        cap_y = max(0.0, -cap_raw_y) if cap_raw_y is not None else 0.0
+        t_y = min(0.5, max(0.0, tax_y / ebt_y)) if (ebt_y and ebt_y > 0 and tax_y is not None) else 0.2
 
         if idx < 3:
             if npm_y is not None and npm_y < 0:
@@ -317,7 +349,8 @@ def _extract_valuation_entry(
             if raw_div_y is not None:
                 div_vals_3y.append(max(0.0, -raw_div_y))
 
-        if idx < 5 and npm_y is not None and eq_p_y is not None and eq_p_y > 0:
+        yr_roe: float | None = None
+        if npm_y is not None and eq_p_y is not None and eq_p_y > 0:
             prev_eq = _pick(y_bs, y_periods[idx + 1], ("14000",)) if idx + 1 < len(y_periods) else eq_y
             prev_nci = (
                 (_pick(y_bs, y_periods[idx + 1], ("14240", "15000")) or 0.0)
@@ -327,15 +360,64 @@ def _extract_valuation_entry(
             prev_eq_p = (prev_eq - prev_nci) if prev_eq is not None else eq_p_y
             avg_eq_p = (eq_p_y + prev_eq_p) / 2.0
             if avg_eq_p > 0:
-                roe_vals_5y.append((npm_y / avg_eq_p) * 100.0)
+                yr_roe = (npm_y / avg_eq_p) * 100.0
+                if idx < 5:
+                    roe_vals_5y.append(yr_roe)
+
+        # Mid-Cycle Normalized 5-7Y
+        if idx < 7:
+            if npm_y is not None:
+                norm_npm.append(npm_y)
+            if ctype == "corp":
+                if ebt_y is not None:
+                    ebit_yr = ebt_y + max(0.0, int_y)
+                    norm_ebit.append(ebit_yr)
+                    norm_ebitda.append(ebit_yr + max(0.0, dep_y))
+                if cfo_y is not None:
+                    norm_fcf.append(cfo_y - cap_y)
+                    norm_oe.append(cfo_y - max(0.0, dep_y))
+                    norm_fcff.append(cfo_y + max(0.0, int_y) * (1.0 - t_y) - cap_y)
+
+        # Moat 5Y quick metrics
+        if idx < 5 and ctype == "corp":
+            rev_y = _pick(y_is, yr, ("21001", "21000"))
+            gp_y = _pick(y_is, yr, ("23100",))
+            if rev_y and rev_y > 0 and gp_y is not None:
+                moat_gm_5y.append((gp_y / rev_y) * 100.0)
+            if cfo_y is not None and np_y is not None:
+                moat_cfo_5y += cfo_y
+                moat_np_5y += np_y
+            if ebt_y is not None and eq_y is not None:
+                ebit_yr = ebt_y + max(0.0, int_y)
+                nopat_yr = ebit_yr * (1.0 - t_y)
+                sd_y = _pick(y_bs, yr, ("13110",)) or 0.0
+                ld_y = _pick(y_bs, yr, ("13340",)) or 0.0
+                c_y = _pick(y_bs, yr, ("11100",)) or 0.0
+                htm_g_y = _pick(y_bs, yr, ("412320",)) or 0.0
+                htm_p_y = _pick(y_bs, yr, ("11457",)) or 0.0
+                htm_y = max(0.0, htm_g_y + min(0.0, htm_p_y))
+                op_c = min(c_y, 0.03 * max(0.0, rev_y or 0.0))
+                ic_yr = eq_y + sd_y + ld_y - (htm_y + max(0.0, c_y - op_c))
+                moat_nopat_5y += nopat_yr
+                moat_ic_5y += ic_yr
+                moat_cnt_5y += 1
 
         mc_y_m = mc_hist.get(yr)
+        yr_pe: float | None = None
+        yr_pb: float | None = None
+        yr_ev_ebit: float | None = None
         if mc_y_m and mc_y_m > 0:
             mc_y = mc_y_m * 1e6
             if npm_y is not None and npm_y > 0:
-                pe_hist.append(mc_y / npm_y)
+                pe_v = mc_y / npm_y
+                pe_hist.append(pe_v)
+                if 1.0 <= pe_v <= 80.0:
+                    yr_pe = round(pe_v, 2)
             if eq_p_y is not None and eq_p_y > 0:
-                pb_hist.append(mc_y / eq_p_y)
+                pb_v = mc_y / eq_p_y
+                pb_hist.append(pb_v)
+                if 0.1 <= pb_v <= 20.0:
+                    yr_pb = round(pb_v, 2)
             if ctype == "corp":
                 sd_y = _pick(y_bs, yr, ("13110",)) or 0.0
                 ld_y = _pick(y_bs, yr, ("13340",)) or 0.0
@@ -344,23 +426,33 @@ def _extract_valuation_entry(
                 htm_p_y = _pick(y_bs, yr, ("11457",)) or 0.0
                 htm_y = max(0.0, htm_g_y + min(0.0, htm_p_y))
                 ev_y = mc_y + sd_y + ld_y + nci_y - c_y - htm_y
-                ebt_y = _pick(y_is, yr, ("23800",))
-                int_y = _pick(y_is, yr, ("22510",)) or 0.0
-                dep_y = _pick(y_cf, yr, ("22230",)) or 0.0
                 if ev_y > 0 and ebt_y is not None:
                     ebit_y = ebt_y + max(0.0, int_y)
                     ebitda_y = ebit_y + max(0.0, dep_y)
                     if ebit_y > 0:
-                        ev_ebit_hist.append(ev_y / ebit_y)
+                        ev_ebit_v = ev_y / ebit_y
+                        ev_ebit_hist.append(ev_ebit_v)
+                        if 1.0 <= ev_ebit_v <= 60.0:
+                            yr_ev_ebit = round(ev_ebit_v, 2)
                     if ebitda_y > 0:
                         ev_ebitda_hist.append(ev_y / ebitda_y)
+            if yr.isdigit() and (yr_pe is not None or yr_pb is not None or yr_ev_ebit is not None):
+                val_series_rev.append(
+                    {
+                        "y": int(yr),
+                        "pe": yr_pe,
+                        "pb": yr_pb,
+                        "evEbit": yr_ev_ebit,
+                        "roe": round(yr_roe, 1) if yr_roe is not None else None,
+                    }
+                )
 
     div_3y_avg = (sum(div_vals_3y) / len(div_vals_3y)) if div_vals_3y else None
     div_last_y_raw = _pick(y_cf, y_periods[0], div_codes) if y_periods else None
     div_last_y = None if div_last_y_raw is None else max(0.0, -div_last_y_raw)
     roe_5y_avg = round(sum(roe_vals_5y) / len(roe_vals_5y), 1) if roe_vals_5y else None
 
-    # CAGR 5 năm (hoặc tối đa hiện có đến 5 năm)
+    # CAGR 5 năm (hoặc tối đa hiện có đến 5 năm) + tốc độ pha loãng vốn góp (14110)
     span_idx = min(5, len(y_periods) - 1) if len(y_periods) >= 2 else 0
     rev_cagr_5y = (
         _cagr(_pick(y_is, y_periods[0], rev_codes), _pick(y_is, y_periods[span_idx], rev_codes), span_idx)
@@ -372,8 +464,117 @@ def _extract_valuation_entry(
         if span_idx > 0
         else None
     )
+    dil_cagr_5y = (
+        _cagr(_pick(y_bs, y_periods[0], ("14110",)), _pick(y_bs, y_periods[span_idx], ("14110",)), span_idx)
+        if span_idx > 0
+        else None
+    )
 
-    # 4. Dữ liệu thị trường mới nhất (Giá VNĐ, Số CP lưu hành N, Vốn hóa triệu VNĐ)
+    # Normalized Mid-Cycle 5-7Y summary (triệu VNĐ)
+    norm_out = {
+        "yrs": min(7, len(y_periods)),
+        "ebit": _to_million(sum(norm_ebit) / len(norm_ebit)) if norm_ebit else None,
+        "ebitda": _to_million(sum(norm_ebitda) / len(norm_ebitda)) if norm_ebitda else None,
+        "npm": _to_million(sum(norm_npm) / len(norm_npm)) if norm_npm else None,
+        "fcf": _to_million(sum(norm_fcf) / len(norm_fcf)) if norm_fcf else None,
+        "oe": _to_million(sum(norm_oe) / len(norm_oe)) if norm_oe else None,
+        "fcff": _to_million(sum(norm_fcff) / len(norm_fcff)) if norm_fcff else None,
+    }
+
+    # Bank deep-dive metrics (nếu ct == 'bank')
+    bk_out: dict[str, float | None] | None = None
+    if ctype == "bank":
+        vnd_bk = bank_ratios_map.get(ticker) or {}
+        nii_t = _sum_periods(is_src_map, is_src_periods, ("421900",))
+        toi_t = _sum_periods(is_src_map, is_src_periods, ("421701",))
+        opex_t = _sum_periods(is_src_map, is_src_periods, ("22200",))
+        prov_t = _sum_periods(is_src_map, is_src_periods, ("422900",))
+        ta_b = _pick(bs_map, bs_period, ("12700",))
+        eq_b = _pick(bs_map, bs_period, ("14000",))
+        loans_b = _pick(bs_map, bs_period, ("412100", "412000"))
+        dep_b = _pick(bs_map, bs_period, ("413300",))
+        cir_b = round((abs(opex_t) / toi_t) * 100.0, 1) if (opex_t is not None and toi_t and toi_t > 0) else None
+        nii_sh = round((nii_t / toi_t) * 100.0, 1) if (nii_t is not None and toi_t and toi_t > 0) else None
+        cc_b = round((abs(prov_t) / loans_b) * 100.0, 2) if (prov_t is not None and loans_b and loans_b > 0) else None
+        roa_b = round((npm_ttm / ta_b) * 100.0, 2) if (npm_ttm is not None and ta_b and ta_b > 0) else None
+        ldr_c = round((loans_b / dep_b) * 100.0, 1) if (loans_b and dep_b and dep_b > 0) else None
+        eqta_c = round((eq_b / ta_b) * 100.0, 2) if (eq_b is not None and ta_b and ta_b > 0) else None
+        loan_gr = None
+        if len(y_periods) >= 2:
+            l0 = _pick(y_bs, y_periods[0], ("412100", "412000"))
+            l1 = _pick(y_bs, y_periods[1], ("412100", "412000"))
+            if l0 and l1 and l1 > 0:
+                loan_gr = round(((l0 - l1) / l1) * 100.0, 1)
+        nim_v = vnd_bk.get("nim")
+        if nim_v is None and nii_t is not None and ta_b and ta_b > 0:
+            nim_v = round((nii_t / (ta_b * 0.85)) * 100.0, 2)
+        bk_out = {
+            "nim": nim_v,
+            "cir": cir_b,
+            "npl": vnd_bk.get("npl"),
+            "llr": vnd_bk.get("llr"),
+            "overdue": vnd_bk.get("overdue"),
+            "ldr": vnd_bk.get("ldr") if vnd_bk.get("ldr") is not None else ldr_c,
+            "eqToTa": vnd_bk.get("eqToTa") if vnd_bk.get("eqToTa") is not None else eqta_c,
+            "roa": roa_b,
+            "creditCost": cc_b,
+            "loanGrowth": loan_gr,
+            "niiShare": nii_sh,
+        }
+
+    # Moat quick-summary cho Scanner (Con hào x Giá rẻ)
+    roic_5y = (
+        round((moat_nopat_5y / moat_ic_5y) * 100.0, 1)
+        if (moat_cnt_5y > 0 and moat_ic_5y > 0)
+        else (100.0 if (moat_cnt_5y > 0 and moat_nopat_5y > 0) else None)
+    )
+    cfo_ni_5y = round(moat_cfo_5y / moat_np_5y, 2) if (moat_np_5y > 0) else None
+    gm_5y = round(sum(moat_gm_5y) / len(moat_gm_5y), 1) if moat_gm_5y else None
+    net_cash_flag = (
+        ((bs_out["sd"] or 0) + (bs_out["ld"] or 0)) <= ((bs_out["c"] or 0) + (bs_out["htm"] or 0))
+        if ctype == "corp"
+        else False
+    )
+    moat_pts = 0
+    moat_max = 0
+    moat_rf = 0
+    if ctype == "corp":
+        if roic_5y is not None:
+            moat_max += 3
+            if roic_5y >= 20: moat_pts += 3
+            elif roic_5y >= 15: moat_pts += 2.2
+            elif roic_5y >= 10: moat_pts += 1
+            else: moat_rf += 1
+        if cfo_ni_5y is not None:
+            moat_max += 3
+            if cfo_ni_5y >= 1.1: moat_pts += 3
+            elif cfo_ni_5y >= 1.0: moat_pts += 2.2
+            elif cfo_ni_5y >= 0.8: moat_pts += 1
+            else: moat_rf += 1
+        if gm_5y is not None:
+            moat_max += 3
+            if gm_5y >= 40: moat_pts += 3
+            elif gm_5y >= 25: moat_pts += 2.2
+            elif gm_5y >= 20: moat_pts += 1
+            else: moat_rf += 1
+        if roe_5y_avg is not None:
+            moat_max += 3
+            if roe_5y_avg >= 20: moat_pts += 3
+            elif roe_5y_avg >= 15: moat_pts += 2.2
+            elif roe_5y_avg >= 10: moat_pts += 1
+            else: moat_rf += 1
+        moat_max += 2
+        if net_cash_flag:
+            moat_pts += 2
+        else:
+            nd_m = (bs_out["sd"] or 0) + (bs_out["ld"] or 0) - (bs_out["c"] or 0) - (bs_out["htm"] or 0)
+            if (ttm_out["npm"] or 0) > 0 and nd_m / (ttm_out["npm"] or 1) <= 4:
+                moat_pts += 1.4
+            elif (ttm_out["npm"] or 0) <= 0 or nd_m / max(1, ttm_out["npm"] or 1) > 5:
+                moat_rf += 1
+    moat_score = int(round((moat_pts / moat_max) * 100)) if moat_max > 0 else None
+
+    # 4. Dữ liệu thị trường mới nhất (Giá VNĐ, Số CP lưu hành N, Vốn hóa triệu VNĐ, ADTV20, Beta)
     price_vnd = prices_map.get(ticker)
     shares_n = shares_map.get(ticker)
     mc_latest_m = mc_hist.get("latest")
@@ -391,6 +592,7 @@ def _extract_valuation_entry(
         "gYrs": span_idx,
         "revG5": rev_cagr_5y,
         "npmG5": npm_cagr_5y,
+        "dilG5": dil_cagr_5y,
         "peMed": _safe_median(pe_hist, 2.0, 60.0),
         "pbMed": _safe_median(pb_hist, 0.2, 15.0),
         "evEbitdaMed": _safe_median(ev_ebitda_hist, 1.5, 40.0),
@@ -398,7 +600,7 @@ def _extract_valuation_entry(
         "loss3": loss_yrs_3,
     }
 
-    return {
+    out_entry: dict[str, Any] = {
         "t": ticker,
         "n": meta.get("short_name") or meta.get("name") or ticker,
         "fn": meta.get("name") or ticker,
@@ -410,10 +612,25 @@ def _extract_valuation_entry(
         "p": price_vnd,
         "sh": shares_n,
         "mc": mc_latest_m,
+        "adtv": adtv_map.get(ticker),
+        "beta": betas_map.get(ticker),
         "bs": bs_out,
         "ttm": ttm_out,
         "h": hist_out,
+        "norm": norm_out,
+        "ser": list(reversed(val_series_rev)),
+        "moat": {
+            "score": moat_score,
+            "rf": moat_rf,
+            "roic5": roic_5y,
+            "cfoNi5": cfo_ni_5y,
+            "gm5": gm_5y,
+            "netCash": net_cash_flag,
+        },
     }
+    if bk_out is not None:
+        out_entry["bk"] = bk_out
+    return out_entry
 
 
 def _compute_industry_benchmarks(items: list[dict[str, Any]]) -> dict[str, dict[str, float | int | None]]:
@@ -486,6 +703,9 @@ def build_valuation_dataset(
     mc_tickers: dict[str, dict[str, int]] = {}
     prices_map: dict[str, int] = {}
     shares_map: dict[str, int] = {}
+    adtv_map: dict[str, int] = {}
+    betas_map: dict[str, float] = {}
+    bank_ratios_map: dict[str, dict[str, float]] = {}
     price_date: str | None = None
 
     if mc_path.exists():
@@ -494,6 +714,9 @@ def build_valuation_dataset(
             mc_tickers = mc_raw.get("tickers") or {}
             prices_map = mc_raw.get("prices") or {}
             shares_map = mc_raw.get("shares") or {}
+            adtv_map = mc_raw.get("adtv20") or {}
+            betas_map = mc_raw.get("betas") or {}
+            bank_ratios_map = mc_raw.get("bank_ratios") or {}
             price_date = mc_raw.get("price_date") or mc_raw.get("latest_date")
         except Exception:
             pass
@@ -507,7 +730,9 @@ def build_valuation_dataset(
             payload = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             continue
-        entry = _extract_valuation_entry(payload, mc_tickers, prices_map, shares_map)
+        entry = _extract_valuation_entry(
+            payload, mc_tickers, prices_map, shares_map, adtv_map, betas_map, bank_ratios_map
+        )
         if not entry:
             continue
         if entry["p"] and entry["sh"]:

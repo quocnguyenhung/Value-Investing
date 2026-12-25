@@ -12,11 +12,13 @@ export type ValuationMethodId =
   | 'ddm'
   | 'pe'
   | 'pb_roe'
+  | 'rim'
   | 'ev_ebitda'
   | 'ev_ebit'
   | 'fcf_yield'
   | 'rnav'
-  | 'ncav';
+  | 'ncav'
+  | 'nnwc';
 
 export interface ValuationBSRaw {
   p: string;              // Kỳ BCTC (VD: "2026-Q3" hoặc "2025")
@@ -25,6 +27,7 @@ export interface ValuationBSRaw {
   htm: number | null;     // Mã 123 ròng: ĐT nắm giữ đến ngày đáo hạn NH (đã trừ 11457)
   htmProv: number | null; // 11457 (TT99): Dự phòng HTM NH (nếu có, số âm)
   ca: number | null;      // Mã 100: Tài sản ngắn hạn
+  ar?: number | null;     // Mã 131: Phải thu ngắn hạn KH (cho Klarman NNWC)
   inv: number | null;     // Mã 140: Hàng tồn kho
   ip: number | null;      // Mã 230: Bất động sản đầu tư
   cip: number | null;     // Mã 242: Chi phí XDCB dở dang
@@ -69,11 +72,53 @@ export interface ValuationHistoryRaw {
   gYrs?: number;              // Số năm thực tế tính CAGR (VD: 5 hoặc 3 nếu DN mới lên sàn)
   revG5: number | null;       // CAGR Doanh thu (theo gYrs năm) (%)
   npmG5: number | null;       // CAGR LNST mẹ 5 năm (%)
+  dilG5?: number | null;      // CAGR Vốn góp (14110) 5 năm - đo tốc độ pha loãng CP (%)
   peMed: number | null;       // Trung vị P/E lịch sử 5-8 năm
   pbMed: number | null;       // Trung vị P/B lịch sử 5-8 năm
   evEbitdaMed: number | null; // Trung vị EV/EBITDA lịch sử
   evEbitMed: number | null;   // Trung vị EV/EBIT lịch sử
   loss3: number;              // Số năm lỗ trong 3 năm gần nhất
+}
+
+export interface ValuationNormalizedRaw {
+  yrs: number;
+  ebit: number | null;
+  ebitda: number | null;
+  npm: number | null;
+  fcf: number | null;
+  oe: number | null;
+  fcff: number | null;
+}
+
+export interface ValuationHistoryPoint {
+  y: number;
+  pe: number | null;
+  pb: number | null;
+  evEbit: number | null;
+  roe: number | null;
+}
+
+export interface ValuationMoatSummary {
+  score: number | null;
+  rf: number;
+  roic5: number | null;
+  cfoNi5: number | null;
+  gm5: number | null;
+  netCash: boolean;
+}
+
+export interface ValuationBankRaw {
+  nim: number | null;
+  cir: number | null;
+  npl: number | null;
+  llr: number | null;
+  overdue: number | null;
+  ldr: number | null;
+  eqToTa: number | null;
+  roa: number | null;
+  creditCost: number | null;
+  loanGrowth: number | null;
+  niiShare: number | null;
 }
 
 export interface ValuationTickerRaw {
@@ -85,12 +130,18 @@ export interface ValuationTickerRaw {
   indd: string;
   icb: string;
   ct: CompanyType;
-  p: number | null;  // Thị giá đóng cửa mới nhất (VNĐ)
-  sh: number | null; // Số cổ phiếu đang lưu hành (N)
-  mc: number | null; // Vốn hóa (triệu VNĐ)
+  p: number | null;    // Thị giá đóng cửa mới nhất (VNĐ)
+  sh: number | null;   // Số cổ phiếu đang lưu hành (N)
+  mc: number | null;   // Vốn hóa (triệu VNĐ)
+  adtv?: number | null; // Thanh khoản TB 20 phiên (triệu VNĐ/phiên)
+  beta?: number | null; // Beta thị trường (cho WACC Builder)
   bs: ValuationBSRaw;
   ttm: ValuationTTMRaw;
   h: ValuationHistoryRaw;
+  norm?: ValuationNormalizedRaw;
+  ser?: ValuationHistoryPoint[];
+  moat?: ValuationMoatSummary;
+  bk?: ValuationBankRaw;
 }
 
 export interface IndustryBenchmark {
@@ -115,6 +166,7 @@ export interface ValuationDataset {
 }
 
 export type DcfCashFlowMode = 'fcf' | 'owner_earnings' | 'fcff';
+export type DcfTerminalMode = 'gordon' | 'exit_multiple';
 export type DdmBaseMode = 'avg3y' | 'ttm' | 'last_year' | 'custom';
 
 export interface RnavAdjustmentItem {
@@ -129,12 +181,20 @@ export interface ValuationAssumptions {
   // Thị trường (có thể sửa tay để mô phỏng)
   priceVnd: number;
   shares: number;
-  // 1. DCF
+  // Chế độ Thu nhập chuẩn hóa chu kỳ 5-7 năm (Mid-Cycle cho ngành thép, hóa chất, vận tải...)
+  useNormalizedMidCycle: boolean;
+  // 1. DCF + WACC Builder + Exit Multiple
   dcfMode: DcfCashFlowMode;
+  dcfTerminalMode: DcfTerminalMode;
+  dcfExitMultiple: number; // EV/EBITDA hoặc P/FCF cuối năm 5 khi chọn Exit Multiple
   dcfGrowth5Y: number;     // %/năm (VD: 10)
   dcfTerminalG: number;    // %/năm (VD: 3.5)
   dcfDiscountR: number;    // %/năm (VD: 13 cho FCFE, 11 cho WACC FCFF)
   dcfCustomCf0B: number | null; // Tỷ VNĐ nếu muốn tự nhập dòng tiền gốc
+  waccRiskFreePct: number; // Trái phiếu CP VN 10Y (~3.0%)
+  waccErpPct: number;      // Equity Risk Premium VN (~8.5%)
+  waccBeta: number;        // Beta CP (lấy tự động từ VNDirect hoặc 1.0)
+  waccCostOfDebtPct: number; // Chi phí nợ vay trước thuế (~8.5%)
   // 2. DDM
   ddmMode: DdmBaseMode;
   ddmCustomD0: number;     // VNĐ/cp
@@ -142,13 +202,16 @@ export interface ValuationAssumptions {
   ddmDiscountR: number;    // %/năm (VD: 12)
   // 3. P/E & PEG
   peStripExtraordinary: boolean;
+  peExtraFinGainB: number; // Trừ thêm lãi tài chính bất thường (bán công ty con/CP trong Mã 21, tỷ VNĐ)
   peBonusFundPct: number;  // % trích quỹ khen thưởng phúc lợi (0..15)
   peExpectedGrowth: number; // % tăng trưởng EPS kỳ vọng
   peTargetMultiple: number;
-  // 4. P/B gắn với ROE
+  // 4. P/B gắn với ROE & Residual Income (Ngân hàng)
   pbSustainableRoe: number; // %
   pbGrowth: number;         // %
   pbCostOfEquity: number;   // %
+  rimFadeYears: number;     // Số năm duy trì ROE vượt trội (3-10N, mặc định 5N)
+  rimTerminalRoe: number;   // ROE dài hạn sau giai đoạn vượt trội (mặc định ~cost of equity)
   // 5. EV/EBITDA & EV/EBIT
   targetEvEbitda: number;
   targetEvEbit: number;
@@ -161,6 +224,12 @@ export interface ValuationAssumptions {
   rnavItems: RnavAdjustmentItem[];
   rnavTaxPct: number;          // 20%
   rnavDelayDiscountPct: number; // 0..35% chiết khấu tiến độ
+  // 3 Kịch bản Bear / Base / Bull (Xác suất tổng = 100%)
+  scenarioBearProb: number;    // VD: 25%
+  scenarioBaseProb: number;    // VD: 50%
+  scenarioBullProb: number;    // VD: 25%
+  scenarioBearHaircutPct: number; // Hệ số chiết khấu Bear so với Base (VD: -30%)
+  scenarioBullBoostPct: number;   // Hệ số tăng Bull so với Base (VD: +25%)
   // Reverse DCF, Expected Return & Margin of Safety
   reverseDcfYears: 5 | 10;
   expectedReturnHorizon: 3 | 5; // Khung nắm giữ quy đổi lợi nhuận kỳ vọng %/năm cho bội số & RNAV
@@ -216,6 +285,55 @@ export interface ValuationBaseMetrics {
   ncavPerShare: number | null;
   grahamBuyPrice: number | null;
   priceToNcav: number | null;
+  nnwcB: number | null;
+  nnwcPerShare: number | null;
+  priceToNnwc: number | null;
+  adtv20B: number | null;
+  isNormalizedActive: boolean;
+}
+
+export interface WaccBreakdown {
+  costOfEquityPct: number;
+  afterTaxCostOfDebtPct: number;
+  equityWeightPct: number;
+  debtWeightPct: number;
+  waccPct: number;
+}
+
+export interface ScenarioValuationSummary {
+  bearPrice: number | null;
+  basePrice: number | null;
+  bullPrice: number | null;
+  expectedPrice: number | null;
+  bearDownsidePct: number | null;
+  expectedUpsidePct: number | null;
+  asymmetryRatio: number | null; // |Bull Upside| / |Bear Downside|
+}
+
+export interface ResidualIncomeResult {
+  valid: boolean;
+  reason?: string;
+  bvps0: number | null;
+  pvResidualB: number;
+  pvTerminalResidualB: number;
+  fairPrice: number | null;
+  impliedPB: number | null;
+}
+
+export interface PeerComparisonRow {
+  ticker: string;
+  name: string;
+  exchange: Exchange;
+  isTarget: boolean;
+  marketCapB: number;
+  pe: number | null;
+  pb: number | null;
+  evEbit: number | null;
+  roe: number | null;
+  fcfYield: number | null;
+  netDebtToEq: number | null;
+  moatScore: number | null;
+  adtv20B: number | null;
 }
 
 export interface DcfResult {
@@ -292,6 +410,9 @@ export interface FullValuationResult {
     reason?: string;
     warning?: string;
   };
+  wacc: WaccBreakdown;
+  rim: ResidualIncomeResult;
+  scenarios: ScenarioValuationSummary;
   evMultiples: {
     evB: number;
     finIncomeB: number;
@@ -330,6 +451,10 @@ export interface FullValuationResult {
     grahamBuyPrice: number | null;
     priceToNcav: number | null;
     isCigarButt: boolean;
+    nnwcB: number | null;
+    nnwcPerShare: number | null;
+    priceToNnwc: number | null;
+    isKlarmanNetNet: boolean;
     qualityWarning: string | null;
   };
   reverseDcf: ReverseDcfResult;

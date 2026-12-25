@@ -281,6 +281,83 @@ export function ScreenerTickerDrawer({
             </div>
           </div>
 
+          {/* Cầu nối Định giá, Thanh khoản, Cổ tức & Pha loãng */}
+          <div className="rounded-xl border border-primary/25 bg-primary/[0.03] p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+            <div>
+              <div className="text-[10px] text-muted-foreground">P/E • P/B • EV/EBIT</div>
+              <div className="font-bold mt-0.5">
+                {extra.peTtm !== null ? `${fmtNum(extra.peTtm, 1)}×` : '-'} /{' '}
+                {extra.pbLatest !== null ? `${fmtNum(extra.pbLatest, 2)}×` : '-'} /{' '}
+                {extra.isEvNegative
+                  ? 'EV≤0'
+                  : extra.evEbitTtm !== null
+                    ? `${fmtNum(extra.evEbitTtm, 1)}×`
+                    : '-'}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground">FCF Yield • Cổ tức</div>
+              <div className="font-bold mt-0.5">
+                {extra.fcfYieldPct !== null ? `${fmtNum(extra.fcfYieldPct, 1)}%` : '-'} •{' '}
+                {extra.divYieldPct !== null ? `${fmtNum(extra.divYieldPct, 1)}%` : '-'}
+                {extra.divConsecutiveYears > 0 ? ` (${extra.divConsecutiveYears}N)` : ''}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground">Thanh khoản TB 20P</div>
+              <div
+                className={cn(
+                  'font-bold mt-0.5',
+                  extra.adtv20B !== null && extra.adtv20B < 0.2
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : ''
+                )}
+              >
+                {extra.adtv20B !== null ? `${fmtNum(extra.adtv20B, 2)} tỷ/P` : '-'}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-muted-foreground">CAGR LN • Pha loãng 5N</div>
+              <div className="font-bold mt-0.5">
+                {extra.npmCagrPct !== null
+                  ? `${extra.npmCagrPct >= 0 ? '+' : ''}${fmtNum(extra.npmCagrPct, 1)}%`
+                  : '-'}{' '}
+                /{' '}
+                <span
+                  className={
+                    extra.shareDilutionCagrPct !== null && extra.shareDilutionCagrPct > 15
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : ''
+                  }
+                >
+                  {extra.shareDilutionCagrPct !== null
+                    ? `+${fmtNum(extra.shareDilutionCagrPct, 1)}%`
+                    : '-'}
+                </span>
+              </div>
+            </div>
+            {(extra.priceToNnwc !== null || extra.cccDays !== null || extra.oneDollarEquityIssuedB !== null) && (
+              <div className="col-span-2 sm:col-span-4 flex flex-wrap gap-x-4 gap-y-1 pt-1.5 border-t border-border/50 text-[11px] text-muted-foreground">
+                {extra.priceToNnwc !== null && (
+                  <span>
+                    Giá/NNWC (Klarman): <strong className="text-foreground">{fmtNum(extra.priceToNnwc, 2)}×</strong>
+                  </span>
+                )}
+                {extra.cccDays !== null && (
+                  <span>
+                    Chu kỳ tiền mặt (CCC): <strong className="text-foreground">{extra.cccDays} ngày</strong>
+                  </span>
+                )}
+                {extra.oneDollarEquityIssuedB !== null && (
+                  <span>
+                    Đã trừ phát hành CP (Mã 31):{' '}
+                    <strong className="text-foreground">{fmtBillion(extra.oneDollarEquityIssuedB)}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Industry Exception Notice */}
           {exceptionType !== 'none' && (
             <div className={cn('rounded-xl border p-3 text-xs space-y-1.5', excMeta.badgeClass)}>

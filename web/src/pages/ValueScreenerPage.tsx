@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   BarChart3,
+  Bookmark,
   BookOpen,
   Calculator,
   CalendarRange,
@@ -17,12 +18,17 @@ import {
   Gem,
   GraduationCap,
   Info,
+  Landmark,
   RotateCcw,
+  Save,
   Search,
   ShieldCheck,
   Sparkles,
+  Star,
+  Trash2,
   X,
 } from 'lucide-react';
+import { BankScreenerPanel } from '@/components/BankScreenerPanel';
 import { ScreenerFilterPanel } from '@/components/ScreenerFilterPanel';
 import {
   ReferenceCheatSheetModal,
@@ -35,6 +41,14 @@ import { Card } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/select';
 import { fetchValueScreener } from '@/lib/dataClient';
 import { exportScreenerToCSV, exportScreenerToExcel } from '@/lib/exportExcel';
+import {
+  deleteCustomScreenerPreset,
+  loadSavedScreenerPresets,
+  loadWatchlist,
+  saveCustomScreenerPreset,
+  toggleWatchlistTicker,
+  type SavedScreenerPreset,
+} from '@/lib/storage';
 import {
   countActiveRules,
   createDefaultRules,
@@ -68,17 +82,28 @@ interface ValueScreenerPageProps {
   onOpenCommandSearch: () => void;
 }
 
-type ColumnView = 'overview' | CriterionGroupId | 'all';
+type ColumnView = 'overview' | 'valuation' | CriterionGroupId | 'all';
 type SortKey =
   | 'moatScore'
   | 'ticker'
   | 'marketCap'
   | 'revenue'
+  | 'adtv20B'
+  | 'peTtm'
+  | 'pbLatest'
+  | 'evEbitTtm'
+  | 'fcfYieldPct'
+  | 'divYieldPct'
+  | 'priceToNnwc'
+  | 'revCagrPct'
+  | 'npmCagrPct'
+  | 'shareDilutionCagrPct'
   | 'ronta'
   | 'debtToEquity'
   | 'ownerEarnings'
   | 'buyerPrepayment'
   | 'inventoryTurnover'
+  | 'cccDays'
   | CriterionId;
 
 const HORIZONS: HorizonYears[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -87,6 +112,7 @@ const PAGE_STEP = 50;
 
 const COLUMN_VIEWS: Array<{ id: ColumnView; label: string }> = [
   { id: 'overview', label: 'Tổng quan' },
+  { id: 'valuation', label: 'Định giá & Thanh khoản' },
   { id: 'balance_sheet', label: 'Nhóm 1: CĐKT' },
   { id: 'income_statement', label: 'Nhóm 2: KQKD' },
   { id: 'cash_flow', label: 'Nhóm 3: LCTT' },
@@ -143,14 +169,32 @@ export function ValueScreenerPage({
   const [filterState, setFilterState] = useState<ScreenerFilterState>(() =>
     createInitialFilterState()
   );
+  const [screenerMode, setScreenerMode] = useState<'corp' | 'bank'>('corp');
   const [activePreset, setActivePreset] = useState<PresetKey | null>('all');
   const [showCriteriaPanel, setShowCriteriaPanel] = useState(true);
+  const [showValuationStrip, setShowValuationStrip] = useState(true);
   const [showCheatSheet, setShowCheatSheet] = useState(false);
   const [columnView, setColumnView] = useState<ColumnView>('overview');
   const [sortKey, setSortKey] = useState<SortKey>('moatScore');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [limit, setLimit] = useState(PAGE_STEP);
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
+  const [watchlist, setWatchlist] = useState<string[]>(() => loadWatchlist());
+  const [savedPresets, setSavedPresets] = useState<SavedScreenerPreset[]>(() =>
+    loadSavedScreenerPresets()
+  );
+  const [presetNameInput, setPresetNameInput] = useState('');
+  const [showSavePreset, setShowSavePreset] = useState(false);
+
+  const watchlistSet = useMemo(() => new Set(watchlist), [watchlist]);
+  const handleToggleWatchlist = (ticker: string) => {
+    setWatchlist((prev) => toggleWatchlistTicker(prev, ticker));
+  };
+
+  const bankItems = useMemo(
+    () => (dataset ? dataset.items.filter((it) => it.ct === 'bank') : []),
+    [dataset]
+  );
 
   useEffect(() => {
     let active = true;
@@ -218,12 +262,12 @@ export function ValueScreenerPage({
   const filteredStocks = useMemo(() => {
     const q = stripAccents(filterState.search);
     return evaluatedAll.filter((s) => {
-      if (!matchesScreenerFilters(s, filterState)) return false;
+      if (!matchesScreenerFilters(s, filterState, watchlistSet)) return false;
       if (!q) return true;
       const hay = stripAccents(`${s.raw.t} ${s.raw.n} ${s.raw.fn} ${s.raw.ind} ${s.raw.indd}`);
       return hay.includes(q);
     });
-  }, [evaluatedAll, filterState]);
+  }, [evaluatedAll, filterState, watchlistSet]);
 
   // Sắp xếp kết quả
   const sortedStocks = useMemo(() => {
@@ -232,11 +276,22 @@ export function ValueScreenerPage({
       if (sortKey === 'moatScore') return s.moatScore;
       if (sortKey === 'marketCap') return s.extra.latestMarketCapB;
       if (sortKey === 'revenue') return s.extra.latestRevenueB;
+      if (sortKey === 'adtv20B') return s.extra.adtv20B;
+      if (sortKey === 'peTtm') return s.extra.peTtm;
+      if (sortKey === 'pbLatest') return s.extra.pbLatest;
+      if (sortKey === 'evEbitTtm') return s.extra.evEbitTtm;
+      if (sortKey === 'fcfYieldPct') return s.extra.fcfYieldPct;
+      if (sortKey === 'divYieldPct') return s.extra.divYieldPct;
+      if (sortKey === 'priceToNnwc') return s.extra.priceToNnwc;
+      if (sortKey === 'revCagrPct') return s.extra.revCagrPct;
+      if (sortKey === 'npmCagrPct') return s.extra.npmCagrPct;
+      if (sortKey === 'shareDilutionCagrPct') return s.extra.shareDilutionCagrPct;
       if (sortKey === 'ronta') return s.extra.rontaAvg;
       if (sortKey === 'debtToEquity') return s.extra.debtToEquityLatest;
       if (sortKey === 'ownerEarnings') return s.extra.ownerEarningsToNi;
       if (sortKey === 'buyerPrepayment') return s.extra.buyerPrepaymentB;
       if (sortKey === 'inventoryTurnover') return s.extra.inventoryTurnover;
+      if (sortKey === 'cccDays') return s.extra.cccDays;
       return s.metrics[sortKey].value;
     };
 
@@ -379,7 +434,15 @@ export function ValueScreenerPage({
       } else if (key in CRITERIA_BY_ID) {
         const dir = CRITERIA_BY_ID[key as CriterionId].direction;
         setSortDir(dir === 'lower_better' ? 'asc' : 'desc');
-      } else if (key === 'debtToEquity') {
+      } else if (
+        key === 'debtToEquity' ||
+        key === 'peTtm' ||
+        key === 'pbLatest' ||
+        key === 'evEbitTtm' ||
+        key === 'priceToNnwc' ||
+        key === 'shareDilutionCagrPct' ||
+        key === 'cccDays'
+      ) {
         setSortDir('asc');
       } else {
         setSortDir('desc');
@@ -388,6 +451,7 @@ export function ValueScreenerPage({
   };
 
   const visibleCriteriaCols: CriterionId[] = useMemo(() => {
+    if (columnView === 'valuation') return [];
     if (columnView === 'overview') return OVERVIEW_CRITERIA;
     if (columnView === 'all') return CRITERIA_META.map((m) => m.id);
     return CRITERIA_META.filter((m) => m.group === columnView).map((m) => m.id);
@@ -563,32 +627,68 @@ export function ValueScreenerPage({
             </div>
 
             {dataset && (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => exportScreenerToCSV(sortedStocks, filterState)}
-                  disabled={sortedStocks.length === 0}
-                  className="h-8 px-2.5 text-xs"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>CSV</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={() => exportScreenerToExcel(sortedStocks, filterState)}
-                  disabled={sortedStocks.length === 0}
-                  className="h-8 px-2.5 text-xs"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5" />
-                  <span>Excel ({sortedStocks.length})</span>
-                </Button>
+              <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                <div className="inline-flex rounded-xl border bg-muted/55 p-0.5 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setScreenerMode('corp')}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition-all cursor-pointer whitespace-nowrap',
+                      screenerMode === 'corp'
+                        ? 'bg-card text-primary shadow-2xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <Gem className="h-3.5 w-3.5" />
+                    <span>Phi tài chính (13)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreenerMode('bank')}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition-all cursor-pointer whitespace-nowrap',
+                      screenerMode === 'bank'
+                        ? 'bg-card text-violet-600 dark:text-violet-400 shadow-2xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <Landmark className="h-3.5 w-3.5" />
+                    <span>Ngân hàng ({bankItems.length})</span>
+                  </button>
+                </div>
+
+                {screenerMode === 'corp' && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => exportScreenerToCSV(sortedStocks, filterState)}
+                      disabled={sortedStocks.length === 0}
+                      className="h-8 px-2.5 text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>CSV</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => exportScreenerToExcel(sortedStocks, filterState)}
+                      disabled={sortedStocks.length === 0}
+                      className="h-8 px-2.5 text-xs"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5" />
+                      <span>Excel ({sortedStocks.length})</span>
+                    </Button>
+                  </>
+                )}
               </div>
             )}
           </div>
+
+          {screenerMode === 'corp' && (
+            <>
 
           {/* Global 1–10 Year Horizon Segmented Selector */}
           <div className="rounded-xl border bg-muted/35 p-3 space-y-2">
@@ -665,11 +765,21 @@ export function ValueScreenerPage({
             )}
           </div>
 
-          {/* Strategy Presets */}
+          {/* Strategy Presets + Custom Saved Presets */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              <span>Bộ lọc mẫu nhanh (1 chạm)</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <span>Bộ lọc mẫu nhanh (1 chạm)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSavePreset((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold text-muted-foreground hover:border-primary/50 hover:text-primary cursor-pointer"
+              >
+                <Save className="h-3 w-3" />
+                <span>Lưu bộ lọc hiện tại</span>
+              </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SCREENER_PRESETS.map((preset) => {
@@ -691,7 +801,68 @@ export function ValueScreenerPage({
                   </button>
                 );
               })}
+
+              {savedPresets.map((sp) => (
+                <div
+                  key={sp.id}
+                  className="inline-flex items-center rounded-lg border border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivePreset(null);
+                      setFilterState({ ...createInitialFilterState(), ...sp.state });
+                      setLimit(PAGE_STEP);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold hover:bg-violet-500/15 cursor-pointer"
+                  >
+                    <Bookmark className="h-3 w-3" />
+                    <span>{sp.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSavedPresets(deleteCustomScreenerPreset(sp.id))}
+                    className="px-1.5 py-1.5 hover:bg-rose-500/20 hover:text-rose-600 cursor-pointer"
+                    title="Xóa bộ lọc đã lưu"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
             </div>
+
+            {showSavePreset && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-2">
+                <input
+                  type="text"
+                  value={presetNameInput}
+                  onChange={(e) => setPresetNameInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && presetNameInput.trim()) {
+                      setSavedPresets(saveCustomScreenerPreset(presetNameInput, filterState));
+                      setPresetNameInput('');
+                      setShowSavePreset(false);
+                    }
+                  }}
+                  placeholder="Đặt tên bộ lọc (VD: Hào rộng + Cổ tức > 7%)..."
+                  className="h-8 flex-1 min-w-[200px] rounded-md border border-input bg-background px-2.5 text-xs outline-none focus:border-ring"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    if (!presetNameInput.trim()) return;
+                    setSavedPresets(saveCustomScreenerPreset(presetNameInput, filterState));
+                    setPresetNameInput('');
+                    setShowSavePreset(false);
+                  }}
+                  className="h-8 text-xs"
+                >
+                  Lưu vào trình duyệt
+                </Button>
+              </div>
+            )}
+
             {activePreset && (
               <p className="text-[11px] text-muted-foreground">
                 {SCREENER_PRESETS.find((p) => p.key === activePreset)?.description}
@@ -807,9 +978,30 @@ export function ValueScreenerPage({
             </NativeSelect>
           </div>
 
-          {/* Secondary Toolbar: Unified h-8 Exception Chips, Size Inputs & Filter Toggle */}
+          {/* Secondary Toolbar: Watchlist, Exception Chips, Size & Panel Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setFilterState((p) => ({ ...p, onlyWatchlist: !p.onlyWatchlist }))
+                }
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+                  filterState.onlyWatchlist
+                    ? 'border-amber-500/50 bg-amber-500/12 text-amber-700 dark:text-amber-300'
+                    : 'border-input bg-background text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Star
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    filterState.onlyWatchlist && 'fill-amber-400 text-amber-500'
+                  )}
+                />
+                <span>Watchlist ({watchlist.length})</span>
+              </button>
+
               {renderToggleChip({
                 checked: filterState.excludeFinancials,
                 label: 'Loại NH / CK / BH',
@@ -828,56 +1020,33 @@ export function ValueScreenerPage({
                 checked: filterState.applyRetailGrossMarginException,
                 label: 'Ngoại lệ Bán lẻ / PP',
                 title:
-                  'Không đánh cờ đỏ hoặc loại Bán lẻ/Phân phối chỉ vì Biên gộp < 20%; ưu tiên Vòng quay HTK, ROIC & CFO',
+                  'Không đánh cờ đỏ hoặc loại Bán lẻ/Phân phối chỉ vì Biên gộp < 20%; ưu tiên Vòng quay HTK, CCC, ROIC & CFO',
                 onChange: (next) =>
                   setFilterState((p) => ({ ...p, applyRetailGrossMarginException: next })),
               })}
 
-              {/* Keep Market Cap & Revenue grouped together so neither orphans */}
-              <div className="flex items-center gap-2 flex-nowrap">
-                <label className="inline-flex h-8 items-center rounded-lg border border-input bg-background px-2.5 text-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/35">
-                  <span className="text-muted-foreground whitespace-nowrap mr-1.5">VH ≥</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={100}
-                    placeholder="0"
-                    value={filterState.minMarketCapB ?? ''}
-                    onChange={(e) =>
-                      setFilterState((p) => ({
-                        ...p,
-                        minMarketCapB: e.target.value === '' ? null : Number(e.target.value),
-                      }))
-                    }
-                    className="no-spinner h-full w-14 bg-transparent font-semibold tabular-nums text-foreground outline-none"
-                    aria-label="Vốn hóa tối thiểu (tỷ VNĐ)"
-                  />
-                  <span className="text-muted-foreground ml-1">tỷ</span>
-                </label>
+              {renderToggleChip({
+                checked: filterState.onlyProfitable5Y,
+                label: 'Không lỗ 5N',
+                title: 'Chỉ giữ DN có LNST dương tất cả các năm trong 5 năm gần nhất',
+                onChange: (next) => {
+                  setActivePreset(null);
+                  setFilterState((p) => ({ ...p, onlyProfitable5Y: next }));
+                },
+              })}
 
-                <label className="inline-flex h-8 items-center rounded-lg border border-input bg-background px-2.5 text-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/35">
-                  <span className="text-muted-foreground whitespace-nowrap mr-1.5">DT ≥</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={100}
-                    placeholder="0"
-                    value={filterState.minRevenueB ?? ''}
-                    onChange={(e) =>
-                      setFilterState((p) => ({
-                        ...p,
-                        minRevenueB: e.target.value === '' ? null : Number(e.target.value),
-                      }))
-                    }
-                    className="no-spinner h-full w-14 bg-transparent font-semibold tabular-nums text-foreground outline-none"
-                    aria-label="Doanh thu tối thiểu (tỷ VNĐ)"
-                  />
-                  <span className="text-muted-foreground ml-1">tỷ</span>
-                </label>
-              </div>
+              {renderToggleChip({
+                checked: filterState.onlyEvNegative,
+                label: 'EV ≤ 0 (Tiền > VH)',
+                title: 'Tình huống đặc biệt Klarman: Tiền & tiền gửi > Vốn hóa + Tổng nợ vay + NCI',
+                onChange: (next) => {
+                  setActivePreset(null);
+                  setFilterState((p) => ({ ...p, onlyEvNegative: next }));
+                },
+              })}
             </div>
 
-            <div className="flex items-center gap-1.5 ml-auto">
+            <div className="flex items-center gap-1.5 ml-auto flex-wrap">
               {activeRuleCount > 0 && (
                 <Button
                   type="button"
@@ -890,6 +1059,21 @@ export function ValueScreenerPage({
                   <span>Đặt lại</span>
                 </Button>
               )}
+              <Button
+                type="button"
+                variant={showValuationStrip ? 'secondary' : 'outline'}
+                size="sm"
+                onClick={() => setShowValuationStrip((v) => !v)}
+                className="h-8 gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap"
+              >
+                <Calculator className="h-3.5 w-3.5" />
+                <span>Định giá &amp; Thanh khoản</span>
+                {showValuationStrip ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </Button>
               <Button
                 type="button"
                 variant={showCriteriaPanel ? 'secondary' : 'outline'}
@@ -912,10 +1096,97 @@ export function ValueScreenerPage({
               </Button>
             </div>
           </div>
+
+          {/* Bridge Filter Strip: Con hào x Định giá, Thanh khoản ADTV, Pha loãng, Cổ tức bền vững & Ngoại lệ */}
+          {showValuationStrip && (
+            <div className="rounded-xl border border-primary/25 bg-primary/[0.025] p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                <span className="font-bold text-primary">
+                  Cầu nối Con hào × Định giá, Thanh khoản (ADTV), Tăng trưởng, Pha loãng &amp; Cổ tức
+                </span>
+                <span className="text-muted-foreground">
+                  Lọc đồng thời chất lượng 13 chỉ tiêu và vùng giá rẻ - bỏ qua cổ phiếu kém thanh khoản
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-xs">
+                {(
+                  [
+                    { lbl: 'VH ≥', key: 'minMarketCapB', suf: 'tỷ', step: 100 },
+                    { lbl: 'DT ≥', key: 'minRevenueB', suf: 'tỷ', step: 100 },
+                    { lbl: 'ADTV ≥', key: 'minAdtv20B', suf: 'tỷ/P', step: 0.5 },
+                    { lbl: 'P/E ≤', key: 'maxPE', suf: '×', step: 1 },
+                    { lbl: 'P/B ≤', key: 'maxPB', suf: '×', step: 0.2 },
+                    { lbl: 'EV/EBIT ≤', key: 'maxEvEbit', suf: '×', step: 1 },
+                    { lbl: 'FCF Y ≥', key: 'minFcfYieldPct', suf: '%', step: 1 },
+                    { lbl: 'Cổ tức ≥', key: 'minDivYieldPct', suf: '%', step: 0.5 },
+                    { lbl: 'Giá/NNWC ≤', key: 'maxPriceToNnwc', suf: '×', step: 0.1 },
+                    { lbl: 'CAGR LN ≥', key: 'minNpmCagrPct', suf: '%', step: 2 },
+                    { lbl: 'Pha loãng ≤', key: 'maxShareDilutionPct', suf: '%/N', step: 2 },
+                    { lbl: 'CT liên tiếp ≥', key: 'minDivConsecutiveYears', suf: 'N', step: 1 },
+                    { lbl: 'CT/FCF ≤', key: 'maxDivPayoutToFcfPct', suf: '%', step: 10 },
+                    { lbl: 'Mã 312/DT ≥', key: 'minBuyerPrepaymentToRev', suf: '%', step: 10 },
+                    { lbl: 'CCC ≤', key: 'maxCccDays', suf: 'ngày', step: 10 },
+                    { lbl: 'CAGR DT ≥', key: 'minRevCagrPct', suf: '%', step: 2 },
+                  ] as Array<{
+                    lbl: string;
+                    key: keyof ScreenerFilterState;
+                    suf: string;
+                    step: number;
+                  }>
+                ).map((item) => {
+                  const val = filterState[item.key] as number | null;
+                  return (
+                    <label
+                      key={item.key}
+                      className={cn(
+                        'inline-flex h-8 items-center rounded-lg border bg-background px-2 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+                        val !== null ? 'border-primary/50 bg-primary/[0.04]' : 'border-input'
+                      )}
+                    >
+                      <span className="text-[11px] text-muted-foreground whitespace-nowrap mr-1">
+                        {item.lbl}
+                      </span>
+                      <input
+                        type="number"
+                        step={item.step}
+                        value={val ?? ''}
+                        placeholder="-"
+                        onChange={(e) => {
+                          setActivePreset(null);
+                          setFilterState((p) => ({
+                            ...p,
+                            [item.key]: e.target.value === '' ? null : Number(e.target.value),
+                          }));
+                          setLimit(PAGE_STEP);
+                        }}
+                        className="no-spinner h-full w-full min-w-0 bg-transparent font-semibold tabular-nums text-foreground outline-none text-right"
+                      />
+                      <span className="text-[10px] text-muted-foreground ml-1 whitespace-nowrap">
+                        {item.suf}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+            </>
+          )}
         </section>
 
+        {/* Dedicated Bank Screener View */}
+        {!loading && !error && dataset && screenerMode === 'bank' && (
+          <BankScreenerPanel
+            banks={bankItems}
+            watchlistSet={watchlistSet}
+            onToggleWatchlist={handleToggleWatchlist}
+            onOpenValuation={(ticker) => onNavigateValuation(ticker)}
+            onOpenBCTC={onSelectTicker}
+          />
+        )}
+
         {/* Collapsible 13-Criteria Filter Deck */}
-        {showCriteriaPanel && (
+        {screenerMode === 'corp' && showCriteriaPanel && (
           <ScreenerFilterPanel
             state={filterState}
             maxYearsAvailable={maxYearsAvailable}
@@ -950,7 +1221,7 @@ export function ValueScreenerPage({
         )}
 
         {/* Results Area */}
-        {!loading && !error && dataset && (
+        {!loading && !error && dataset && screenerMode === 'corp' && (
           <>
             {/* Compact Result KPI Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1097,7 +1368,10 @@ export function ValueScreenerPage({
                         </th>
 
                         {/* Scale: Market Cap */}
-                        {(columnView === 'overview' || columnView === 'composite' || columnView === 'all') && (
+                        {(columnView === 'overview' ||
+                          columnView === 'valuation' ||
+                          columnView === 'composite' ||
+                          columnView === 'all') && (
                           <th className="sticky top-0 z-20 border-b bg-muted/95 px-2 py-2 text-right text-[11px] font-semibold uppercase tracking-wide text-muted-foreground min-w-[84px]">
                             <button
                               type="button"
@@ -1107,6 +1381,54 @@ export function ValueScreenerPage({
                               <span>Vốn hóa</span>
                               {renderSortIcon('marketCap')}
                             </button>
+                          </th>
+                        )}
+
+                        {/* Valuation + Liquidity Columns */}
+                        {columnView === 'valuation' && (
+                          <>
+                            {(
+                              [
+                                { key: 'adtv20B', label: 'ADTV 20P', sub: 'Tỷ/phiên' },
+                                { key: 'peTtm', label: 'P/E TTM', sub: 'Lần' },
+                                { key: 'pbLatest', label: 'P/B', sub: 'Lần' },
+                                { key: 'evEbitTtm', label: 'EV/EBIT', sub: 'Lần' },
+                                { key: 'fcfYieldPct', label: 'FCF Yield', sub: '% VH' },
+                                { key: 'divYieldPct', label: 'Cổ tức', sub: 'TB 3N' },
+                                { key: 'priceToNnwc', label: 'Giá/NNWC', sub: 'Klarman' },
+                                { key: 'npmCagrPct', label: 'CAGR LN', sub: '5 năm' },
+                                { key: 'shareDilutionCagrPct', label: 'Pha loãng', sub: 'VG %/N' },
+                              ] as Array<{ key: SortKey; label: string; sub: string }>
+                            ).map((vc) => (
+                              <th
+                                key={vc.key}
+                                className="sticky top-0 z-20 border-b bg-muted/95 px-2 py-2 text-right text-[11px] font-semibold text-muted-foreground min-w-[84px]"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleSort(vc.key)}
+                                  className="inline-flex items-center justify-end gap-1 ml-auto hover:text-foreground cursor-pointer whitespace-nowrap"
+                                >
+                                  <span>{vc.label}</span>
+                                  {renderSortIcon(vc.key)}
+                                </button>
+                                <div className="text-[10px] font-normal opacity-75">{vc.sub}</div>
+                              </th>
+                            ))}
+                          </>
+                        )}
+
+                        {columnView === 'overview' && (
+                          <th className="sticky top-0 z-20 border-b bg-muted/95 px-2 py-2 text-right text-[11px] font-semibold text-muted-foreground min-w-[88px]">
+                            <button
+                              type="button"
+                              onClick={() => handleSort('peTtm')}
+                              className="inline-flex items-center justify-end gap-1 ml-auto hover:text-foreground cursor-pointer whitespace-nowrap"
+                            >
+                              <span>P/E • FCF Y</span>
+                              {renderSortIcon('peTtm')}
+                            </button>
+                            <div className="text-[10px] font-normal opacity-75">Định giá nhanh</div>
                           </th>
                         )}
 
@@ -1154,17 +1476,30 @@ export function ValueScreenerPage({
                         )}
 
                         {columnView === 'income_statement' && (
-                          <th className="sticky top-0 z-20 border-b bg-muted/95 px-2.5 py-2 text-right text-[11px] font-semibold text-muted-foreground min-w-[106px]">
-                            <button
-                              type="button"
-                              onClick={() => handleSort('inventoryTurnover')}
-                              className="inline-flex items-center justify-end gap-1 ml-auto hover:text-foreground cursor-pointer"
-                            >
-                              <span>VQ HTK</span>
-                              {renderSortIcon('inventoryTurnover')}
-                            </button>
-                            <div className="text-[10px] font-normal opacity-75">Bán lẻ / PP</div>
-                          </th>
+                          <>
+                            <th className="sticky top-0 z-20 border-b bg-muted/95 px-2.5 py-2 text-right text-[11px] font-semibold text-muted-foreground min-w-[96px]">
+                              <button
+                                type="button"
+                                onClick={() => handleSort('inventoryTurnover')}
+                                className="inline-flex items-center justify-end gap-1 ml-auto hover:text-foreground cursor-pointer"
+                              >
+                                <span>VQ HTK</span>
+                                {renderSortIcon('inventoryTurnover')}
+                              </button>
+                              <div className="text-[10px] font-normal opacity-75">Bán lẻ / PP</div>
+                            </th>
+                            <th className="sticky top-0 z-20 border-b bg-muted/95 px-2.5 py-2 text-right text-[11px] font-semibold text-muted-foreground min-w-[86px]">
+                              <button
+                                type="button"
+                                onClick={() => handleSort('cccDays')}
+                                className="inline-flex items-center justify-end gap-1 ml-auto hover:text-foreground cursor-pointer"
+                              >
+                                <span>CCC</span>
+                                {renderSortIcon('cccDays')}
+                              </button>
+                              <div className="text-[10px] font-normal opacity-75">Ngày tiền mặt</div>
+                            </th>
+                          </>
                         )}
 
                         {columnView === 'cash_flow' && (
@@ -1229,7 +1564,7 @@ export function ValueScreenerPage({
                               stripeBg
                             )}
                           >
-                            {/* Sticky Ticker Cell */}
+                            {/* Sticky Ticker Cell + Watchlist Star */}
                             <td
                               className={cn(
                                 'sticky left-0 z-10 border-b border-r border-border/55 px-2.5 py-2 align-middle transition-colors group-hover:bg-accent',
@@ -1237,6 +1572,26 @@ export function ValueScreenerPage({
                               )}
                             >
                               <div className="flex items-center gap-1 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleToggleWatchlist(raw.t);
+                                  }}
+                                  className="p-0.5 text-muted-foreground hover:text-amber-500 cursor-pointer"
+                                  title={
+                                    watchlistSet.has(raw.t)
+                                      ? 'Bỏ khỏi Watchlist'
+                                      : 'Thêm vào Watchlist'
+                                  }
+                                >
+                                  <Star
+                                    className={cn(
+                                      'h-3.5 w-3.5',
+                                      watchlistSet.has(raw.t) && 'fill-amber-400 text-amber-500'
+                                    )}
+                                  />
+                                </button>
                                 <span className="font-extrabold text-xs sm:text-sm tracking-tight group-hover:text-primary transition-colors">
                                   {raw.t}
                                 </span>
@@ -1263,8 +1618,8 @@ export function ValueScreenerPage({
                                 )}
                               </div>
                               <div
-                                className="truncate text-[11px] text-muted-foreground max-w-[140px] sm:max-w-[162px] mt-0.5"
-                                title={`${raw.fn} — ${raw.ind}`}
+                                className="truncate text-[11px] text-muted-foreground max-w-[140px] sm:max-w-[162px] mt-0.5 pl-4"
+                                title={`${raw.fn} - ${raw.ind}`}
                               >
                                 {raw.n}
                               </div>
@@ -1310,6 +1665,7 @@ export function ValueScreenerPage({
 
                             {/* Market Cap Cell */}
                             {(columnView === 'overview' ||
+                              columnView === 'valuation' ||
                               columnView === 'composite' ||
                               columnView === 'all') && (
                               <td className="border-b border-border/55 px-2 py-2 text-right align-middle whitespace-nowrap tabular-nums">
@@ -1317,9 +1673,123 @@ export function ValueScreenerPage({
                                   {fmtBillionShort(extra.latestMarketCapB)}
                                 </div>
                                 <div className="text-[10px] text-muted-foreground">
-                                  DT {fmtBillionShort(extra.latestRevenueB)}
+                                  {extra.adtv20B !== null
+                                    ? `TK ${fmtNum(extra.adtv20B, 1)} tỷ`
+                                    : `DT ${fmtBillionShort(extra.latestRevenueB)}`}
                                 </div>
                               </td>
+                            )}
+
+                            {/* Quick Valuation Column inside Overview */}
+                            {columnView === 'overview' && (
+                              <td className="border-b border-border/55 px-2 py-2 text-right align-middle whitespace-nowrap tabular-nums">
+                                <div className="text-xs font-semibold text-foreground">
+                                  {extra.peTtm !== null ? `${fmtNum(extra.peTtm, 1)}×` : '-'}
+                                </div>
+                                <div
+                                  className={cn(
+                                    'text-[10px]',
+                                    extra.fcfYieldPct !== null && extra.fcfYieldPct >= 7
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : 'text-muted-foreground'
+                                  )}
+                                >
+                                  {extra.fcfYieldPct !== null
+                                    ? `FCF ${fmtNum(extra.fcfYieldPct, 1)}%`
+                                    : extra.divYieldPct !== null
+                                      ? `CT ${fmtNum(extra.divYieldPct, 1)}%`
+                                      : '-'}
+                                </div>
+                              </td>
+                            )}
+
+                            {/* Full Valuation & Liquidity Columns */}
+                            {columnView === 'valuation' && (
+                              <>
+                                <td className="border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap">
+                                  {extra.adtv20B !== null ? `${fmtNum(extra.adtv20B, 1)} tỷ` : '-'}
+                                </td>
+                                <td className="border-b border-border/55 px-2 py-2 text-right text-xs font-semibold tabular-nums whitespace-nowrap">
+                                  {extra.peTtm !== null ? `${fmtNum(extra.peTtm, 1)}×` : '-'}
+                                </td>
+                                <td className="border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap">
+                                  {extra.pbLatest !== null ? `${fmtNum(extra.pbLatest, 2)}×` : '-'}
+                                </td>
+                                <td className="border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap">
+                                  {extra.isEvNegative ? (
+                                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                      EV ≤ 0
+                                    </span>
+                                  ) : extra.evEbitTtm !== null ? (
+                                    `${fmtNum(extra.evEbitTtm, 1)}×`
+                                  ) : (
+                                    '-'
+                                  )}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap',
+                                    extra.fcfYieldPct !== null && extra.fcfYieldPct >= 7
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : extra.fcfYieldPct !== null && extra.fcfYieldPct < 0
+                                        ? 'text-rose-600 dark:text-rose-400'
+                                        : ''
+                                  )}
+                                >
+                                  {extra.fcfYieldPct !== null ? `${fmtNum(extra.fcfYieldPct, 1)}%` : '-'}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap',
+                                    extra.divYieldPct !== null && extra.divYieldPct >= 6
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : ''
+                                  )}
+                                >
+                                  <div>{extra.divYieldPct !== null ? `${fmtNum(extra.divYieldPct, 1)}%` : '-'}</div>
+                                  {extra.divConsecutiveYears > 0 && (
+                                    <div className="text-[10px] text-muted-foreground">
+                                      {extra.divConsecutiveYears}N liên tiếp
+                                    </div>
+                                  )}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap',
+                                    extra.priceToNnwc !== null && extra.priceToNnwc <= 1.0
+                                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold'
+                                      : 'text-muted-foreground'
+                                  )}
+                                >
+                                  {extra.priceToNnwc !== null ? `${fmtNum(extra.priceToNnwc, 2)}×` : '-'}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap',
+                                    extra.npmCagrPct !== null && extra.npmCagrPct >= 12
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : extra.npmCagrPct !== null && extra.npmCagrPct < 0
+                                        ? 'text-rose-600 dark:text-rose-400'
+                                        : ''
+                                  )}
+                                >
+                                  {extra.npmCagrPct !== null
+                                    ? `${extra.npmCagrPct >= 0 ? '+' : ''}${fmtNum(extra.npmCagrPct, 1)}%`
+                                    : '-'}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2 py-2 text-right text-xs tabular-nums whitespace-nowrap',
+                                    extra.shareDilutionCagrPct !== null && extra.shareDilutionCagrPct > 15
+                                      ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                      : 'text-muted-foreground'
+                                  )}
+                                >
+                                  {extra.shareDilutionCagrPct !== null
+                                    ? `${extra.shareDilutionCagrPct >= 0 ? '+' : ''}${fmtNum(extra.shareDilutionCagrPct, 1)}%`
+                                    : '-'}
+                                </td>
+                              </>
                             )}
 
                             {/* Metric Cells */}
@@ -1364,11 +1834,23 @@ export function ValueScreenerPage({
                             )}
 
                             {columnView === 'income_statement' && (
-                              <td className="border-b border-border/55 px-2.5 py-2 text-right align-middle whitespace-nowrap tabular-nums text-xs font-medium">
-                                {extra.inventoryTurnover !== null
-                                  ? `${fmtNum(extra.inventoryTurnover, 1)}×`
-                                  : '—'}
-                              </td>
+                              <>
+                                <td className="border-b border-border/55 px-2.5 py-2 text-right align-middle whitespace-nowrap tabular-nums text-xs font-medium">
+                                  {extra.inventoryTurnover !== null
+                                    ? `${fmtNum(extra.inventoryTurnover, 1)}×`
+                                    : '-'}
+                                </td>
+                                <td
+                                  className={cn(
+                                    'border-b border-border/55 px-2.5 py-2 text-right align-middle whitespace-nowrap tabular-nums text-xs font-medium',
+                                    extra.cccDays !== null && extra.cccDays <= 20
+                                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                                      : ''
+                                  )}
+                                >
+                                  {extra.cccDays !== null ? `${extra.cccDays}d` : '-'}
+                                </td>
+                              </>
                             )}
 
                             {columnView === 'cash_flow' && (

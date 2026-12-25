@@ -1183,12 +1183,13 @@ export function evaluateStock(
       cnt10++;
       fcfNegFlags.push(fcf < 0);
     }
-    if (np !== null && dep !== null) {
-      // MaintCapEx xấp xỉ = Khấu hao (làm mức sàn chuẩn Buffett theo bài)
-      const maintCapEx = Math.max(0, dep);
-      // Trên LCTT: wc âm nghĩa là tăng vốn lưu động -> cộng thẳng wc = trừ ΔWC
-      const oe = np + Math.max(0, dep) - maintCapEx + nz(wc);
+    if (cfo !== null && dep !== null) {
+      // Owner Earnings chuẩn Buffett nhất quán với trang Định giá: CFO (Mã 20) - Khấu hao (Mã 02)
+      const oe = cfo - Math.max(0, dep);
       sumOe10 += oe;
+      oeCnt10++;
+    } else if (np !== null && wc !== null) {
+      sumOe10 += np + wc;
       oeCnt10++;
     }
     const yrPct = fcf !== null && np !== null && np > 0 ? (fcf / np) * 100 : null;
@@ -1453,6 +1454,7 @@ export function evaluateStock(
   let red13: string | undefined;
   let oneDollarRetainedB: number | null = null;
   let oneDollarDeltaMcB: number | null = null;
+  let oneDollarEquityIssuedB: number | null = null;
   let oneDollarFullPayout = false;
   let oneDollarStartYear: number | null = null;
   let oneDollarEndYear: number | null = null;
@@ -1483,24 +1485,32 @@ export function evaluateStock(
     if (mcEnd !== null && mcStart !== null && oneDollarStartYear !== null && oneDollarStartYear < endYr13) {
       let sumNi13 = 0;
       let sumDiv13 = 0;
+      let sumIss13 = 0;
+      let sumBuy13 = 0;
       let niCount13 = 0;
       for (let i = 0; i <= actualStartIdx; i++) {
         const ni = numAt(f.npm, i);
         const div = numAt(f.div, i);
+        const iss = numAt(f.iss, i);
+        const buy = numAt(f.buy, i);
         if (ni !== null) {
           sumNi13 += ni;
           sumDiv13 += Math.max(0, nz(div));
+          sumIss13 += Math.max(0, nz(iss));
+          sumBuy13 += Math.max(0, nz(buy));
           niCount13++;
         }
       }
       if (niCount13 > 0) {
         const retained = sumNi13 - sumDiv13;
-        const deltaMc = mcEnd - mcStart;
+        // Trừ tiền thu phát hành CP mới (Mã 31) và cộng lại tiền mua CP quỹ (Mã 32) để chống ảo giác tạo giá trị nhờ in giấy
+        const deltaMcAdj = mcEnd - mcStart - sumIss13 + sumBuy13;
         oneDollarRetainedB = retained / 1000;
-        oneDollarDeltaMcB = deltaMc / 1000;
+        oneDollarDeltaMcB = deltaMcAdj / 1000;
+        oneDollarEquityIssuedB = sumIss13 > 0 ? sumIss13 / 1000 : null;
 
         if (retained > 0) {
-          val13 = deltaMc / retained;
+          val13 = deltaMcAdj / retained;
           disp13 = fmtX(val13, 2);
           sub13 = `${oneDollarStartYear}→${endYr13}`;
           if (val13 >= 1.5) rating13 = 'excellent';
@@ -1508,16 +1518,16 @@ export function evaluateStock(
           else {
             rating13 = k13 >= 5 ? 'red_flag' : 'watch';
             if (k13 >= 5) {
-              red13 = `1đ giữ lại chỉ tạo ${fmtNum(val13, 2)}đ vốn hóa (< 1,0×)`;
+              red13 = `1đ giữ lại chỉ tạo ${fmtNum(val13, 2)}đ vốn hóa sau trừ phát hành (< 1,0×)`;
             }
           }
         } else if (sumNi13 > 0 && sumDiv13 >= sumNi13) {
           // Công ty chia gần hết/hơn 100% lợi nhuận bằng cổ tức tiền mặt
           oneDollarFullPayout = true;
-          val13 = deltaMc >= 0 ? 1.5 : 0.8;
+          val13 = deltaMcAdj >= 0 ? 1.5 : 0.8;
           disp13 = 'Cổ tức ≥100%';
           sub13 = `${oneDollarStartYear}→${endYr13}`;
-          rating13 = deltaMc >= 0 ? 'excellent' : 'pass';
+          rating13 = deltaMcAdj >= 0 ? 'excellent' : 'pass';
         } else {
           val13 = null;
           disp13 = 'LN giữ ≤0';
@@ -1542,13 +1552,87 @@ export function evaluateStock(
   };
 
   // =========================================================================
-  // Ngoại lệ ngành phụ trợ (BĐS: Mã 312 | Bán lẻ: Vòng quay HTK)
+  // Tăng trưởng, Pha loãng CP, Cổ tức bền vững, Định giá nối chéo & Ngoại lệ ngành
   // =========================================================================
+  const cagrSpan = Math.min(5, Math.max(0, nTotal - 1));
+  const calcCagr = (endV: number | null, startV: number | null, yrs: number): number | null => {
+    if (yrs <= 0 || endV === null || startV === null || endV <= 0 || startV <= 0) return null;
+    const rate = (Math.pow(endV / startV, 1 / yrs) - 1) * 100;
+    return Number.isFinite(rate) ? Number(Math.max(-80, Math.min(150, rate)).toFixed(1)) : null;
+  };
+  const revCagrPct = cagrSpan > 0 ? calcCagr(numAt(f.rev, 0), numAt(f.rev, cagrSpan), cagrSpan) : null;
+  const npmCagrPct = cagrSpan > 0 ? calcCagr(numAt(f.npm, 0), numAt(f.npm, cagrSpan), cagrSpan) : null;
+  const shareDilutionCagrPct =
+    cagrSpan > 0 ? calcCagr(numAt(f.cc, 0), numAt(f.cc, cagrSpan), cagrSpan) : null;
+
+  // Chuỗi năm có lãi liên tiếp trong 5 năm gần nhất
+  const kProf = Math.min(5, nTotal);
+  let profitableYearsCount = 0;
+  let profitableYearsTotal = 0;
+  for (let i = 0; i < kProf; i++) {
+    const npmY = numAt(f.npm, i);
+    if (npmY !== null) {
+      profitableYearsTotal++;
+      if (npmY > 0) profitableYearsCount++;
+    }
+  }
+
+  // Cổ tức tiền mặt bền vững: số năm chia liên tiếp gần nhất & ΣCổ tức / ΣFCF (5N)
+  let divConsecutiveYears = 0;
+  for (let i = 0; i < nTotal; i++) {
+    const d = numAt(f.div, i);
+    if (d !== null && d > 0) divConsecutiveYears++;
+    else break;
+  }
+  const kDiv = Math.min(5, nTotal);
+  let sumDiv5 = 0;
+  let sumFcf5 = 0;
+  let cntFcf5 = 0;
+  for (let i = 0; i < kDiv; i++) {
+    const d = numAt(f.div, i);
+    if (d !== null) sumDiv5 += Math.max(0, d);
+    const cfoY = numAt(f.cfo, i);
+    const capY = numAt(f.cap, i);
+    if (cfoY !== null) {
+      sumFcf5 += cfoY - Math.max(0, nz(capY));
+      cntFcf5++;
+    }
+  }
+  const divPayoutToFcfPct =
+    cntFcf5 > 0 && sumDiv5 > 0
+      ? sumFcf5 > 0
+        ? Number(((sumDiv5 / sumFcf5) * 100).toFixed(1))
+        : 999
+      : null;
+
+  const adtv20B = raw.adtv !== undefined && raw.adtv !== null ? Number((raw.adtv / 1000).toFixed(2)) : null;
+  const qv = raw.qv;
+  const peTtm = qv?.pe ?? null;
+  const pbLatest = qv?.pb ?? null;
+  const evEbitTtm = qv?.evEbit ?? null;
+  const fcfYieldPct = qv?.fcfY ?? null;
+  const divYieldPct = qv?.divY ?? null;
+  const priceToNcav = qv?.pNcav ?? null;
+  const priceToNnwc = qv?.pNnwc ?? null;
+  const isEvNegative = Boolean(qv?.evNeg);
+
+  // Ngoại lệ ngành phụ trợ (BĐS: Mã 312 & Nợ NH/Tiền | Bán lẻ: VQ HTK & CCC)
   const adv0 = numAt(f.adv, 0);
   const rev0 = numAt(f.rev, 0);
   const buyerPrepaymentB = adv0 !== null ? adv0 / 1000 : null;
   const buyerPrepaymentToRev =
     adv0 !== null && rev0 !== null && rev0 > 0 ? (adv0 / rev0) * 100 : null;
+
+  const sd0 = numAt(f.sd, 0);
+  const cashTotal0 = cashPlusHtmAt(0);
+  const shortDebtToCash =
+    sd0 !== null && sd0 > 0
+      ? cashTotal0 !== null && cashTotal0 > 0
+        ? Number((sd0 / cashTotal0).toFixed(2))
+        : 99
+      : sd0 === 0
+        ? 0
+        : null;
 
   const cogs0 = numAt(f.cogs, 0);
   const inv0 = numAt(f.inv, 0);
@@ -1556,6 +1640,18 @@ export function evaluateStock(
   const avgInv = inv0 !== null && inv1 !== null ? (inv0 + inv1) / 2 : inv0;
   const inventoryTurnover =
     cogs0 !== null && cogs0 > 0 && avgInv !== null && avgInv > 0 ? cogs0 / avgInv : null;
+
+  const ar0 = numAt(f.ar, 0);
+  const ap0 = numAt(f.ap, 0);
+  let cccDays: number | null = null;
+  if (rev0 !== null && rev0 > 0 && cogs0 !== null && cogs0 > 0) {
+    const dso = ar0 !== null ? (ar0 / rev0) * 365 : 0;
+    const dio = inv0 !== null ? (inv0 / cogs0) * 365 : 0;
+    const dpo = ap0 !== null ? (ap0 / cogs0) * 365 : 0;
+    if (ar0 !== null || inv0 !== null || ap0 !== null) {
+      cccDays = Math.round(dso + dio - dpo);
+    }
+  }
 
   const metrics: Record<CriterionId, CriterionEvaluation> = {
     net_debt_years: eval1,
@@ -1637,9 +1733,28 @@ export function evaluateStock(
     oneDollarFullPayout,
     oneDollarStartYear,
     oneDollarEndYear,
+    oneDollarEquityIssuedB,
+    revCagrPct,
+    npmCagrPct,
+    shareDilutionCagrPct,
+    profitableYearsCount,
+    profitableYearsTotal,
+    divConsecutiveYears,
+    divPayoutToFcfPct,
+    adtv20B,
+    peTtm,
+    pbLatest,
+    evEbitTtm,
+    fcfYieldPct,
+    divYieldPct,
+    priceToNcav,
+    priceToNnwc,
+    isEvNegative,
     buyerPrepaymentB,
     buyerPrepaymentToRev,
+    shortDebtToCash,
     inventoryTurnover,
+    cccDays,
   };
 
   return {
@@ -1696,11 +1811,36 @@ export function createInitialFilterState(): ScreenerFilterState {
     applyRetailGrossMarginException: true,
     maxRedFlagsAllowed: null,
     minExcellentCount: null,
+    onlyWatchlist: false,
+    minAdtv20B: null,
+    maxPE: null,
+    maxPB: null,
+    maxEvEbit: null,
+    minFcfYieldPct: null,
+    minDivYieldPct: null,
+    maxPriceToNnwc: null,
+    onlyEvNegative: false,
+    minRevCagrPct: null,
+    minNpmCagrPct: null,
+    maxShareDilutionPct: null,
+    onlyProfitable5Y: false,
+    minDivConsecutiveYears: null,
+    maxDivPayoutToFcfPct: null,
+    minBuyerPrepaymentToRev: null,
+    maxCccDays: null,
     rules: createDefaultRules(undefined, false),
   };
 }
 
-export type PresetKey = 'all' | 'standard_moat' | 'buffett_elite' | 'cash_cow' | 'growth_5y';
+export type PresetKey =
+  | 'all'
+  | 'standard_moat'
+  | 'moat_x_cheap'
+  | 'buffett_elite'
+  | 'cash_cow'
+  | 'div_sustainable'
+  | 'klarman_net_net'
+  | 'growth_5y';
 
 export interface ScreenerPreset {
   key: PresetKey;
@@ -1736,10 +1876,39 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
       rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
       rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 15, maxDebtToEquity: 0.8 };
       return {
-        ...curr,
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
         minYearsRequired: 5,
         excludeFinancials: true,
         maxRedFlagsAllowed: null,
+        rules,
+      };
+    },
+  },
+  {
+    key: 'moat_x_cheap',
+    label: 'Con hào × Giá rẻ ★',
+    description:
+      'Hợp nhất Bộ lọc + Định giá: ROIC ≥ 15% • CFO/LN ≥ 1× • Nợ ≤ 4N • 0-1 Cờ đỏ • P/E ≤ 14× • FCF Yield ≥ 6% • Thanh khoản ≥ 0,5 tỷ/phiên',
+    build: (curr) => {
+      const rules = createDefaultRules(
+        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
+        false
+      );
+      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 4 };
+      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 1.0 };
+      rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
+      rules.roe_safe = { ...rules.roe_safe, enabled: true, threshold: 15, maxDebtToEquity: 0.8 };
+      return {
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
+        minYearsRequired: 5,
+        excludeFinancials: true,
+        maxRedFlagsAllowed: 1,
+        maxPE: 14,
+        minFcfYieldPct: 6,
+        minAdtv20B: 0.5,
+        onlyProfitable5Y: true,
         rules,
       };
     },
@@ -1790,11 +1959,53 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
       rules.fcf_to_ni = { ...rules.fcf_to_ni, enabled: true, threshold: 80 };
       rules.roic = { ...rules.roic, enabled: true, threshold: 15 };
       return {
-        ...curr,
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
         minYearsRequired: 5,
         excludeFinancials: true,
         maxRedFlagsAllowed: null,
         rules,
+      };
+    },
+  },
+  {
+    key: 'div_sustainable',
+    label: 'Cổ tức bền vững',
+    description:
+      'Cổ tức tiền mặt ≥ 5,5% • Chia liên tiếp ≥ 3 năm • Tổng cổ tức ≤ 95% FCF • Nợ ≤ 3N • Không lỗ 5 năm',
+    build: (curr) => {
+      const rules = createDefaultRules(
+        curr.globalHorizonMode === 'standard' ? undefined : curr.globalHorizonMode,
+        false
+      );
+      rules.net_debt_years = { ...rules.net_debt_years, enabled: true, threshold: 3 };
+      rules.cfo_to_ni = { ...rules.cfo_to_ni, enabled: true, threshold: 0.9 };
+      return {
+        ...createInitialFilterState(),
+        globalHorizonMode: curr.globalHorizonMode,
+        minYearsRequired: 5,
+        excludeFinancials: true,
+        minDivYieldPct: 5.5,
+        minDivConsecutiveYears: 3,
+        maxDivPayoutToFcfPct: 95,
+        onlyProfitable5Y: true,
+        rules,
+      };
+    },
+  },
+  {
+    key: 'klarman_net_net',
+    label: 'Klarman Net-Net (NNWC)',
+    description:
+      'Tình huống đặc biệt Seth Klarman: Thị giá ≤ 1,0× NNWC (Tiền + 75% Phải thu + 50% HTK - Tổng nợ) & không lỗ liên tiếp',
+    build: () => {
+      const base = createInitialFilterState();
+      return {
+        ...base,
+        minYearsRequired: 3,
+        excludeFinancials: true,
+        maxPriceToNnwc: 1.0,
+        onlyProfitable5Y: false,
       };
     },
   },
@@ -1824,10 +2035,12 @@ export const SCREENER_PRESETS: ScreenerPreset[] = [
 
 export function matchesScreenerFilters(
   stock: EvaluatedStock,
-  state: ScreenerFilterState
+  state: ScreenerFilterState,
+  watchlistSet?: Set<string>
 ): boolean {
   const { raw, exceptionType, metrics, extra } = stock;
 
+  if (state.onlyWatchlist && (!watchlistSet || !watchlistSet.has(raw.t))) return false;
   if (state.excludeFinancials && exceptionType === 'financial') return false;
   if (state.excludeRealEstate && exceptionType === 'real_estate_construction') return false;
   if (state.exchange !== 'ALL' && raw.ex !== state.exchange) return false;
@@ -1843,6 +2056,64 @@ export function matchesScreenerFilters(
     if (extra.latestRevenueB === null || extra.latestRevenueB < state.minRevenueB) {
       return false;
     }
+  }
+  if (state.minAdtv20B !== null && state.minAdtv20B > 0) {
+    if (extra.adtv20B === null || extra.adtv20B < state.minAdtv20B) return false;
+  }
+  if (state.maxPE !== null && state.maxPE > 0) {
+    if (extra.peTtm === null || extra.peTtm <= 0 || extra.peTtm > state.maxPE) return false;
+  }
+  if (state.maxPB !== null && state.maxPB > 0) {
+    if (extra.pbLatest === null || extra.pbLatest <= 0 || extra.pbLatest > state.maxPB) return false;
+  }
+  if (state.maxEvEbit !== null && state.maxEvEbit > 0) {
+    if (extra.evEbitTtm === null || extra.evEbitTtm <= 0 || extra.evEbitTtm > state.maxEvEbit) {
+      return false;
+    }
+  }
+  if (state.minFcfYieldPct !== null) {
+    if (extra.fcfYieldPct === null || extra.fcfYieldPct < state.minFcfYieldPct) return false;
+  }
+  if (state.minDivYieldPct !== null && state.minDivYieldPct > 0) {
+    if (extra.divYieldPct === null || extra.divYieldPct < state.minDivYieldPct) return false;
+  }
+  if (state.maxPriceToNnwc !== null && state.maxPriceToNnwc > 0) {
+    if (extra.priceToNnwc === null || extra.priceToNnwc <= 0 || extra.priceToNnwc > state.maxPriceToNnwc) {
+      return false;
+    }
+  }
+  if (state.onlyEvNegative && !extra.isEvNegative) return false;
+  if (state.minRevCagrPct !== null) {
+    if (extra.revCagrPct === null || extra.revCagrPct < state.minRevCagrPct) return false;
+  }
+  if (state.minNpmCagrPct !== null) {
+    if (extra.npmCagrPct === null || extra.npmCagrPct < state.minNpmCagrPct) return false;
+  }
+  if (state.maxShareDilutionPct !== null) {
+    if (extra.shareDilutionCagrPct !== null && extra.shareDilutionCagrPct > state.maxShareDilutionPct) {
+      return false;
+    }
+  }
+  if (state.onlyProfitable5Y) {
+    if (extra.profitableYearsTotal === 0 || extra.profitableYearsCount < extra.profitableYearsTotal) {
+      return false;
+    }
+  }
+  if (state.minDivConsecutiveYears !== null && state.minDivConsecutiveYears > 0) {
+    if (extra.divConsecutiveYears < state.minDivConsecutiveYears) return false;
+  }
+  if (state.maxDivPayoutToFcfPct !== null && state.maxDivPayoutToFcfPct > 0) {
+    if (extra.divPayoutToFcfPct === null || extra.divPayoutToFcfPct > state.maxDivPayoutToFcfPct) {
+      return false;
+    }
+  }
+  if (state.minBuyerPrepaymentToRev !== null && state.minBuyerPrepaymentToRev > 0) {
+    if (extra.buyerPrepaymentToRev === null || extra.buyerPrepaymentToRev < state.minBuyerPrepaymentToRev) {
+      return false;
+    }
+  }
+  if (state.maxCccDays !== null) {
+    if (extra.cccDays === null || extra.cccDays > state.maxCccDays) return false;
   }
   if (state.maxRedFlagsAllowed !== null && stock.redFlagCount > state.maxRedFlagsAllowed) {
     return false;
@@ -1938,5 +2209,22 @@ export function countActiveRules(state: ScreenerFilterState): number {
   if (state.maxRedFlagsAllowed !== null) count++;
   if (state.minExcellentCount !== null) count++;
   if (state.excludeRealEstate) count++;
+  if (state.onlyWatchlist) count++;
+  if (state.minAdtv20B !== null && state.minAdtv20B > 0) count++;
+  if (state.maxPE !== null && state.maxPE > 0) count++;
+  if (state.maxPB !== null && state.maxPB > 0) count++;
+  if (state.maxEvEbit !== null && state.maxEvEbit > 0) count++;
+  if (state.minFcfYieldPct !== null) count++;
+  if (state.minDivYieldPct !== null && state.minDivYieldPct > 0) count++;
+  if (state.maxPriceToNnwc !== null && state.maxPriceToNnwc > 0) count++;
+  if (state.onlyEvNegative) count++;
+  if (state.minRevCagrPct !== null) count++;
+  if (state.minNpmCagrPct !== null) count++;
+  if (state.maxShareDilutionPct !== null) count++;
+  if (state.onlyProfitable5Y) count++;
+  if (state.minDivConsecutiveYears !== null && state.minDivConsecutiveYears > 0) count++;
+  if (state.maxDivPayoutToFcfPct !== null && state.maxDivPayoutToFcfPct > 0) count++;
+  if (state.minBuyerPrepaymentToRev !== null && state.minBuyerPrepaymentToRev > 0) count++;
+  if (state.maxCccDays !== null) count++;
   return count;
 }
