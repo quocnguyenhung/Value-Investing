@@ -183,6 +183,7 @@ rm -rf "$TMP_WT/data"
 mkdir -p "$TMP_WT/data/tickers"
 cp "$ROOT_DIR/data/companies.json" "$ROOT_DIR/data/meta.json" "$ROOT_DIR/data/error_report.json" "$ROOT_DIR/data/all_bctc.parquet" "$TMP_WT/data/"
 [[ -f "$ROOT_DIR/data/value_screener.json" ]] && cp "$ROOT_DIR/data/value_screener.json" "$TMP_WT/data/"
+[[ -f "$ROOT_DIR/data/valuation_data.json" ]] && cp "$ROOT_DIR/data/valuation_data.json" "$TMP_WT/data/"
 [[ -f "$ROOT_DIR/data/market_caps.json" ]] && cp "$ROOT_DIR/data/market_caps.json" "$TMP_WT/data/"
 cp -R "$ROOT_DIR/data/tickers/." "$TMP_WT/data/tickers/"
 
@@ -192,6 +193,7 @@ cp -R "$ROOT_DIR/data/tickers/." "$TMP_WT/data/tickers/"
   git rm -rf --cached . >/dev/null 2>&1 || true
   git add -f data/companies.json data/meta.json data/error_report.json data/all_bctc.parquet data/tickers
   [[ -f data/value_screener.json ]] && git add -f data/value_screener.json
+  [[ -f data/valuation_data.json ]] && git add -f data/valuation_data.json
   [[ -f data/market_caps.json ]] && git add -f data/market_caps.json
   git commit -m "data: update BCTC snapshot ($(date -u '+%Y-%m-%d %H:%M UTC'))" >/dev/null
   git push --force origin data-publish-local:data
@@ -206,6 +208,7 @@ if [[ "$REMOTE_URL" =~ github\.com[:/]([^/]+)/([^/.]+) ]]; then
   curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/companies.json" >/dev/null 2>&1 || true
   curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/meta.json" >/dev/null 2>&1 || true
   curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/value_screener.json" >/dev/null 2>&1 || true
+  curl -fsS "https://purge.jsdelivr.net/gh/$GH_USER/$GH_REPO@data/data/valuation_data.json" >/dev/null 2>&1 || true
 fi
 
 echo "✅ Hoàn tất! Mở web và tải lại trang để xem dữ liệu mới."

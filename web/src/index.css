@@ -136,3 +136,13 @@
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Hide native browser clear icon on search inputs (we render custom Lucide X buttons) */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}

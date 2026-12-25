@@ -127,6 +127,6 @@ export const EXCHANGE_BADGE_CLASS: Record<string, string> = {
 
 export const STATEMENT_TAB_LABELS: Record<StatementType, { short: string; full: string }> = {
   income_statement: { short: 'KQKD', full: 'Kết quả kinh doanh' },
-  balance_sheet: { short: 'CĐKT', full: 'Cân đối kế toán' },
+  balance_sheet: { short: 'THTC / CĐKT', full: 'Tình hình tài chính (CĐKT)' },
   cash_flow: { short: 'LCTT', full: 'Lưu chuyển tiền tệ' },
 };

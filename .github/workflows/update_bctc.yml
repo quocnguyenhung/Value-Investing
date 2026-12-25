@@ -260,6 +260,7 @@ jobs:
           git rm -rf --cached . >/dev/null 2>&1 || true
           git add -f data/companies.json data/meta.json data/error_report.json data/all_bctc.parquet data/tickers
           [ -f data/value_screener.json ] && git add -f data/value_screener.json
+          [ -f data/valuation_data.json ] && git add -f data/valuation_data.json
           [ -f data/market_caps.json ] && git add -f data/market_caps.json
           MSG="data: update BCTC snapshot ($(date -u '+%Y-%m-%d %H:%M UTC'))"
           git commit -m "$MSG"

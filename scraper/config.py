@@ -13,6 +13,7 @@ DEFAULT_PARQUET_PATH = DEFAULT_DATA_DIR / "all_bctc.parquet"
 DEFAULT_ERROR_REPORT_PATH = DEFAULT_DATA_DIR / "error_report.json"
 DEFAULT_MARKET_CAPS_PATH = DEFAULT_DATA_DIR / "market_caps.json"
 DEFAULT_SCREENER_PATH = DEFAULT_DATA_DIR / "value_screener.json"
+DEFAULT_VALUATION_PATH = DEFAULT_DATA_DIR / "valuation_data.json"
 MODEL_CATALOG_CACHE_NAME = ".model_catalog_cache.json"
 
 # Nguồn chính miễn phí, không cần API key (VNDirect FINFO v4 public JSON API)
@@ -22,6 +23,7 @@ VNDIRECT_INDUSTRY_URL = f"{VNDIRECT_BASE_URL}/industry_classification"
 VNDIRECT_MODELS_URL = f"{VNDIRECT_BASE_URL}/financial_models"
 VNDIRECT_STATEMENTS_URL = f"{VNDIRECT_BASE_URL}/financial_statements"
 VNDIRECT_RATIOS_URL = f"{VNDIRECT_BASE_URL}/ratios"
+VNDIRECT_STOCK_PRICES_URL = f"{VNDIRECT_BASE_URL}/stock_prices"
 
 # Nguồn dự phòng danh sách mã (KB Securities public endpoint)
 KBS_SEARCH_URL = "https://kbbuddywts.kbsec.com.vn/iis-server/investment/stock/search/data"
@@ -100,7 +102,7 @@ COMPANY_TYPE_LABELS = {
 }
 
 ACCOUNTING_CIRCULARS = {
-    "corp": "TT200/202-BTC",
+    "corp": "TT99/2025 & TT200",
     "bank": "TT49-NHNN",
     "sec": "TT334-BTC",
     "ins": "TT199-BTC",

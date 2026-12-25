@@ -6,6 +6,7 @@ import {
   ArrowUpDown,
   BarChart3,
   BookOpen,
+  Calculator,
   CalendarRange,
   Check,
   ChevronDown,
@@ -60,6 +61,7 @@ import type {
 
 interface ValueScreenerPageProps {
   onNavigateHome: () => void;
+  onNavigateValuation: (symbol?: string) => void;
   onSelectTicker: (ticker: string) => void;
   onOpenCommandSearch: () => void;
 }
@@ -127,6 +129,7 @@ function fmtNum(val: number | null, dec = 1): string {
 
 export function ValueScreenerPage({
   onNavigateHome,
+  onNavigateValuation,
   onSelectTicker,
   onOpenCommandSearch,
 }: ValueScreenerPageProps) {
@@ -459,7 +462,7 @@ export function ValueScreenerPage({
               </div>
             </button>
 
-            {/* Primary 2-Page Navigation Switcher */}
+            {/* Primary 3-Page Navigation Switcher */}
             <nav
               aria-label="Điều hướng chính"
               className="inline-flex h-8 items-center rounded-lg border bg-muted/60 p-0.5 text-xs font-semibold"
@@ -467,17 +470,26 @@ export function ValueScreenerPage({
               <button
                 type="button"
                 onClick={onNavigateHome}
-                className="inline-flex h-full items-center whitespace-nowrap rounded-md px-2.5 sm:px-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                className="inline-flex h-full items-center whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <span className="sm:hidden">BCTC</span>
                 <span className="hidden sm:inline">Tra cứu BCTC</span>
               </button>
               <button
                 type="button"
-                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md bg-card px-2.5 sm:px-3 text-primary shadow-2xs cursor-default"
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md bg-card px-2 sm:px-2.5 text-primary shadow-2xs cursor-default"
               >
                 <Gem className="h-3.5 w-3.5 shrink-0" />
-                <span>Lọc Giá Trị</span>
+                <span className="sm:hidden">Lọc</span>
+                <span className="hidden sm:inline">Lọc Giá Trị</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateValuation()}
+                className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <Calculator className="h-3.5 w-3.5 shrink-0" />
+                <span>Định Giá</span>
               </button>
             </nav>
           </div>
@@ -526,7 +538,7 @@ export function ValueScreenerPage({
                 )}
               </div>
               <p className="text-xs text-muted-foreground max-w-3xl leading-relaxed">
-                Kiểm chứng <strong>13 chỉ tiêu chuẩn Thông tư 200</strong> xuyên suốt chu kỳ kinh tế
+                Kiểm chứng <strong>13 chỉ tiêu chuẩn TT99/2025 &amp; TT200</strong> xuyên suốt chu kỳ kinh tế
                 <strong> 1–10 năm</strong> (khuyến nghị 7–10 năm, tối thiểu 5 năm cho DN mới niêm yết).
                 {dataset && (
                   <>
@@ -1431,6 +1443,10 @@ export function ValueScreenerPage({
         onOpenBCTC={(ticker) => {
           setSelectedTicker(null);
           onSelectTicker(ticker);
+        }}
+        onOpenValuation={(ticker) => {
+          setSelectedTicker(null);
+          onNavigateValuation(ticker);
         }}
       />
 

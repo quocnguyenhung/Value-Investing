@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CommandSearch } from '@/components/CommandSearch';
 import { HomePage } from '@/pages/HomePage';
 import { TickerDetailPage } from '@/pages/TickerDetailPage';
+import { ValuationPage } from '@/pages/ValuationPage';
 import { ValueScreenerPage } from '@/pages/ValueScreenerPage';
 import {
   fetchCompanies,
@@ -14,11 +15,16 @@ import type { CompanyItem, RepoMeta } from '@/types/bctc';
 type RouteState =
   | { page: 'home' }
   | { page: 'screener' }
+  | { page: 'valuation'; symbol?: string | null }
   | { page: 'ticker'; symbol: string };
 
 function parseRouteFromPath(pathname: string): RouteState {
   if (/^\/(screener|loc-gia-tri|value)\/?$/i.test(pathname)) {
     return { page: 'screener' };
+  }
+  const vMatch = pathname.match(/^\/(valuation|dinh-gia)(?:\/([A-Za-z0-9]+))?\/?$/i);
+  if (vMatch) {
+    return { page: 'valuation', symbol: vMatch[2] ? vMatch[2].toUpperCase() : null };
   }
   const m = pathname.match(/^\/ticker\/([A-Za-z0-9]+)\/?$/i);
   if (m) return { page: 'ticker', symbol: m[1].toUpperCase() };
@@ -77,9 +83,13 @@ export default function App() {
     if (route.page === 'ticker') {
       document.title = `${route.symbol} — Báo cáo Tài chính | VN BCTC`;
     } else if (route.page === 'screener') {
-      document.title = 'Lọc Đầu Tư Giá Trị (13 Tiêu Chí TT200) | VN BCTC';
+      document.title = 'Lọc Đầu Tư Giá Trị (13 Tiêu Chí TT99/TT200) | VN BCTC';
+    } else if (route.page === 'valuation') {
+      document.title = route.symbol
+        ? `${route.symbol} — Định Giá Cổ Phiếu | VN BCTC`
+        : 'Định Giá Cổ Phiếu (8 Công Cụ + Reverse DCF) | VN BCTC';
     } else {
-      document.title = 'VN BCTC — Tra cứu Báo cáo Tài chính & Lọc Đầu Tư Giá Trị';
+      document.title = 'VN BCTC — Tra cứu BCTC, Lọc & Định Giá Cổ Phiếu';
     }
   }, [route]);
 
@@ -103,6 +113,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
+  const navigateValuation = useCallback((symbol?: string) => {
+    const clean = symbol ? symbol.toUpperCase().trim() : '';
+    const path = clean ? `/valuation/${clean}` : '/valuation';
+    window.history.pushState({}, '', path);
+    setRoute({ page: 'valuation', symbol: clean || null });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const replaceValuationUrl = useCallback((symbol: string) => {
+    const clean = symbol.toUpperCase().trim();
+    if (!clean) return;
+    window.history.replaceState({}, '', `/valuation/${clean}`);
+    setRoute((prev) =>
+      prev.page === 'valuation' ? { page: 'valuation', symbol: clean } : prev
+    );
+  }, []);
+
   const handleLoadedTicker = useCallback((symbol: string) => {
     setRecentTickers(pushRecentTicker(symbol));
   }, []);
@@ -114,13 +141,24 @@ export default function App() {
           symbol={route.symbol}
           onBack={navigateHome}
           onNavigateScreener={navigateScreener}
+          onNavigateValuation={() => navigateValuation(route.symbol)}
           onOpenCommandSearch={() => setSearchOpen(true)}
           onLoadedTicker={handleLoadedTicker}
         />
       ) : route.page === 'screener' ? (
         <ValueScreenerPage
           onNavigateHome={navigateHome}
+          onNavigateValuation={navigateValuation}
           onSelectTicker={navigateTicker}
+          onOpenCommandSearch={() => setSearchOpen(true)}
+        />
+      ) : route.page === 'valuation' ? (
+        <ValuationPage
+          initialSymbol={route.symbol}
+          onNavigateHome={navigateHome}
+          onNavigateScreener={navigateScreener}
+          onSelectTicker={navigateTicker}
+          onChangeSymbolUrl={replaceValuationUrl}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       ) : (
@@ -132,6 +170,7 @@ export default function App() {
           recentTickers={recentTickers}
           onSelectTicker={navigateTicker}
           onNavigateScreener={navigateScreener}
+          onNavigateValuation={() => navigateValuation()}
           onOpenCommandSearch={() => setSearchOpen(true)}
         />
       )}

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   BarChart3,
   Building2,
+  Calculator,
   ChevronRight,
   Clock,
   Database,
@@ -35,6 +36,7 @@ interface HomePageProps {
   recentTickers: string[];
   onSelectTicker: (ticker: string) => void;
   onNavigateScreener: () => void;
+  onNavigateValuation: () => void;
   onOpenCommandSearch: () => void;
 }
 
@@ -57,6 +59,7 @@ export function HomePage({
   recentTickers,
   onSelectTicker,
   onNavigateScreener,
+  onNavigateValuation,
   onOpenCommandSearch,
 }: HomePageProps) {
   const [query, setQuery] = useState('');
@@ -158,7 +161,7 @@ export function HomePage({
               >
                 <button
                   type="button"
-                  className="inline-flex h-full items-center whitespace-nowrap rounded-md bg-card px-2.5 sm:px-3 text-primary shadow-2xs cursor-default"
+                  className="inline-flex h-full items-center whitespace-nowrap rounded-md bg-card px-2 sm:px-2.5 text-primary shadow-2xs cursor-default"
                 >
                   <span className="sm:hidden">BCTC</span>
                   <span className="hidden sm:inline">Tra cứu BCTC</span>
@@ -166,10 +169,19 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={onNavigateScreener}
-                  className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2.5 sm:px-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   <Gem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Lọc Giá Trị</span>
+                  <span className="sm:hidden">Lọc</span>
+                  <span className="hidden sm:inline">Lọc Giá Trị</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateValuation}
+                  className="inline-flex h-full items-center gap-1 whitespace-nowrap rounded-md px-2 sm:px-2.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <Calculator className="h-3.5 w-3.5 shrink-0" />
+                  <span>Định Giá</span>
                 </button>
               </nav>
             </div>
@@ -333,32 +345,60 @@ export function HomePage({
           </div>
         )}
 
-        {/* Value Investing Screener Entry Banner */}
-        <button
-          type="button"
-          onClick={onNavigateScreener}
-          className="group w-full flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-gradient-to-r from-primary/[0.07] via-card to-emerald-500/[0.06] px-3.5 sm:px-4 py-3 text-left shadow-xs transition-all hover:border-primary/50 hover:shadow-sm cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
-              <Gem className="h-4.5 w-4.5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs sm:text-sm font-bold tracking-tight group-hover:text-primary transition-colors">
-                  Bộ lọc Đầu tư Giá trị — Con hào Kinh tế (13 tiêu chí TT200)
-                </span>
-                <Badge variant="gain" className="text-[10px]">
-                  Kỳ hạn 1–10 năm
-                </Badge>
+        {/* Value Investing & Valuation Entry Banners */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={onNavigateScreener}
+            className="group w-full flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-gradient-to-r from-primary/[0.07] via-card to-emerald-500/[0.05] px-3.5 py-3 text-left shadow-xs transition-all hover:border-primary/50 hover:shadow-sm cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                <Gem className="h-4.5 w-4.5" />
               </div>
-              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-1">
-                Lọc ROIC, ROE (nợ thấp), Biên gộp, FCF/LNST, Quy tắc 1$, Nợ ròng/LN &amp; xử lý 3 ngoại lệ ngành
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs sm:text-sm font-bold tracking-tight group-hover:text-primary transition-colors">
+                    Lọc Con hào Kinh tế (13 tiêu chí)
+                  </span>
+                  <Badge variant="gain" className="text-[10px]">
+                    1–10 năm
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                  ROIC, ROE, Biên gộp, FCF, Quy tắc 1$, Nợ ròng (TT99/TT200)
+                </p>
+              </div>
             </div>
-          </div>
-          <ChevronRight className="h-4.5 w-4.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-        </button>
+            <ChevronRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onNavigateValuation}
+            className="group w-full flex items-center justify-between gap-3 rounded-xl border border-emerald-500/25 bg-gradient-to-r from-emerald-500/[0.07] via-card to-sky-500/[0.05] px-3.5 py-3 text-left shadow-xs transition-all hover:border-emerald-500/50 hover:shadow-sm cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                <Calculator className="h-4.5 w-4.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs sm:text-sm font-bold tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    Định Giá Cổ Phiếu (8 Công Cụ)
+                  </span>
+                  <Badge variant="default" className="text-[10px]">
+                    TTM &amp; TT99
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                  DCF, DDM, P/E-PEG, P/B-ROE, EV/EBIT, FCF Yield, RNAV, NCAV &amp; Reverse DCF
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </div>
 
         {/* Loading / Error states */}
         {loading && (

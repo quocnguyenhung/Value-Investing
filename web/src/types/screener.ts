@@ -34,6 +34,7 @@ export interface ScreenerFieldArrays {
   ld: Array<number | null>;   // Mã 338: Vay dài hạn
   adv: Array<number | null>;  // Mã 312: Người mua trả tiền trước ngắn hạn
   eq: Array<number | null>;   // Mã 400: Vốn chủ sở hữu
+  nci?: Array<number | null>; // Mã 429: Lợi ích cổ đông không kiểm soát
   ta: Array<number | null>;   // Mã 270: Tổng tài sản
   rev: Array<number | null>;  // Mã 10: Doanh thu thuần
   cogs: Array<number | null>; // Mã 11: Giá vốn hàng bán

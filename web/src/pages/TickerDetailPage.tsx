@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Calculator,
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
@@ -31,6 +32,7 @@ interface TickerDetailPageProps {
   symbol: string;
   onBack: () => void;
   onNavigateScreener: () => void;
+  onNavigateValuation: () => void;
   onOpenCommandSearch: () => void;
   onLoadedTicker: (symbol: string) => void;
 }
@@ -42,6 +44,7 @@ export function TickerDetailPage({
   symbol,
   onBack,
   onNavigateScreener,
+  onNavigateValuation,
   onOpenCommandSearch,
   onLoadedTicker,
 }: TickerDetailPageProps) {
@@ -176,12 +179,23 @@ export function TickerDetailPage({
               type="button"
               variant="outline"
               size="sm"
+              onClick={onNavigateValuation}
+              className="h-8 gap-1.5 px-2.5 text-xs"
+              title={`Định giá cổ phiếu ${symbol.toUpperCase()} bằng 8 công cụ`}
+            >
+              <Calculator className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span className="hidden sm:inline">Định giá {symbol.toUpperCase()}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={onNavigateScreener}
               className="h-8 gap-1.5 px-2.5 text-xs"
               title="Mở trang Lọc Đầu Tư Giá Trị"
             >
               <Gem className="h-3.5 w-3.5 text-primary" />
-              <span className="hidden sm:inline">Lọc Giá Trị</span>
+              <span className="hidden md:inline">Lọc Giá Trị</span>
             </Button>
             <Button
               type="button"

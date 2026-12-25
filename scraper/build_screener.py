@@ -79,26 +79,27 @@ def _extract_ticker_entry(
     years = yearly_periods[:11]
 
     fields: dict[str, list[int | None]] = {
-        # CĐKT (TT200)
+        # CĐKT / Báo cáo tình hình tài chính (TT99/2025 & TT200/2014)
         "c": [],     # Mã 110 (11100): Tiền & tương đương tiền
-        "htm": [],   # Mã 123 (412320): Đầu tư nắm giữ đến ngày đáo hạn ngắn hạn
+        "htm": [],   # Mã 123 ròng (412320 + min(0, 11457) theo TT99): ĐT giữ đến ngày đáo hạn NH
         "ar": [],    # Mã 131 (11310): Phải thu ngắn hạn của khách hàng
         "inv": [],   # Mã 140 (11400): Hàng tồn kho
         "intg": [],  # Mã 227 (12270): Tài sản cố định vô hình
         "gw": [],    # Mã 269 (12690 / 412541): Lợi thế thương mại
-        "sd": [],    # Mã 320 (13110): Vay và nợ ngắn hạn
-        "ld": [],    # Mã 338 (13340): Vay và nợ dài hạn
+        "sd": [],    # Mã 321 TT99 / 320 TT200 (13110): Vay và nợ ngắn hạn
+        "ld": [],    # Mã 339 TT99 / 338 TT200 (13340): Vay và nợ dài hạn
         "adv": [],   # Mã 312 (13130): Người mua trả tiền trước ngắn hạn (ngoại lệ BĐS/XD)
         "eq": [],    # Mã 400 (14000): Vốn chủ sở hữu
+        "nci": [],   # Mã 429 (14240): Lợi ích cổ đông không kiểm soát
         "ta": [],    # Mã 270 (12700): Tổng tài sản
-        # KQKD (TT200)
+        # KQKD (TT99/2025 & TT200/2014)
         "rev": [],   # Mã 10 (21001 / 21000): Doanh thu thuần
         "cogs": [],  # Mã 11 (22100): Giá vốn hàng bán (vòng quay HTK cho bán lẻ)
         "gp": [],    # Mã 20 (23100): Lợi nhuận gộp
         "fin": [],   # Mã 21 (21500): Doanh thu hoạt động tài chính
-        "int": [],   # Mã 23 (22510): Chi phí lãi vay
+        "int": [],   # Mã 24 TT99 / 23 TT200 (22510): Chi phí lãi vay / đi vay
         "sga": [],   # Mã 25+26 (22110 + 22200): Chi phí bán hàng + QLDN
-        "oth": [],   # Mã 40 (23900): Lợi nhuận khác
+        "oth": [],   # Mã 40 (23900) + Lãi/lỗ bán BĐSĐT TT99 (24000): Lợi nhuận khác/bất thường
         "ebt": [],   # Mã 50 (23800): Tổng lợi nhuận kế toán trước thuế
         "tax": [],   # Mã 51+52 (22070 hoặc 22051+22052): Chi phí thuế TNDN
         "np": [],    # Mã 60 (23003): Lợi nhuận sau thuế TNDN
@@ -111,21 +112,37 @@ def _extract_ticker_entry(
         "div": [],   # |Mã 36| (33600): Cổ tức tiền mặt đã trả (giá trị dương)
     }
 
-    for y in years:
-        # CĐKT
+    for idx_y, y in enumerate(years):
+        # CĐKT / Báo cáo tình hình tài chính
         fields["c"].append(_to_million(_pick(bs, y, ("11100",))))
-        fields["htm"].append(_to_million(_pick(bs, y, ("412320",))))
+        # TT99/2025 tách riêng Dự phòng HTM ngắn hạn (11457, số âm) khỏi HTM gộp (412320) -> phải tính ròng
+        htm_gross = _pick(bs, y, ("412320",))
+        htm_prov = _pick(bs, y, ("11457",))
+        if htm_gross is None:
+            fields["htm"].append(None)
+        else:
+            htm_net = max(0.0, htm_gross + min(0.0, htm_prov or 0.0))
+            fields["htm"].append(_to_million(htm_net))
         fields["ar"].append(_to_million(_pick(bs, y, ("11310",))))
         fields["inv"].append(_to_million(_pick(bs, y, ("11400",))))
         fields["intg"].append(_to_million(_pick(bs, y, ("12270",))))
         gw_cur = _pick(bs, y, ("12690",))
         gw_old = _pick(bs, y, ("412541",))
         gw_val = gw_cur if (gw_cur is not None and gw_cur != 0) else (gw_old if gw_old is not None else gw_cur)
+        # TT99/2025 trên VNDirect (từ 2026): một số DN hợp nhất dồn Goodwill từ 12690 sang 12680 (TSDH khác)
+        if y.isdigit() and int(y) >= 2026 and (gw_val is None or gw_val == 0) and idx_y + 1 < len(years):
+            prev_y = years[idx_y + 1]
+            prev_gw = _pick(bs, prev_y, ("12690",)) or 0.0
+            prev_oth_lta = _pick(bs, prev_y, ("12680",)) or 0.0
+            cur_oth_lta = _pick(bs, y, ("12680",)) or 0.0
+            if prev_gw > 0 and prev_oth_lta == 0 and cur_oth_lta > 0:
+                gw_val = cur_oth_lta
         fields["gw"].append(_to_million(gw_val))
         fields["sd"].append(_to_million(_pick(bs, y, ("13110",))))
         fields["ld"].append(_to_million(_pick(bs, y, ("13340",))))
         fields["adv"].append(_to_million(_pick(bs, y, ("13130",))))
         fields["eq"].append(_to_million(_pick(bs, y, ("14000",))))
+        fields["nci"].append(_to_million(_pick(bs, y, ("14240", "15000"))))
         fields["ta"].append(_to_million(_pick(bs, y, ("12700",))))
 
         # KQKD
@@ -137,7 +154,9 @@ def _extract_ticker_entry(
         sell = _pick(ins, y, ("22110",))
         adm = _pick(ins, y, ("22200",))
         fields["sga"].append(_to_million(_sum_optional([sell, adm])))
-        fields["oth"].append(_to_million(_pick(ins, y, ("23900",))))
+        # Bao gồm Lãi/lỗ bán thanh lý BĐS đầu tư (24000 - dòng mới TT99/2025) vào lợi nhuận bất thường
+        oth_val = _sum_optional([_pick(ins, y, ("23900",)), _pick(ins, y, ("24000",))])
+        fields["oth"].append(_to_million(oth_val))
         fields["ebt"].append(_to_million(_pick(ins, y, ("23800",))))
         tax = _pick(ins, y, ("22070",))
         if tax is None:

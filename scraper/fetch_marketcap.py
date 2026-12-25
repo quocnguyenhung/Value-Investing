@@ -1,7 +1,8 @@
 """
-Thu thập vốn hóa thị trường (Market Cap) cuối mỗi năm (từ 2015 đến hiện tại) và mới nhất
-cho toàn bộ doanh nghiệp niêm yết từ VNDirect FINFO v4 (0đ, không cần API key).
-Phục vụ tiêu chí #13: Quy tắc 1 đô la (The One-Dollar Premise).
+Thu thập dữ liệu thị trường từ VNDirect FINFO v4 (0đ, không cần API key):
+- Vốn hóa thị trường (Market Cap) cuối mỗi năm (2015..hiện tại) & mới nhất (phục vụ Quy tắc 1$)
+- Thị giá đóng cửa mới nhất (VNĐ/cp) & Số lượng cổ phiếu đang lưu hành (N, đã trừ CP quỹ)
+  phục vụ trang Định Giá Cổ Phiếu (/valuation).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from config import (
     RETRY_BACKOFF_MIN,
     RETRY_MAX_ATTEMPTS,
     VNDIRECT_RATIOS_URL,
+    VNDIRECT_STOCK_PRICES_URL,
 )
 
 
@@ -104,10 +106,7 @@ def _fetch_marketcap_latest_in_range(
     lookback_days: int = 12,
     valid_tickers: set[str] | None = None,
 ) -> tuple[dict[str, float], str | None]:
-    """
-    Quét ngược từng ngày từ end_date về quá khứ tối đa lookback_days để lấy vốn hóa gần nhất
-    cho toàn bộ mã (ưu tiên ngày mới nhất trước, điền nốt các mã ít thanh khoản từ ngày liền trước).
-    """
+    """Quét ngược từng ngày từ end_date về quá khứ để lấy vốn hóa gần nhất cho toàn bộ mã."""
     result: dict[str, float] = {}
     latest_date: str | None = None
     trading_days_found = 0
@@ -122,7 +121,6 @@ def _fetch_marketcap_latest_in_range(
             for sym, val in day_caps.items():
                 if sym not in result:
                     result[sym] = val
-            # Đã gom đủ 2 phiên giao dịch gần nhất với > 1.200 mã là bao phủ gần như trọn vẹn thị trường
             if trading_days_found >= 2 and len(result) >= 1200:
                 break
         time.sleep(0.1)
@@ -130,12 +128,134 @@ def _fetch_marketcap_latest_in_range(
     return result, latest_date
 
 
+def _fetch_latest_prices(
+    session: requests.Session,
+    end_date: datetime,
+    lookback_days: int = 10,
+    valid_tickers: set[str] | None = None,
+) -> tuple[dict[str, int], str | None]:
+    """
+    Lấy giá đóng cửa gần nhất (đơn vị: VNĐ) của toàn bộ cổ phiếu từ stock_prices.
+    Lưu ý: trường close/basicPrice của VNDirect tính theo nghìn VNĐ (VD: 18.3 -> 18.300 VNĐ).
+    """
+    prices: dict[str, int] = {}
+    latest_date: str | None = None
+    trading_days = 0
+
+    for offset in range(lookback_days):
+        d = (end_date - timedelta(days=offset)).strftime("%Y-%m-%d")
+        page = 1
+        day_found = 0
+        while True:
+            payload = _get_json(
+                session,
+                VNDIRECT_STOCK_PRICES_URL,
+                params={
+                    "q": f"date:{d}~type:STOCK",
+                    "size": 2500,
+                    "page": page,
+                    "sort": "code:asc",
+                },
+            )
+            rows = payload.get("data", [])
+            for row in rows:
+                sym = str(row.get("code") or "").strip().upper()
+                if not sym or len(sym) > 5 or not sym.isalnum():
+                    continue
+                if valid_tickers is not None and sym not in valid_tickers:
+                    continue
+                raw_p = row.get("close")
+                if raw_p is None or float(raw_p) <= 0:
+                    raw_p = row.get("basicPrice")
+                if raw_p is None:
+                    continue
+                try:
+                    p_k = float(raw_p)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(p_k) and p_k > 0:
+                    day_found += 1
+                    if sym not in prices:
+                        prices[sym] = int(round(p_k * 1000))
+            total_pages = int(payload.get("totalPages") or 1)
+            if page >= total_pages or not rows:
+                break
+            page += 1
+            time.sleep(0.1)
+
+        if day_found > 0:
+            trading_days += 1
+            if latest_date is None:
+                latest_date = d
+            if trading_days >= 2 and len(prices) >= 1400:
+                break
+        time.sleep(0.1)
+
+    return prices, latest_date
+
+
+def _fetch_latest_outstanding_shares(
+    session: requests.Session,
+    end_date: datetime,
+    valid_tickers: set[str] | None = None,
+) -> dict[str, int]:
+    """Lấy số lượng cổ phiếu đang lưu hành (đã trừ cổ phiếu quỹ) mới nhất cho toàn thị trường."""
+    since_str = (end_date - timedelta(days=200)).strftime("%Y-%m-%d")
+    shares: dict[str, int] = {}
+    seen_dates: dict[str, str] = {}
+    page = 1
+
+    while True:
+        payload = _get_json(
+            session,
+            VNDIRECT_RATIOS_URL,
+            params={
+                "q": f"ratioCode:OUTSTANDING_SHARES~reportDate:gte:{since_str}",
+                "size": 2500,
+                "page": page,
+                "sort": "reportDate:desc,code:asc",
+            },
+        )
+        rows = payload.get("data", [])
+        for row in rows:
+            sym = str(row.get("code") or "").strip().upper()
+            if not sym or len(sym) > 5 or not sym.isalnum():
+                continue
+            grp = str(row.get("group") or "").upper()
+            if grp and grp != "STOCK":
+                continue
+            if valid_tickers is not None and sym not in valid_tickers:
+                continue
+            rdate = str(row.get("reportDate") or "").strip()
+            raw_v = row.get("value")
+            if raw_v is None:
+                continue
+            try:
+                val = float(raw_v)
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(val) or val <= 0:
+                continue
+            prev_d = seen_dates.get(sym)
+            if prev_d is None or rdate > prev_d:
+                seen_dates[sym] = rdate
+                shares[sym] = int(round(val))
+
+        total_pages = int(payload.get("totalPages") or 1)
+        if page >= total_pages or not rows:
+            break
+        page += 1
+        time.sleep(0.15)
+
+    return shares
+
+
 def fetch_historical_market_caps(
     start_year: int = 2015,
     end_year: int | None = None,
     valid_tickers: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Tải vốn hóa cuối mỗi năm (start_year..end_year) và vốn hóa mới nhất (gần đây nhất)."""
+    """Tải vốn hóa cuối mỗi năm (start_year..end_year), vốn hóa mới nhất, giá đóng cửa & số CP lưu hành."""
     now = datetime.now(timezone.utc)
     if end_year is None:
         end_year = now.year - 1
@@ -144,7 +264,7 @@ def fetch_historical_market_caps(
     by_ticker: dict[str, dict[str, int]] = {}
     year_coverage: dict[str, int] = {}
 
-    # 1. Vốn hóa cuối từng năm tài chính (quét ngược từ 31/12 để tránh lỗi ES > 10.000 dòng)
+    # 1. Vốn hóa cuối từng năm tài chính
     for year in range(start_year, end_year + 1):
         caps, picked_date = _fetch_marketcap_latest_in_range(
             session,
@@ -154,7 +274,6 @@ def fetch_historical_market_caps(
         )
         year_coverage[str(year)] = len(caps)
         for sym, val in caps.items():
-            # Lưu theo đơn vị Triệu VNĐ (số nguyên) cho gọn nhẹ
             by_ticker.setdefault(sym, {})[str(year)] = int(round(val / 1e6))
         print(f"[fetch_marketcap] Cuối năm {year} ({picked_date or '—'}): {len(caps)} mã")
 
@@ -164,22 +283,48 @@ def fetch_historical_market_caps(
     )
     for sym, val in latest_caps.items():
         by_ticker.setdefault(sym, {})["latest"] = int(round(val / 1e6))
-    print(f"[fetch_marketcap] Mới nhất ({latest_date or '—'}): {len(latest_caps)} mã")
+    print(f"[fetch_marketcap] Vốn hóa mới nhất ({latest_date or '—'}): {len(latest_caps)} mã")
+
+    # 3. Thị giá đóng cửa mới nhất (VNĐ) & Số lượng cổ phiếu đang lưu hành (N)
+    prices, price_date = _fetch_latest_prices(session, now, lookback_days=10, valid_tickers=valid_tickers)
+    print(f"[fetch_marketcap] Giá đóng cửa ({price_date or '—'}): {len(prices)} mã")
+
+    shares = _fetch_latest_outstanding_shares(session, now, valid_tickers=valid_tickers)
+    print(f"[fetch_marketcap] Cổ phiếu đang lưu hành: {len(shares)} mã")
+
+    # Bổ khuyết chéo nếu mã có MarketCap + Price nhưng thiếu Shares (hoặc ngược lại)
+    all_syms = set(by_ticker) | set(prices) | set(shares)
+    for sym in all_syms:
+        mc_m = by_ticker.get(sym, {}).get("latest")
+        p_vnd = prices.get(sym)
+        sh = shares.get(sym)
+        if mc_m and p_vnd and p_vnd > 0 and not sh:
+            shares[sym] = int(round((mc_m * 1e6) / p_vnd))
+        elif mc_m and sh and sh > 0 and not p_vnd:
+            prices[sym] = int(round((mc_m * 1e6) / sh))
+        elif p_vnd and sh and not mc_m:
+            by_ticker.setdefault(sym, {})["latest"] = int(round((p_vnd * sh) / 1e6))
 
     return {
         "updated_at": now.replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-        "latest_date": latest_date or now.strftime("%Y-%m-%d"),
+        "latest_date": latest_date or price_date or now.strftime("%Y-%m-%d"),
+        "price_date": price_date or latest_date or now.strftime("%Y-%m-%d"),
         "unit": "million_vnd",
+        "price_unit": "vnd",
         "year_coverage": year_coverage,
         "tickers": dict(sorted(by_ticker.items())),
+        "prices": dict(sorted(prices.items())),
+        "shares": dict(sorted(shares.items())),
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Tải vốn hóa lịch sử cuối năm & mới nhất từ VNDirect.")
+    parser = argparse.ArgumentParser(
+        description="Tải vốn hóa lịch sử, giá đóng cửa & số CP lưu hành từ VNDirect."
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_MARKET_CAPS_PATH)
     parser.add_argument("--companies", type=Path, default=None, help="Tùy chọn lọc theo file companies.json")
-    parser.add_argument("--start-year", type=int, default=2015)
+    parser.add_argument("--start-year", type=int, default=2017)
     parser.add_argument("--end-year", type=int, default=None)
     args = parser.parse_args()
 
@@ -202,7 +347,8 @@ def main() -> None:
     tmp_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp_path.replace(args.output)
     print(
-        f"[fetch_marketcap] Đã lưu vốn hóa cho {len(payload['tickers'])} mã -> {args.output} "
+        f"[fetch_marketcap] Đã lưu {len(payload['tickers'])} mã vốn hóa, "
+        f"{len(payload['prices'])} giá, {len(payload['shares'])} số CP -> {args.output} "
         f"({args.output.stat().st_size / 1024:.1f} KB)"
     )
 

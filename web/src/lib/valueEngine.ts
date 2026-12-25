@@ -22,8 +22,8 @@ export const CRITERION_GROUPS: Array<{
   {
     id: 'balance_sheet',
     badge: 'Nhóm 1',
-    title: 'Bảng Cân đối Kế toán',
-    subtitle: 'Kiểm tra độ an toàn tài chính và chất lượng tài sản',
+    title: 'Báo cáo Tình hình Tài chính (CĐKT)',
+    subtitle: 'Kiểm tra độ an toàn tài chính và chất lượng tài sản (TT99/2025 & TT200)',
   },
   {
     id: 'income_statement',
@@ -53,7 +53,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     group: 'balance_sheet',
     shortName: 'Nợ ròng / LN',
     name: 'Số năm trả hết nợ vay ròng',
-    tt200Formula: '((Mã 320 + 338) - (Mã 110 + 123)) / TB Mã 61',
+    tt200Formula: '((Mã 321+339 TT99 / 320+338 TT200) - (110+123)) / TB Mã 61',
     direction: 'lower_better',
     unit: 'năm',
     defaultHorizon: 5,
@@ -149,7 +149,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     group: 'income_statement',
     shortName: 'Lãi vay / EBIT',
     name: 'Chi phí Lãi vay trên Lợi nhuận hoạt động',
-    tt200Formula: 'ΣMã 23 / Σ(Mã 50 + 23) × 100%',
+    tt200Formula: 'ΣMã 24 (TT99) / 23 (TT200) ÷ Σ(Mã 50 + Lãi vay) × 100%',
     direction: 'lower_better',
     unit: '%',
     defaultHorizon: 5,
@@ -265,7 +265,7 @@ export const CRITERIA_META: CriterionMeta[] = [
     group: 'composite',
     shortName: 'ROE (Nợ thấp)',
     name: 'ROE (kèm điều kiện nợ) & RONTA',
-    tt200Formula: 'Mã 61 / VCSH BQ (Nợ/VCSH ≤ 0,8×) & RONTA',
+    tt200Formula: 'Mã 61 / (Mã 400 - 429) BQ (Nợ/VCSH ≤ 0,8×) & RONTA',
     direction: 'higher_better',
     unit: '%',
     defaultHorizon: 7,
@@ -1353,14 +1353,19 @@ export function evaluateStock(
     const npm = numAt(f.npm, i);
     const eqCur = numAt(f.eq, i);
     const eqPrev = i + 1 < nTotal ? numAt(f.eq, i + 1) : eqCur;
+    const nciCur = nz(numAt(f.nci, i));
+    const nciPrev = i + 1 < nTotal ? nz(numAt(f.nci, i + 1)) : nciCur;
+    // Dùng VCSH cổ đông công ty mẹ (Mã 400 - Mã 429) để khớp tử số LNST công ty mẹ (Mã 61)
+    const eqParentCur = eqCur !== null ? eqCur - nciCur : null;
+    const eqParentPrev = eqPrev !== null ? eqPrev - nciPrev : null;
     const td = totalDebtAt(i);
     if (eqCur !== null && eqCur > 0 && td !== null) {
       deVals12.push(td / eqCur);
     }
 
     let yrRoe: number | null = null;
-    if (npm !== null && eqCur !== null && eqPrev !== null) {
-      const eqAvg = (eqCur + eqPrev) / 2;
+    if (npm !== null && eqParentCur !== null && eqParentPrev !== null) {
+      const eqAvg = (eqParentCur + eqParentPrev) / 2;
       if (eqAvg > 0) {
         sumNpm12 += npm;
         sumEqAvg12 += eqAvg;

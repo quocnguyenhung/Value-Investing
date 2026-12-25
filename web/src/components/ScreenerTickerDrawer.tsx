@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowUpRight,
   Building2,
+  Calculator,
   CheckCircle2,
   ExternalLink,
   Info,
@@ -25,6 +26,7 @@ interface ScreenerTickerDrawerProps {
   stock: EvaluatedStock | null;
   onClose: () => void;
   onOpenBCTC: (ticker: string) => void;
+  onOpenValuation?: (ticker: string) => void;
 }
 
 const RATING_STYLE: Record<MetricRating, { label: string; cls: string }> = {
@@ -129,6 +131,7 @@ export function ScreenerTickerDrawer({
   stock,
   onClose,
   onOpenBCTC,
+  onOpenValuation,
 }: ScreenerTickerDrawerProps) {
   const [showRawTable, setShowRawTable] = useState(false);
 
@@ -181,6 +184,18 @@ export function ScreenerTickerDrawer({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {onOpenValuation && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenValuation(raw.t)}
+                className="h-8 gap-1 text-xs"
+              >
+                <Calculator className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>Định giá</span>
+              </Button>
+            )}
             <Button
               type="button"
               size="sm"
@@ -558,7 +573,7 @@ export function ReferenceCheatSheetModal({
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4.5 w-4.5 text-primary" />
             <h2 className="text-sm sm:text-base font-bold">
-              Bảng tra cứu nhanh chuẩn lọc Con hào Kinh tế (TT200)
+              Bảng tra cứu nhanh chuẩn lọc Con hào Kinh tế (TT99/2025 &amp; TT200)
             </h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose}>
@@ -572,7 +587,7 @@ export function ReferenceCheatSheetModal({
               <thead>
                 <tr className="border-b bg-muted/60 text-left text-muted-foreground">
                   <th className="px-3 py-2 font-semibold">Chỉ tiêu</th>
-                  <th className="px-3 py-2 font-semibold">Công thức (Mã TT200)</th>
+                  <th className="px-3 py-2 font-semibold">Công thức (TT99/2025 &amp; TT200)</th>
                   <th className="px-3 py-2 font-semibold text-emerald-700 dark:text-emerald-300">
                     Xuất sắc
                   </th>
