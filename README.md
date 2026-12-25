@@ -95,7 +95,27 @@ npm run typecheck && npm run build
 
 ---
 
-## ⚙️ Cấu hình GitHub Actions & Deploy 0đ
+## ⚙️ Cập nhật dữ liệu (GitHub Actions hoặc Local 0đ)
+
+### Cách A: Chạy cục bộ bằng `scripts/update_data.sh` (khuyên dùng nếu GitHub Actions bị giới hạn/khóa billing)
+
+```bash
+# Cào nhanh 1 hoặc vài mã chỉ định rồi tự đẩy lên nhánh orphan 'data'
+./scripts/update_data.sh --tickers AGG,FPT,VNM
+
+# Cào toàn bộ ~1.515 mã (2 luồng song song, tự động --resume khi chạy lại)
+./scripts/update_data.sh
+
+# Xem thêm tùy chọn (--shards 4, --force, --no-push)
+./scripts/update_data.sh --help
+```
+
+*(Có thể hẹn giờ chạy tự động mỗi Chủ Nhật lúc 02:00 trên macOS bằng `crontab -e`):*
+```cron
+0 2 * * 0 cd /duong/dan/toi/Value-Investing && ./scripts/update_data.sh >> /tmp/vn-bctc.log 2>&1
+```
+
+### Cách B: GitHub Actions tự động (Repo Public)
 
 ### Bước 1: Push repo lên GitHub (Public)
 > Lưu ý: Repo **Public** được miễn phí GitHub Actions không giới hạn phút chạy và dùng miễn phí CDN `cdn.jsdelivr.net`.
