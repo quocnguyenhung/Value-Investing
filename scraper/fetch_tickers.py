@@ -104,49 +104,56 @@ def fetch_companies_vndirect() -> list[dict[str, Any]]:
         print(f"[fetch_tickers] Cảnh báo: không lấy được phân ngành ICB ({exc})", file=sys.stderr)
 
     companies_by_ticker: dict[str, dict[str, Any]] = {}
-    page = 1
-    while True:
-        payload = _get_json(
-            session,
-            VNDIRECT_STOCKS_URL,
-            params={"q": "type:stock~status:listed", "size": PAGE_SIZE_STOCKS, "page": page},
-        )
-        rows = payload.get("data", [])
-        for row in rows:
-            ticker = str(row.get("code") or "").strip().upper()
-            exchange = str(row.get("floor") or "").strip().upper()
-            if not ticker or len(ticker) > 5 or exchange not in VALID_EXCHANGES:
-                continue
-            # Loại bỏ mã không phải cổ phiếu phổ thông nếu lọt qua
-            if str(row.get("type") or "").upper() not in {"STOCK", ""}:
-                continue
+    # Tải riêng từng sàn kèm sort=code:asc để tránh lỗi lệch phân trang trên VNDirect ES
+    for fl in sorted(VALID_EXCHANGES):
+        page = 1
+        while True:
+            payload = _get_json(
+                session,
+                VNDIRECT_STOCKS_URL,
+                params={
+                    "q": f"type:stock~status:listed~floor:{fl}",
+                    "size": 2000,
+                    "page": page,
+                    "sort": "code:asc",
+                },
+            )
+            rows = payload.get("data", [])
+            for row in rows:
+                ticker = str(row.get("code") or "").strip().upper()
+                exchange = str(row.get("floor") or fl).strip().upper()
+                if not ticker or len(ticker) > 5 or exchange not in VALID_EXCHANGES:
+                    continue
+                # Loại bỏ mã không phải cổ phiếu phổ thông nếu lọt qua
+                if str(row.get("type") or "").upper() not in {"STOCK", ""}:
+                    continue
 
-            name = (row.get("companyName") or row.get("shortName") or ticker).strip()
-            short_name = (row.get("shortName") or name).strip()
-            ind_info = industry_map.get(ticker, {})
-            industry = ind_info.get("industry") or "Khác"
-            industry_detail = ind_info.get("industry_detail") or industry
-            icb_code = ind_info.get("icb_code") or ""
+                name = (row.get("companyName") or row.get("shortName") or ticker).strip()
+                short_name = (row.get("shortName") or name).strip()
+                ind_info = industry_map.get(ticker, {})
+                industry = ind_info.get("industry") or "Khác"
+                industry_detail = ind_info.get("industry_detail") or industry
+                icb_code = ind_info.get("icb_code") or ""
 
-            companies_by_ticker[ticker] = {
-                "ticker": ticker,
-                "name": name,
-                "short_name": short_name,
-                "exchange": exchange,
-                "industry": industry,
-                "industry_detail": industry_detail,
-                "icb_code": icb_code,
-                "company_type": infer_company_type(
-                    industry=f"{industry} {industry_detail}",
-                    name=name,
-                    icb_code=icb_code,
-                ),
-            }
+                companies_by_ticker[ticker] = {
+                    "ticker": ticker,
+                    "name": name,
+                    "short_name": short_name,
+                    "exchange": exchange,
+                    "industry": industry,
+                    "industry_detail": industry_detail,
+                    "icb_code": icb_code,
+                    "company_type": infer_company_type(
+                        industry=f"{industry} {industry_detail}",
+                        name=name,
+                        icb_code=icb_code,
+                    ),
+                }
 
-        total_pages = int(payload.get("totalPages") or 1)
-        if page >= total_pages or not rows:
-            break
-        page += 1
+            total_pages = int(payload.get("totalPages") or 1)
+            if page >= total_pages or not rows:
+                break
+            page += 1
 
     return sorted(companies_by_ticker.values(), key=lambda c: c["ticker"])
 
