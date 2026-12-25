@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>VN BCTC</title>
+    <script>
+      // SPA fallback redirect for GitHub Pages (preserves /ticker/:symbol path)
+      (function () {
+        var l = window.location;
+        if (l.pathname !== '/') {
+          var target = l.pathname + l.search + l.hash;
+          sessionStorage.setItem('vn-bctc-redirect', target);
+          l.replace('/');
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

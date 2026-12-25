@@ -1,0 +1,7 @@
+requests>=2.31.0
+pandas>=2.2.0
+pyarrow>=17.0.0
+tenacity>=8.2.0
+
+# Tùy chọn nếu bạn có Open API key (FHSC_API_KEY, SSI_API_KEY, DNSE_API_KEY) và muốn dùng vnstock v6:
+# pip install -U --extra-index-url https://vnstocks.com/api/packages "vnstock>=6.0.0,<7" "vnstock-oapi>=0.1.0,<1"

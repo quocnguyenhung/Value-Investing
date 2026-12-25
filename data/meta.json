@@ -1,0 +1,21 @@
+{
+  "last_updated": "2026-12-25T06:56:16Z",
+  "total_tickers": 1515,
+  "success_count": 4,
+  "failed_count": 0,
+  "failed_tickers": [],
+  "validation_warning_count": 0,
+  "validation_warnings": [],
+  "stats_by_type": {
+    "ins": 1,
+    "corp": 1,
+    "sec": 1,
+    "bank": 1
+  },
+  "stats_by_exchange": {
+    "HOSE": 4
+  },
+  "parquet_rows": 26026,
+  "parquet_compression": "zstd",
+  "parquet_size_bytes": 145147
+}

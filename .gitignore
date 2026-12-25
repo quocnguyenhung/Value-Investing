@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+
+# Node / Web
+web/node_modules/
+web/dist/
+web/dev-dist/
+web/*.local
+
+# Scraper runtime / temp
+data/shards/
+data/.model_catalog_cache.json
+*.tmp
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
